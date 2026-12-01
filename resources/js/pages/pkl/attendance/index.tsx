@@ -404,42 +404,72 @@ export default function PklAttendanceIndex({
 
                         {/* STATISTIK KEHADIRAN BULANAN (KPI) */}
                         <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                                <div className="text-[11px] font-black uppercase text-muted-foreground">Total Presensi</div>
-                                <div className="text-2xl font-black text-foreground mt-1">{stats.total}</div>
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="text-[11px] font-black uppercase text-muted-foreground">Total Presensi</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                        <FontAwesomeIcon icon={faCalendarDays} className="size-3.5" />
+                                    </div>
+                                </div>
+                                <div className="text-2xl font-black text-foreground mt-1.5">{stats.total}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Hari terekam</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                                <div className="text-[11px] font-black uppercase text-emerald-600 dark:text-[#D2F442]">Hadir</div>
-                                <div className="text-2xl font-black text-foreground mt-1 flex items-center gap-2">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="text-[11px] font-black uppercase text-emerald-600 dark:text-[#D2F442]">Hadir</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#D2F442]/20 text-foreground dark:text-[#D2F442]">
+                                        <FontAwesomeIcon icon={faCircleCheck} className="size-3.5" />
+                                    </div>
+                                </div>
+                                <div className="text-2xl font-black text-foreground mt-1.5 flex items-center gap-2">
                                     <span>{stats.present}</span>
                                     <span className="size-2 rounded-full bg-[#D2F442]" />
                                 </div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Hari kerja</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                                <div className="text-[11px] font-black uppercase text-blue-600 dark:text-blue-400">Izin</div>
-                                <div className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">{stats.permission}</div>
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-blue-500/40 transition-colors">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="text-[11px] font-black uppercase text-blue-600 dark:text-blue-400">Izin</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                                        <FontAwesomeIcon icon={faClock} className="size-3.5" />
+                                    </div>
+                                </div>
+                                <div className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1.5">{stats.permission}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Hari izin</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                                <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Sakit</div>
-                                <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">{stats.sick}</div>
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-amber-500/40 transition-colors">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Sakit</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                        <FontAwesomeIcon icon={faCircleExclamation} className="size-3.5" />
+                                    </div>
+                                </div>
+                                <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1.5">{stats.sick}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Dengan bukti</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                                <div className="text-[11px] font-black uppercase text-rose-600 dark:text-rose-400">Alpa</div>
-                                <div className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">{stats.absent}</div>
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-rose-500/40 transition-colors">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="text-[11px] font-black uppercase text-rose-600 dark:text-rose-400">Alpa</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                                        <FontAwesomeIcon icon={faCircleXmark} className="size-3.5" />
+                                    </div>
+                                </div>
+                                <div className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1.5">{stats.absent}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Tanpa kabar</div>
                             </div>
 
-                            <div className="col-span-2 lg:col-span-1 bg-card rounded-2xl p-4 border border-border shadow-xs">
-                                <div className="text-[11px] font-black uppercase text-muted-foreground">% Kehadiran</div>
-                                <div className="text-2xl font-black text-foreground mt-1">{stats.attendance_rate}%</div>
+                            <div className="col-span-2 lg:col-span-1 bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="text-[11px] font-black uppercase text-muted-foreground">% Kehadiran</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                        <FontAwesomeIcon icon={faCalendarCheck} className="size-3.5" />
+                                    </div>
+                                </div>
+                                <div className="text-2xl font-black text-foreground mt-1.5">{stats.attendance_rate}%</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Target min. 85%</div>
                             </div>
                         </div>

@@ -24,6 +24,9 @@ interface DashboardStats {
     active_pkl?: number;
     pending_pkl?: number;
     pending_journals?: number;
+    ppdb_total?: number;
+    ppdb_accepted?: number;
+    ppdb_re_registered?: number;
 }
 
 interface RecentApp {
@@ -38,11 +41,22 @@ interface RecentApp {
     created_at: string;
 }
 
+interface MyPpdbApp {
+    id: number;
+    full_name: string;
+    status: string;
+    status_label: string;
+    wave_name?: string | null;
+    major_name?: string | null;
+}
+
 interface DashboardProps {
     stats: DashboardStats;
     recentApplications: RecentApp[];
     applicationTrend?: { labels: string[]; values: number[] };
     applicationStatuses?: { labels: string[]; values: number[] };
+    myPpdbApplication?: MyPpdbApp | null;
+    activePpdbWave?: { id: number; name: string } | null;
     activeYear?: { id: number; name: string } | null;
 }
 
@@ -51,6 +65,8 @@ export default function Dashboard({
     recentApplications = [],
     applicationTrend = { labels: [], values: [] },
     applicationStatuses = { labels: ['Diajukan', 'Disetujui', 'Ditolak'], values: [0, 0, 0] },
+    myPpdbApplication = null,
+    activePpdbWave = null,
     activeYear,
 }: DashboardProps) {
     const trendCanvas = useRef<HTMLCanvasElement>(null);
@@ -66,6 +82,7 @@ export default function Dashboard({
     const isStudent = roles.includes('student');
     const isTeacher = roles.includes('teacher');
     const isIndustrySupervisor = roles.includes('industry_supervisor');
+    const isApplicant = roles.includes('applicant');
 
     useEffect(() => {
         if (!weightingCanvas.current) return;
@@ -488,26 +505,106 @@ export default function Dashboard({
                             <div>
                                 <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 mb-3 backdrop-blur-xs">
                                     <FontAwesomeIcon icon={faSchool} className="text-[#D2F442]" />
-                                    <span>{isAdmin ? 'SIARISA Core' : 'PKL Saya'}</span>
+                                    <span>{isAdmin ? 'SIARISA Core' : isApplicant ? 'Portal PPDB' : 'PKL Saya'}</span>
                                 </div>
                                 <h3 className="text-lg font-black text-white tracking-tight">
-                                    {isAdmin ? 'Kelola DUDI Mitra' : isStudent ? 'Lanjutkan Kegiatan PKL' : isTeacher ? 'Pantau Siswa Bimbingan' : isIndustrySupervisor ? 'Pantau Siswa Industri' : 'Akses Kegiatan PKL'}
+                                    {isAdmin
+                                        ? 'Kelola DUDI Mitra'
+                                        : isApplicant
+                                            ? (myPpdbApplication ? `Status: ${myPpdbApplication.status_label}` : 'Daftar PPDB Sekarang')
+                                            : isStudent
+                                                ? 'Lanjutkan Kegiatan PKL'
+                                                : isTeacher
+                                                    ? 'Pantau Siswa Bimbingan'
+                                                    : isIndustrySupervisor
+                                                        ? 'Pantau Siswa Industri'
+                                                        : 'Akses Kegiatan PKL'}
                                 </h3>
                                 <p className="text-xs text-[#8C93A0] mt-1.5 leading-relaxed">
-                                    {isAdmin ? 'Tambah dan verifikasi perusahaan mitra tempat pelaksanaan PKL siswa angkatan ini.' : isStudent ? 'Kelola pengajuan, presensi, jurnal harian, dan hasil penilaian PKL Anda.' : isTeacher ? 'Lihat progres, validasi jurnal, dan berikan penilaian siswa bimbingan.' : isIndustrySupervisor ? 'Tinjau jurnal kegiatan dan berikan penilaian siswa di tempat PKL.' : 'Buka menu kegiatan untuk melihat informasi dan progres PKL.'}
+                                    {isAdmin
+                                        ? 'Tambah dan verifikasi perusahaan mitra tempat pelaksanaan PKL siswa angkatan ini.'
+                                        : isApplicant
+                                            ? (myPpdbApplication
+                                                ? `${myPpdbApplication.wave_name ?? activePpdbWave?.name ?? 'Gelombang PPDB'} • Jurusan: ${myPpdbApplication.major_name ?? 'Belum dipilih'}.`
+                                                : 'Lengkapi formulir biodata dan unggah berkas persyaratan PPDB Anda.')
+                                            : isStudent
+                                                ? 'Kelola pengajuan, presensi, jurnal harian, dan hasil penilaian PKL Anda.'
+                                                : isTeacher
+                                                    ? 'Lihat progres, validasi jurnal, dan berikan penilaian siswa bimbingan.'
+                                                    : isIndustrySupervisor
+                                                        ? 'Tinjau jurnal kegiatan dan berikan penilaian siswa di tempat PKL.'
+                                                        : 'Buka menu kegiatan untuk melihat informasi dan progres PKL.'}
                                 </p>
                             </div>
 
-                            <div className="mt-5">
+                            <div className="mt-5 flex flex-col gap-2">
                                 <Link
-                                    href={isAdmin ? '/master/industries' : isStudent ? '/pkl/applications' : isTeacher ? '/pkl/supervisor/students' : isIndustrySupervisor ? '/pkl/industry/students' : '/dashboard'}
-                                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D2F442] hover:bg-[#C4E835] px-4 py-2.5 text-sm font-extrabold text-foreground transition-colors shadow-2xs"
+                                    href={
+                                        isAdmin
+                                            ? '/master/industries'
+                                            : isApplicant
+                                                ? '/ppdb/apply'
+                                                : isStudent
+                                                    ? '/pkl/applications'
+                                                    : isTeacher
+                                                        ? '/pkl/supervisor/students'
+                                                        : isIndustrySupervisor
+                                                            ? '/pkl/industry/students'
+                                                            : '/dashboard'
+                                    }
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D2F442] hover:bg-[#C4E835] px-4 py-2.5 text-sm font-extrabold text-[#181A20] transition-colors shadow-2xs"
                                 >
                                     <FontAwesomeIcon icon={faPlus} />
-                                    <span>{isAdmin ? 'Buka Master DUDI' : isStudent ? 'Buka Pengajuan PKL' : 'Buka Kegiatan PKL'}</span>
+                                    <span>
+                                        {isAdmin
+                                            ? 'Buka Master DUDI'
+                                            : isApplicant
+                                                ? 'Buka Formulir PPDB'
+                                                : isStudent
+                                                    ? 'Buka Pengajuan PKL'
+                                                    : 'Buka Kegiatan PKL'}
+                                    </span>
                                 </Link>
+                                {isApplicant && (
+                                    <Link
+                                        href="/ppdb/results"
+                                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-bold text-white transition-colors"
+                                    >
+                                        <span>Cek Pengumuman Hasil</span>
+                                        <FontAwesomeIcon icon={faArrowRight} className="size-3" />
+                                    </Link>
+                                )}
                             </div>
                         </div>
+
+                        {/* Ringkasan PPDB (Admin) */}
+                        {isAdmin && (
+                            <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs">
+                                <div className="flex items-center justify-between mb-3">
+                                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                                        <FontAwesomeIcon icon={faUserGraduate} className="text-[#D2F442]" />
+                                        <span>Ringkasan PPDB</span>
+                                    </h3>
+                                    <Link href="/ppdb/admin" className="text-xs font-bold text-foreground hover:underline">
+                                        Kelola →
+                                    </Link>
+                                </div>
+                                <div className="grid grid-cols-3 gap-2 text-center">
+                                    <div className="rounded-xl bg-background border border-border p-2.5">
+                                        <div className="text-lg font-black text-foreground">{stats.ppdb_total ?? 0}</div>
+                                        <div className="text-[10px] font-semibold text-muted-foreground">Pendaftar</div>
+                                    </div>
+                                    <div className="rounded-xl bg-background border border-border p-2.5">
+                                        <div className="text-lg font-black text-foreground dark:text-[#D2F442]">{stats.ppdb_accepted ?? 0}</div>
+                                        <div className="text-[10px] font-semibold text-muted-foreground">Diterima</div>
+                                    </div>
+                                    <div className="rounded-xl bg-background border border-border p-2.5">
+                                        <div className="text-lg font-black text-teal-500">{stats.ppdb_re_registered ?? 0}</div>
+                                        <div className="text-[10px] font-semibold text-muted-foreground">Daftar Ulang</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Alur Pelaksanaan PKL (Card) */}
                         <div className="rounded-2xl border border-border bg-card p-5 shadow-2xs">

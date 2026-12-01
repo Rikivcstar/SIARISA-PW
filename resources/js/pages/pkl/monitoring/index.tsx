@@ -167,30 +167,50 @@ export default function PklMonitoringIndex({
 
                 {/* KPI Metrics */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-muted-foreground">Siswa Terjun PKL</div>
-                        <div className="text-2xl font-black text-foreground mt-1">{kpi.total_students}</div>
+                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-muted-foreground">Siswa Terjun PKL</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                <FontAwesomeIcon icon={faUserGraduate} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-foreground mt-1.5">{kpi.total_students}</div>
                         <div className="text-[10px] text-muted-foreground mt-0.5">Penempatan aktif</div>
                     </div>
 
-                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-emerald-600 dark:text-[#D2F442]">Rata-Rata Kehadiran</div>
-                        <div className="text-2xl font-black text-foreground mt-1 flex items-center gap-2">
+                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-emerald-600 dark:text-[#D2F442]">Rata-Rata Kehadiran</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#D2F442]/20 text-foreground dark:text-[#D2F442]">
+                                <FontAwesomeIcon icon={faCalendarCheck} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-foreground mt-1.5 flex items-center gap-2">
                             <span>{kpi.attendance_rate}%</span>
                             <span className="size-2 rounded-full bg-[#D2F442]" />
                         </div>
                         <div className="text-[10px] text-muted-foreground mt-0.5">Akumulasi presensi</div>
                     </div>
 
-                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-foreground">Total Jurnal Disusun</div>
-                        <div className="text-2xl font-black text-foreground mt-1">{kpi.total_journals}</div>
+                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-foreground">Total Jurnal Disusun</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                <FontAwesomeIcon icon={faBookOpenReader} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-foreground mt-1.5">{kpi.total_journals}</div>
                         <div className="text-[10px] text-muted-foreground mt-0.5">Catatan kegiatan</div>
                     </div>
 
-                    <div className="bg-card rounded-2xl p-4 border border-amber-500/30 shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Jurnal Belum Divalidasi</div>
-                        <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">{kpi.pending_journals}</div>
+                    <div className="bg-card rounded-2xl p-4 border border-amber-500/30 shadow-xs hover:border-amber-500 transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Jurnal Belum Divalidasi</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                <FontAwesomeIcon icon={faClock} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1.5">{kpi.pending_journals}</div>
                         <div className="text-[10px] text-amber-600/80 mt-0.5">Perlu perhatian guru</div>
                     </div>
                 </div>

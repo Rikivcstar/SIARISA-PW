@@ -4,12 +4,15 @@ import {
     faBookOpenReader,
     faBriefcase,
     faBuilding,
+    faBullhorn,
     faCalendarCheck,
     faChalkboardUser,
     faChevronDown,
     faChevronUp,
+    faClipboardList,
     faGaugeHigh,
     faGear,
+    faLayerGroup,
     faSchool,
     faUserCheck,
     faUserGraduate,
@@ -58,14 +61,17 @@ export function AppSidebar() {
     const roles = auth?.user?.roles ?? [];
 
     const isAdmin = roles.includes('admin');
+    const isHeadmaster = roles.includes('headmaster');
     const isTeacher = roles.includes('teacher');
     const isStudent = roles.includes('student');
     const isIndustry = roles.includes('industry_supervisor');
+    const isApplicant = roles.includes('applicant');
 
     // State untuk hide/show section dengan panah bawah & atas
     const [openSections, setOpenSections] = useState<Record<string, boolean>>({
         master: true,
         pkl: true,
+        ppdb: true,
         system: true,
     });
 
@@ -200,6 +206,39 @@ export function AppSidebar() {
         },
     ];
 
+    // PPDB - Admin
+    const ppdbAdminItems: NavItemWithBadge[] = [
+        {
+            title: 'Gelombang & Kuota',
+            href: '/ppdb/waves',
+            icon: faLayerGroup,
+        },
+        {
+            title: 'Daftar Pendaftar',
+            href: '/ppdb/admin',
+            icon: faClipboardList,
+        },
+        {
+            title: 'Pengumuman Hasil',
+            href: '/ppdb/results',
+            icon: faBullhorn,
+        },
+    ];
+
+    // PPDB - Calon Siswa (applicant)
+    const ppdbApplicantItems: NavItemWithBadge[] = [
+        {
+            title: 'Formulir Pendaftaran',
+            href: '/ppdb/apply',
+            icon: faClipboardList,
+        },
+        {
+            title: 'Pengumuman Hasil',
+            href: '/ppdb/results',
+            icon: faBullhorn,
+        },
+    ];
+
     // Render individual nav items adhering to starter kit theme
     const renderNavItems = (items: NavItemWithBadge[]) => (
         <SidebarMenu className="space-y-1">
@@ -317,10 +356,27 @@ export function AppSidebar() {
                 {isAdmin && renderGroup('master', 'Master Data', masterItems)}
 
                 {/* Manajemen PKL (Collapsible) */}
-                {isAdmin && renderGroup('pkl', 'Manajemen PKL', pklAdminItems)}
+                {(isAdmin || isHeadmaster) && renderGroup('pkl', 'Manajemen PKL', pklAdminItems)}
                 {isStudent && renderGroup('pkl', 'Kegiatan PKL', pklStudentItems)}
                 {isTeacher && renderGroup('pkl', 'Bimbingan PKL', pklTeacherItems)}
                 {isIndustry && renderGroup('pkl', 'Evaluasi PKL', pklIndustryItems)}
+
+                {/* PPDB (Collapsible) */}
+                {isAdmin && renderGroup('ppdb', 'Manajemen PPDB', ppdbAdminItems)}
+                {isHeadmaster &&
+                    renderGroup('ppdb', 'Monitoring PPDB', [
+                        {
+                            title: 'Daftar Pendaftar',
+                            href: '/ppdb/admin',
+                            icon: faClipboardList,
+                        },
+                        {
+                            title: 'Pengumuman Hasil',
+                            href: '/ppdb/results',
+                            icon: faBullhorn,
+                        },
+                    ])}
+                {isApplicant && renderGroup('ppdb', 'Portal PPDB', ppdbApplicantItems)}
 
                 {/* Sistem & Pengaturan (Collapsible) */}
                 {isAdmin &&

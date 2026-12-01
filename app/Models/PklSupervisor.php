@@ -38,4 +38,9 @@ class PklSupervisor extends Model
     {
         return $this->belongsTo(IndustrySupervisor::class);
     }
+
+    public function industry_supervisor(): BelongsTo
+    {
+        return $this->industrySupervisor();
+    }
 }

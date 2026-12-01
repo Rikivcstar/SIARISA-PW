@@ -28,6 +28,8 @@ class DatabaseSeeder extends Seeder
             PklApplicationSeeder::class,
             AttendanceSeeder::class,
             JournalSeeder::class,
+            PklGradeSeeder::class,
+            PpdbWaveSeeder::class,
         ]);
     }
 }

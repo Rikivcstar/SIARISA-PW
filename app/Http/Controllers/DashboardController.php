@@ -10,6 +10,8 @@ use App\Models\AcademicYear;
 use App\Models\Industry;
 use App\Models\Journal;
 use App\Models\PklApplication;
+use App\Models\PpdbApplicant;
+use App\Models\PpdbWave;
 use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
@@ -28,6 +30,8 @@ class DashboardController extends Controller
         $recentApplications = [];
         $recentJournals = [];
         $myApplication = null;
+        $myPpdbApplication = null;
+        $activePpdbWave = null;
         $applicationTrend = ['labels' => [], 'values' => []];
         $applicationStatuses = ['labels' => ['Diajukan', 'Disetujui', 'Ditolak'], 'values' => [0, 0, 0]];
 
@@ -37,13 +41,11 @@ class DashboardController extends Controller
             $months = collect(range(0, 5))->map(fn (int $offset) => $startMonth->copy()->addMonths($offset));
             $monthlyCounts = PklApplication::query()
                 ->whereBetween('created_at', [$startMonth, $endMonth->copy()->endOfMonth()])
-                ->selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as total')
-                ->groupByRaw('YEAR(created_at), MONTH(created_at)')
-                ->get()
-                ->keyBy(fn ($row) => sprintf('%04d-%02d', $row->year, $row->month));
+                ->get(['id', 'created_at'])
+                ->groupBy(fn (PklApplication $app) => $app->created_at?->format('Y-m') ?? '');
             $applicationTrend = [
                 'labels' => $months->map(fn (Carbon $month) => $month->translatedFormat('M'))->all(),
-                'values' => $months->map(fn (Carbon $month) => (int) ($monthlyCounts->get($month->format('Y-m'))?->total ?? 0))->all(),
+                'values' => $months->map(fn (Carbon $month) => $monthlyCounts->get($month->format('Y-m'))?->count() ?? 0)->all(),
             ];
 
             $statusCounts = PklApplication::query()
@@ -64,6 +66,9 @@ class DashboardController extends Controller
                 'active_pkl' => PklApplication::where('status', PklApplicationStatus::Approved)->count(),
                 'pending_pkl' => PklApplication::where('status', PklApplicationStatus::Submitted)->count(),
                 'pending_journals' => Journal::where('status', JournalStatus::Pending)->count(),
+                'ppdb_total' => PpdbApplicant::count(),
+                'ppdb_accepted' => PpdbApplicant::where('status', 'accepted')->count(),
+                'ppdb_re_registered' => PpdbApplicant::where('status', 're_registered')->count(),
             ];
 
             $recentApplications = PklApplication::with(['student.user', 'student.major', 'industry'])
@@ -89,6 +94,12 @@ class DashboardController extends Controller
                     ->latest()
                     ->first();
             }
+        } elseif ($user->hasRole('applicant')) {
+            $activePpdbWave = PpdbWave::where('is_active', true)->first(['id', 'name', 'open_at', 'close_at']);
+            $myPpdbApplication = PpdbApplicant::with(['wave:id,name', 'majorChoice1:id,name,code'])
+                ->where('user_id', $user->id)
+                ->latest()
+                ->first();
         }
 
         return Inertia::render('dashboard', [
@@ -96,6 +107,15 @@ class DashboardController extends Controller
             'applicationTrend' => $applicationTrend,
             'applicationStatuses' => $applicationStatuses,
             'recentApplications' => $recentApplications,
+            'myPpdbApplication' => $myPpdbApplication ? [
+                'id' => $myPpdbApplication->id,
+                'full_name' => $myPpdbApplication->full_name,
+                'status' => $myPpdbApplication->status->value,
+                'status_label' => $myPpdbApplication->status->label(),
+                'wave_name' => $myPpdbApplication->wave?->name,
+                'major_name' => $myPpdbApplication->majorChoice1?->name,
+            ] : null,
+            'activePpdbWave' => $activePpdbWave,
             'activeYear' => $activeYear ? [
                 'id' => $activeYear->id,
                 'name' => $activeYear->name,

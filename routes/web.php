@@ -3,13 +3,25 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\AcademicYearController;
 use App\Http\Controllers\Master\IndustryController;
+use App\Http\Controllers\Master\SettingController;
 use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\TeacherController;
 use App\Http\Controllers\Pkl\AttendanceController;
+use App\Http\Controllers\Pkl\IndustryGradeController;
 use App\Http\Controllers\Pkl\JournalController;
 use App\Http\Controllers\Pkl\PklApplicationController;
+use App\Http\Controllers\Pkl\PklGradeController;
 use App\Http\Controllers\Pkl\PklMonitoringController;
+use App\Http\Controllers\Pkl\StudentCertificateController;
+use App\Http\Controllers\Pkl\SupervisorGradeController;
 use App\Http\Controllers\Pkl\SupervisorJournalController;
+use App\Http\Controllers\Pkl\SupervisorStudentController;
+use App\Http\Controllers\Ppdb\PpdbAdminController;
+use App\Http\Controllers\Ppdb\PpdbApplicationController;
+use App\Http\Controllers\Ppdb\PpdbDocumentController;
+use App\Http\Controllers\Ppdb\PpdbPublicController;
+use App\Http\Controllers\Ppdb\PpdbRegistrationController;
+use App\Http\Controllers\Ppdb\PpdbWaveController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -38,6 +50,12 @@ Route::middleware(['auth'])->group(function () {
         // Teachers & Students
         Route::resource('teachers', TeacherController::class)->except(['create', 'edit', 'show']);
         Route::resource('students', StudentController::class)->except(['create', 'edit', 'show']);
+
+        // School & Certificate Settings
+        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::delete('settings/certificate-bg', [SettingController::class, 'resetCertificateBg'])->name('settings.reset-bg');
+        Route::get('settings/certificate-preview', [SettingController::class, 'previewCertificate'])->name('settings.preview');
     });
 
     // Modul PKL (Praktik Kerja Lapangan)
@@ -61,12 +79,62 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('journal/{journal}', [JournalController::class, 'destroy'])->name('journal.destroy');
 
         // Validasi Jurnal oleh Guru & Pembimbing DUDI
+        Route::get('supervisor/students', [SupervisorStudentController::class, 'index'])->name('supervisor.students.index');
+        Route::get('industry/students', [SupervisorStudentController::class, 'index'])->name('industry.students.index');
         Route::get('supervisor/journals', [SupervisorJournalController::class, 'index'])->name('supervisor.journals.index');
         Route::put('supervisor/journals/{journal}/validate', [SupervisorJournalController::class, 'validateJournal'])->name('supervisor.journals.validate');
         Route::get('industry/journals', fn () => redirect()->route('pkl.supervisor.journals.index'))->name('industry.journals.index');
 
         // Rekap Monitoring PKL (Admin & Koordinator)
         Route::get('monitoring', [PklMonitoringController::class, 'index'])->name('monitoring.index');
+
+        // Tahap 5: Penilaian PKL & Sertifikat
+        // Rekap Nilai Admin & Koordinator
+        Route::get('grades', [PklGradeController::class, 'index'])->name('grades.index');
+        Route::post('grades/{application}/admin', [PklGradeController::class, 'adminStore'])->name('grades.admin.store');
+
+        // Penilaian Guru Pembimbing (40%)
+        Route::get('supervisor/grades', [SupervisorGradeController::class, 'index'])->name('supervisor.grades.index');
+        Route::post('supervisor/grades/{application}', [SupervisorGradeController::class, 'store'])->name('supervisor.grades.store');
+
+        // Penilaian Pembimbing Industri (60%)
+        Route::get('industry/grades', [IndustryGradeController::class, 'index'])->name('industry.grades.index');
+        Route::post('industry/grades/{application}', [IndustryGradeController::class, 'store'])->name('industry.grades.store');
+
+        // Portal Nilai Siswa & Unduh Sertifikat
+        Route::get('my-grade', [StudentCertificateController::class, 'myGrade'])->name('my-grade.index');
+        Route::get('my-grade/certificate', [StudentCertificateController::class, 'downloadCertificate'])->name('my-grade.certificate');
+        Route::get('grades/{grade}/certificate', [StudentCertificateController::class, 'adminDownloadCertificate'])->name('grades.certificate');
+    });
+
+    // Modul PPDB (Penerimaan Peserta Didik Baru)
+    Route::prefix('ppdb')->name('ppdb.')->group(function () {
+        // Admin: Kelola Gelombang PPDB
+        Route::get('waves', [PpdbWaveController::class, 'index'])->name('waves.index');
+        Route::post('waves', [PpdbWaveController::class, 'store'])->name('waves.store');
+        Route::put('waves/{wave}', [PpdbWaveController::class, 'update'])->name('waves.update');
+        Route::delete('waves/{wave}', [PpdbWaveController::class, 'destroy'])->name('waves.destroy');
+        Route::post('waves/{wave}/toggle-active', [PpdbWaveController::class, 'toggleActive'])->name('waves.toggle-active');
+
+        // Admin: Manajemen Pendaftar
+        Route::get('admin', [PpdbAdminController::class, 'index'])->name('admin.index');
+        Route::get('admin/{applicant}', [PpdbAdminController::class, 'show'])->name('admin.show');
+        Route::get('admin/{applicant}/proof', [PpdbAdminController::class, 'downloadProof'])->name('admin.proof');
+        Route::put('admin/{applicant}/result', [PpdbAdminController::class, 'setResult'])->name('admin.set-result');
+        Route::put('admin/documents/{document}/verify', [PpdbAdminController::class, 'verifyDocument'])->name('admin.verify-document');
+        Route::post('admin/{applicant}/register-student', [PpdbRegistrationController::class, 'store'])->name('admin.register-student');
+
+        // Portal Calon Siswa (applicant role)
+        Route::get('apply', [PpdbApplicationController::class, 'show'])->name('apply');
+        Route::post('apply', [PpdbApplicationController::class, 'store'])->name('apply.store');
+        Route::post('apply/submit', [PpdbApplicationController::class, 'submit'])->name('apply.submit');
+        Route::get('apply/proof', [PpdbApplicationController::class, 'downloadProof'])->name('apply.proof');
+        Route::post('apply/documents', [PpdbDocumentController::class, 'store'])->name('documents.store');
+        Route::delete('apply/documents/{document}', [PpdbDocumentController::class, 'destroy'])->name('documents.destroy');
+        Route::get('apply/documents/{document}/download', [PpdbDocumentController::class, 'download'])->name('documents.download');
+
+        // Pengumuman Hasil Seleksi PPDB
+        Route::get('results', [PpdbPublicController::class, 'results'])->name('results');
     });
 });
 

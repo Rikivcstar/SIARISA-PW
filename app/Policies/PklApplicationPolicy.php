@@ -74,5 +74,32 @@ class PklApplicationPolicy
     {
         return $user->hasRole(['admin', 'headmaster']);
     }
+
+    public function gradeByTeacher(User $user, PklApplication $application): bool
+    {
+        if ($user->hasRole('admin')) {
+            return true;
+        }
+
+        if ($user->hasRole('teacher')) {
+            return $application->supervisor?->teacher?->user_id === $user->id;
+        }
+
+        return false;
+    }
+
+    public function gradeByIndustry(User $user, PklApplication $application): bool
+    {
+        if ($user->hasRole('admin')) {
+            return true;
+        }
+
+        if ($user->hasRole('industry_supervisor')) {
+            return $application->supervisor?->industrySupervisor?->user_id === $user->id
+                || $application->industry?->supervisors()->where('user_id', $user->id)->exists();
+        }
+
+        return false;
+    }
 }
 

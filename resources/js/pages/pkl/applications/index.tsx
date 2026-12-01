@@ -711,36 +711,61 @@ export default function PklApplicationsIndex({
 
                 {/* KPI Metrics Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-muted-foreground">Total Pengajuan</div>
-                        <div className="text-2xl font-black text-foreground mt-1">{kpi?.total ?? 0}</div>
+                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-muted-foreground">Total Pengajuan</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                <FontAwesomeIcon icon={faUsers} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-foreground mt-1.5">{kpi?.total ?? 0}</div>
                         <div className="text-[10px] text-muted-foreground mt-0.5">Siswa terdaftar</div>
                     </div>
 
-                    <div className="bg-card rounded-2xl p-4 border border-amber-500/30 shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Menunggu Verifikasi</div>
-                        <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">{kpi?.submitted ?? 0}</div>
+                    <div className="bg-card rounded-2xl p-4 border border-amber-500/30 shadow-xs hover:border-amber-500 transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Menunggu Verifikasi</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                <FontAwesomeIcon icon={faClock} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1.5">{kpi?.submitted ?? 0}</div>
                         <div className="text-[10px] text-amber-700/80 dark:text-amber-300/80 mt-0.5">Butuh persetujuan</div>
                     </div>
 
-                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-foreground">Disetujui (Approved)</div>
-                        <div className="text-2xl font-black text-foreground mt-1 flex items-center gap-2">
+                    <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-foreground">Disetujui (Approved)</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#D2F442]/20 text-foreground dark:text-[#D2F442]">
+                                <FontAwesomeIcon icon={faCircleCheck} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-foreground mt-1.5 flex items-center gap-2">
                             <span>{kpi?.approved ?? 0}</span>
                             <span className="size-2 rounded-full bg-[#D2F442]" />
                         </div>
                         <div className="text-[10px] text-muted-foreground mt-0.5">Siap diterjunkan</div>
                     </div>
 
-                    <div className="bg-card rounded-2xl p-4 border border-[#FF6B4A]/30 shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-[#FF6B4A]">Ditolak</div>
-                        <div className="text-2xl font-black text-[#FF6B4A] mt-1">{kpi?.rejected ?? 0}</div>
+                    <div className="bg-card rounded-2xl p-4 border border-[#FF6B4A]/30 shadow-xs hover:border-[#FF6B4A] transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-[#FF6B4A]">Ditolak</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#FF6B4A]/15 text-[#FF6B4A]">
+                                <FontAwesomeIcon icon={faCircleXmark} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-[#FF6B4A] mt-1.5">{kpi?.rejected ?? 0}</div>
                         <div className="text-[10px] text-[#FF6B4A]/80 mt-0.5">Perlu revisi DUDI</div>
                     </div>
 
-                    <div className="col-span-2 lg:col-span-1 bg-card rounded-2xl p-4 border border-border shadow-xs">
-                        <div className="text-[11px] font-black uppercase text-muted-foreground">Belum Ada Pembimbing</div>
-                        <div className="text-2xl font-black text-foreground mt-1">{kpi?.no_supervisor ?? 0}</div>
+                    <div className="col-span-2 lg:col-span-1 bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                        <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-black uppercase text-muted-foreground">Belum Ada Pembimbing</div>
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                <FontAwesomeIcon icon={faUserGear} className="size-3.5" />
+                            </div>
+                        </div>
+                        <div className="text-2xl font-black text-foreground mt-1.5">{kpi?.no_supervisor ?? 0}</div>
                         <div className="text-[10px] text-muted-foreground mt-0.5">Perlu ditugaskan guru</div>
                     </div>
                 </div>
