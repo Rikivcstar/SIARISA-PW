@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Pkl;
 
 use App\Enums\PklApplicationStatus;
+use App\Exports\PklGradesExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pkl\AdminStoreGradeRequest;
 use App\Models\AcademicYear;
@@ -12,11 +13,14 @@ use App\Models\Classroom;
 use App\Models\Major;
 use App\Models\PklApplication;
 use App\Models\PklGrade;
+use App\Models\Setting;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PklGradeController extends Controller
 {
@@ -171,5 +175,44 @@ class PklGradeController extends Controller
         $grade->save();
 
         return back()->with('success', "Nilai PKL untuk {$application->student->user->name} berhasil diperbarui.");
+    }
+
+    public function exportExcel(Request $request)
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'headmaster']), 403);
+
+        $export = new PklGradesExport(
+            search: $request->input('search'),
+            majorId: $request->input('major_id'),
+            classroomId: $request->input('classroom_id'),
+            predicate: $request->input('predicate'),
+            status: $request->input('status'),
+        );
+
+        return Excel::download($export, 'Rekap-Nilai-PKL-'.now()->format('Ymd').'.xlsx');
+    }
+
+    public function exportPdf(Request $request)
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'headmaster']), 403);
+
+        $activeYear = AcademicYear::where('is_active', true)->first();
+
+        $applications = (new PklGradesExport(
+            search: $request->input('search'),
+            majorId: $request->input('major_id'),
+            classroomId: $request->input('classroom_id'),
+            predicate: $request->input('predicate'),
+            status: $request->input('status'),
+        ))->query()->get();
+
+        $pdf = Pdf::loadView('pdf.pkl_grades_report', [
+            'applications'  => $applications,
+            'activeYear'    => $activeYear,
+            'schoolName'    => Setting::getValue('school_name', 'SMK Islam Terpadu Ar-Risalah Cariu'),
+            'schoolAddress' => Setting::getValue('school_address', 'Cariu, Kab. Bogor, Jawa Barat'),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('Rekap-Nilai-PKL-'.now()->format('Ymd').'.pdf');
     }
 }

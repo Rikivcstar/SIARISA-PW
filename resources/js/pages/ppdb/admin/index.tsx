@@ -4,6 +4,7 @@ import {
     faCircleXmark,
     faClipboardList,
     faEye,
+    faFileExcel,
     faFilter,
     faMagnifyingGlass,
     faPaperPlane,
@@ -107,6 +108,14 @@ export default function PpdbAdminIndex({ applicants, waves, stats, filters }: Pr
                             Verifikasi berkas calon siswa, tetapkan hasil seleksi, dan proses daftar ulang.
                         </p>
                     </div>
+
+                    <a
+                        href={`/ppdb/admin/export/excel?search=${encodeURIComponent(search)}&status=${status}&wave_id=${waveId}`}
+                        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs transition-colors"
+                    >
+                        <FontAwesomeIcon icon={faFileExcel} className="size-3.5" />
+                        <span>Export Excel</span>
+                    </a>
                 </div>
 
                 {/* KPI Cards */}

@@ -9,6 +9,7 @@ import {
     faCircleCheck,
     faCircleExclamation,
     faClock,
+    faFileExcel,
     faFilter,
     faGraduationCap,
     faLocationDot,
@@ -158,7 +159,14 @@ export default function PklMonitoringIndex({
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <a
+                            href={`/pkl/monitoring/export/excel?search=${encodeURIComponent(searchQuery)}&major_id=${selectedMajor}&classroom_id=${selectedClassroom}&industry_id=${selectedIndustry}`}
+                            className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition-colors"
+                        >
+                            <FontAwesomeIcon icon={faFileExcel} className="size-3.5" />
+                            <span>Export Excel</span>
+                        </a>
                         <span className="px-3.5 py-1.5 rounded-2xl bg-card border border-border text-xs font-black text-foreground shadow-xs">
                             Tahun Ajaran: {activeYear?.name || '2026/2027'}
                         </span>

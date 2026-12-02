@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Master\AcademicYearController;
+use App\Http\Controllers\Master\ActivityLogController;
 use App\Http\Controllers\Master\IndustryController;
 use App\Http\Controllers\Master\SettingController;
 use App\Http\Controllers\Master\StudentController;
@@ -22,9 +23,20 @@ use App\Http\Controllers\Ppdb\PpdbDocumentController;
 use App\Http\Controllers\Ppdb\PpdbPublicController;
 use App\Http\Controllers\Ppdb\PpdbRegistrationController;
 use App\Http\Controllers\Ppdb\PpdbWaveController;
+use App\Models\PpdbWave;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use Laravel\Fortify\Features;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::middleware('guest')->get('ppdb/login', function () {
+    return Inertia::render('auth/ppdb-login', [
+        'canResetPassword' => Features::enabled(Features::resetPasswords()),
+        'status'           => session('status'),
+        'activeWave'       => PpdbWave::where('is_active', true)->first(['id', 'name']),
+    ]);
+})->name('ppdb.login');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -51,11 +63,12 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('teachers', TeacherController::class)->except(['create', 'edit', 'show']);
         Route::resource('students', StudentController::class)->except(['create', 'edit', 'show']);
 
-        // School & Certificate Settings
+        // School & Certificate Settings + Activity Logs
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
         Route::delete('settings/certificate-bg', [SettingController::class, 'resetCertificateBg'])->name('settings.reset-bg');
         Route::get('settings/certificate-preview', [SettingController::class, 'previewCertificate'])->name('settings.preview');
+        Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
     });
 
     // Modul PKL (Praktik Kerja Lapangan)
@@ -87,10 +100,13 @@ Route::middleware(['auth'])->group(function () {
 
         // Rekap Monitoring PKL (Admin & Koordinator)
         Route::get('monitoring', [PklMonitoringController::class, 'index'])->name('monitoring.index');
+        Route::get('monitoring/export/excel', [PklMonitoringController::class, 'exportExcel'])->name('monitoring.export.excel');
 
         // Tahap 5: Penilaian PKL & Sertifikat
         // Rekap Nilai Admin & Koordinator
         Route::get('grades', [PklGradeController::class, 'index'])->name('grades.index');
+        Route::get('grades/export/excel', [PklGradeController::class, 'exportExcel'])->name('grades.export.excel');
+        Route::get('grades/export/pdf', [PklGradeController::class, 'exportPdf'])->name('grades.export.pdf');
         Route::post('grades/{application}/admin', [PklGradeController::class, 'adminStore'])->name('grades.admin.store');
 
         // Penilaian Guru Pembimbing (40%)
@@ -118,6 +134,7 @@ Route::middleware(['auth'])->group(function () {
 
         // Admin: Manajemen Pendaftar
         Route::get('admin', [PpdbAdminController::class, 'index'])->name('admin.index');
+        Route::get('admin/export/excel', [PpdbAdminController::class, 'exportExcel'])->name('admin.export.excel');
         Route::get('admin/{applicant}', [PpdbAdminController::class, 'show'])->name('admin.show');
         Route::get('admin/{applicant}/proof', [PpdbAdminController::class, 'downloadProof'])->name('admin.proof');
         Route::put('admin/{applicant}/result', [PpdbAdminController::class, 'setResult'])->name('admin.set-result');

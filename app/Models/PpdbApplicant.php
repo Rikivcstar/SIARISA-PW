@@ -9,9 +9,21 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 class PpdbApplicant extends Model
 {
+    use LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('ppdb_applicant')
+            ->logOnly(['full_name', 'status', 'major_choice_1_id', 'rejection_notes', 'registered_at'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
+    }
     protected $fillable = [
         'user_id',
         'ppdb_wave_id',

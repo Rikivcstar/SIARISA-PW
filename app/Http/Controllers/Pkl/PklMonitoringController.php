@@ -7,7 +7,9 @@ namespace App\Http\Controllers\Pkl;
 use App\Enums\AttendanceStatus;
 use App\Enums\JournalStatus;
 use App\Enums\PklApplicationStatus;
+use App\Exports\PklMonitoringExport;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\Industry;
@@ -168,5 +170,19 @@ class PklMonitoringController extends Controller
             'classrooms' => Classroom::orderBy('name')->get(['id', 'name']),
             'industries' => Industry::orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    public function exportExcel(Request $request)
+    {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'headmaster']), 403);
+
+        $export = new PklMonitoringExport(
+            search: $request->input('search'),
+            majorId: $request->input('major_id'),
+            classroomId: $request->input('classroom_id'),
+            industryId: $request->input('industry_id'),
+        );
+
+        return Excel::download($export, 'Rekap-Monitoring-PKL-'.now()->format('Ymd').'.xlsx');
     }
 }

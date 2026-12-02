@@ -10,6 +10,7 @@ import {
     faChevronDown,
     faChevronUp,
     faClipboardList,
+    faClockRotateLeft,
     faGaugeHigh,
     faGear,
     faLayerGroup,
@@ -379,12 +380,21 @@ export function AppSidebar() {
                 {isApplicant && renderGroup('ppdb', 'Portal PPDB', ppdbApplicantItems)}
 
                 {/* Sistem & Pengaturan (Collapsible) */}
-                {isAdmin &&
+                {(isAdmin || isHeadmaster) &&
                     renderGroup('system', 'Sistem', [
+                        ...(isAdmin
+                            ? [
+                                  {
+                                      title: 'Pengaturan Sekolah',
+                                      href: '/master/settings',
+                                      icon: faGear,
+                                  },
+                              ]
+                            : []),
                         {
-                            title: 'Pengaturan Sekolah',
-                            href: '/master/settings',
-                            icon: faGear,
+                            title: 'Log Aktivitas',
+                            href: '/master/activity-logs',
+                            icon: faClockRotateLeft,
                         },
                     ])}
             </SidebarContent>

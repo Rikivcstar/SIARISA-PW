@@ -352,11 +352,16 @@ export default function PpdbApplyIndex({ applicant, activeWave, majors }: Props)
                                                             accept=".pdf,.jpg,.jpeg,.png"
                                                             className="hidden"
                                                             onChange={e => {
-                                                                if (e.target.files?.[0]) {
-                                                                    const fd = new FormData();
-                                                                    fd.append('type', docType.value);
-                                                                    fd.append('file', e.target.files[0]);
-                                                                    router.post('/ppdb/apply/documents', fd as any);
+                                                                const selectedFile = e.target.files?.[0];
+                                                                if (selectedFile) {
+                                                                    router.post('/ppdb/apply/documents', {
+                                                                        type: docType.value,
+                                                                        file: selectedFile,
+                                                                    }, {
+                                                                        forceFormData: true,
+                                                                        preserveScroll: true,
+                                                                    });
+                                                                    e.target.value = '';
                                                                 }
                                                             }}
                                                         />

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Ppdb;
 
+use App\Enums\PpdbApplicantStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ppdb\UploadDocumentRequest;
 use App\Models\PpdbApplicant;
 use App\Models\PpdbDocument;
+use App\Models\PpdbWave;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,17 +20,27 @@ class PpdbDocumentController extends Controller
     public function store(UploadDocumentRequest $request): RedirectResponse
     {
         $user      = $request->user();
-        $applicant = PpdbApplicant::where('user_id', $user->id)->firstOrFail();
+        $applicant = PpdbApplicant::where('user_id', $user->id)->first();
+
+        if (! $applicant) {
+            $activeWave = PpdbWave::where('is_active', true)->firstOrFail();
+            $applicant = PpdbApplicant::create([
+                'user_id'      => $user->id,
+                'ppdb_wave_id' => $activeWave->id,
+                'full_name'    => $user->name,
+                'status'       => PpdbApplicantStatus::Registered,
+            ]);
+        }
 
         Gate::authorize('update', $applicant);
 
         $file  = $request->file('file');
-        $path  = $file->store("ppdb/{$applicant->id}", 'private');
+        $path  = $file->store("ppdb/{$applicant->id}", 'local');
 
         // Replace existing document of same type
         $existing = $applicant->documents()->where('type', $request->type)->first();
         if ($existing) {
-            Storage::disk('private')->delete($existing->file_path);
+            Storage::disk('local')->delete($existing->file_path);
             $existing->delete();
         }
 
@@ -49,7 +61,7 @@ class PpdbDocumentController extends Controller
         $applicant = $document->applicant;
         Gate::authorize('update', $applicant);
 
-        Storage::disk('private')->delete($document->file_path);
+        Storage::disk('local')->delete($document->file_path);
         $document->delete();
 
         return back()->with('success', 'Dokumen berhasil dihapus.');
@@ -67,6 +79,6 @@ class PpdbDocumentController extends Controller
             abort(403);
         }
 
-        return Storage::disk('private')->download($document->file_path, $document->original_name);
+        return Storage::disk('local')->download($document->file_path, $document->original_name);
     }
 }

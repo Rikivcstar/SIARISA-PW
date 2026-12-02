@@ -225,6 +225,13 @@ export default function Login({ status, canResetPassword }: Props) {
                                 </>
                             )}
                         </Form>
+
+                        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-600 flex items-center justify-between">
+                            <span>Calon Siswa Baru (PPDB)?</span>
+                            <Link href="/ppdb/login" className="font-bold text-emerald-700 hover:underline">
+                                Masuk Portal PPDB &rarr;
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </main>

@@ -7,7 +7,9 @@ namespace App\Http\Controllers\Ppdb;
 use App\Actions\Ppdb\GeneratePpdbProofPdfAction;
 use App\Actions\Ppdb\SetApplicantResultAction;
 use App\Actions\Ppdb\VerifyDocumentAction;
+use App\Exports\PpdbApplicantsExport;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\Ppdb\AdminSetResultRequest;
 use App\Http\Requests\Ppdb\AdminVerifyDocumentRequest;
 use App\Models\PpdbApplicant;
@@ -91,5 +93,18 @@ class PpdbAdminController extends Controller
         Gate::authorize('view', $applicant);
 
         return $action->execute($applicant)->download("Bukti-PPDB-{$applicant->id}.pdf");
+    }
+
+    public function exportExcel(Request $request)
+    {
+        Gate::authorize('viewAny', PpdbApplicant::class);
+
+        $export = new PpdbApplicantsExport(
+            search: $request->input('search'),
+            status: $request->input('status'),
+            waveId: $request->input('wave_id'),
+        );
+
+        return Excel::download($export, 'Data-Pendaftar-PPDB-'.now()->format('Ymd').'.xlsx');
     }
 }

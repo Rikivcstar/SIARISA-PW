@@ -6,6 +6,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
@@ -17,6 +19,16 @@ use Illuminate\Support\Carbon;
  */
 class Setting extends Model
 {
+    use LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('setting')
+            ->logOnly(['key', 'value'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
+    }
     protected $fillable = [
         'key',
         'value',

@@ -21,7 +21,7 @@ beforeEach(function (): void {
     $this->seed(RoleAndPermissionSeeder::class);
     $this->seed(MajorSeeder::class);
 
-    Storage::fake('private');
+    Storage::fake('local');
 
     $this->wave = PpdbWave::create([
         'name'       => 'Gelombang Test',
@@ -124,19 +124,16 @@ test('applicant biodata requires full_name', function (): void {
 // Document Upload
 // ═══════════════════════════════════════════════════════════════════════
 
-test('applicant can upload a document', function (): void {
-    $applicant = PpdbApplicant::create([
-        'user_id'      => $this->applicantUser->id,
-        'ppdb_wave_id' => $this->wave->id,
-        'full_name'    => 'Ahmad Fauzi',
-    ]);
-
+test('applicant can upload a document even before saving biodata', function (): void {
     $file = UploadedFile::fake()->create('kk.pdf', 500, 'application/pdf');
 
     $this->actingAs($this->applicantUser)->post('/ppdb/apply/documents', [
         'type' => 'kk',
         'file' => $file,
     ])->assertRedirect();
+
+    $applicant = PpdbApplicant::where('user_id', $this->applicantUser->id)->first();
+    expect($applicant)->not->toBeNull();
 
     $this->assertDatabaseHas('ppdb_documents', [
         'ppdb_applicant_id' => $applicant->id,
@@ -441,4 +438,24 @@ test('authenticated user can view ppdb results announcement page', function (): 
 
 test('applicant can view dashboard with ppdb status', function (): void {
     $this->actingAs($this->applicantUser)->get('/dashboard')->assertStatus(200);
+});
+
+test('guest can view dedicated ppdb login page', function (): void {
+    $this->get('/ppdb/login')->assertStatus(200);
+});
+
+test('applicant logging in via ppdb portal redirects to ppdb apply', function (): void {
+    $user = User::factory()->create([
+        'email'    => 'ppdb-login-test@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $user->assignRole('applicant');
+
+    $response = $this->post('/login', [
+        'email'    => 'ppdb-login-test@example.com',
+        'password' => 'password123',
+        'portal'   => 'ppdb',
+    ]);
+
+    $response->assertRedirect('/ppdb/apply');
 });

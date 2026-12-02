@@ -7,6 +7,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
@@ -27,6 +29,16 @@ use Illuminate\Support\Carbon;
  */
 class PklGrade extends Model
 {
+    use LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('pkl_grade')
+            ->logOnly(['industry_grade', 'teacher_grade', 'final_grade', 'predicate', 'certificate_number'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
+    }
     protected $fillable = [
         'pkl_application_id',
         'industry_grade',
