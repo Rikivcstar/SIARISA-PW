@@ -8,10 +8,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-display: 'Asimovian', 'Instrument Sans', ui-sans-serif, sans-serif;
-    --font-bitcount: 'Bitcount Single', 'Instrument Sans', ui-sans-serif, sans-serif;
+    --font-display: 'Poppins', ui-sans-serif, sans-serif;
+    --font-bitcount: 'Poppins', ui-sans-serif, sans-serif;
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Poppins', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
@@ -71,6 +71,62 @@
 .landing-page .landing-mono {
     font-family: var(--font-display);
     font-weight: 400;
+}
+
+.welcome-hero-swiper,
+.welcome-hero-swiper .swiper-wrapper,
+.welcome-hero-swiper .swiper-slide {
+    height: 100%;
+}
+
+.welcome-hero-swiper .swiper-slide {
+    overflow: hidden;
+}
+
+.welcome-hero-swiper .swiper-pagination {
+    bottom: 2rem;
+}
+
+.welcome-hero-swiper .swiper-pagination-bullet {
+    width: 0.55rem;
+    height: 0.55rem;
+    background: #fff;
+    opacity: 0.6;
+    transition: width 200ms ease, opacity 200ms ease, background-color 200ms ease;
+}
+
+.welcome-hero-swiper .swiper-pagination-bullet-active {
+    width: 1.75rem;
+    border-radius: 9999px;
+    background: #d2f442;
+    opacity: 1;
+}
+
+.welcome-hero-swiper .swiper-pagination-bullet:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+.welcome-floating-card {
+    animation: welcome-card-float 5.5s ease-in-out infinite;
+    transform: translateZ(0);
+}
+
+@keyframes welcome-card-float {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome-floating-card {
+        animation: none;
+    }
 }
 
 :root {
