@@ -108,11 +108,19 @@ interface AcademicYearData {
     name: string;
 }
 
+interface PeriodStageData {
+    id: number;
+    name: string;
+    starts_on: string;
+    ends_on: string;
+}
+
 interface PklApplicationItem {
     id: number;
     student_id: number;
     industry_id: number;
     academic_year_id: number;
+    pkl_period_stage_id: number | null;
     status: 'submitted' | 'approved' | 'rejected';
     start_date: string | null;
     end_date: string | null;
@@ -120,6 +128,7 @@ interface PklApplicationItem {
     student: StudentData;
     industry: IndustryData;
     academic_year?: AcademicYearData;
+    period_stage?: PeriodStageData | null;
     supervisor?: PklSupervisorData;
     created_at: string;
 }
@@ -154,6 +163,8 @@ interface Props {
     student?: StudentData;
     myApplication?: PklApplicationItem | null;
     availableIndustries?: IndustryData[];
+    availableStages?: PeriodStageData[];
+    periodStatus?: 'draft' | 'open' | 'closed' | null;
     // Admin props
     applications?: PaginatedApplications;
     kpi?: KpiStats;
@@ -175,6 +186,8 @@ export default function PklApplicationsIndex({
     student,
     myApplication,
     availableIndustries = [],
+    availableStages = [],
+    periodStatus,
     applications,
     kpi,
     majors = [],
@@ -194,9 +207,12 @@ export default function PklApplicationsIndex({
     const [isReapplying, setIsReapplying] = useState(false);
     const studentForm = useForm({
         industry_id: myApplication?.industry_id ? String(myApplication.industry_id) : '',
+        pkl_period_stage_id: myApplication?.pkl_period_stage_id ? String(myApplication.pkl_period_stage_id) : '',
         start_date: myApplication?.start_date || '2026-08-01',
         end_date: myApplication?.end_date || '2026-11-30',
     });
+    const selectedStage = availableStages.find((stage) => String(stage.id) === studentForm.data.pkl_period_stage_id);
+    const periodConfigured = periodStatus !== undefined && periodStatus !== null;
 
     const handleStudentSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -462,7 +478,7 @@ export default function PklApplicationsIndex({
                                             </div>
                                             <div>
                                                 <div className="text-[10px] font-black uppercase text-muted-foreground">
-                                                    Jadwal Pelaksanaan PKL
+                                                    {myApplication?.period_stage?.name || 'Jadwal Pelaksanaan PKL'}
                                                 </div>
                                                 <div className="text-sm font-extrabold text-foreground">
                                                     {formatDateIndo(myApplication?.start_date)} s/d {formatDateIndo(myApplication?.end_date)}
@@ -623,47 +639,61 @@ export default function PklApplicationsIndex({
                                     )}
                                 </div>
 
-                                {/* Periode Tanggal */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <Label htmlFor="start_date" className="text-xs font-bold text-foreground">
-                                            Rencana Tanggal Mulai <span className="text-[#FF6B4A]">*</span>
+                                {periodStatus === 'open' ? (
+                                    <div className="space-y-2">
+                                        <Label htmlFor="pkl_period_stage_id" className="text-xs font-bold text-foreground">
+                                            Pilih Gelombang PKL <span className="text-[#FF6B4A]">*</span>
                                         </Label>
-                                        <Input
-                                            id="start_date"
-                                            type="date"
-                                            value={studentForm.data.start_date}
-                                            onChange={(e) => studentForm.setData('start_date', e.target.value)}
-                                            className="mt-1.5 rounded-xl border-border bg-muted/40 text-xs font-semibold focus:border-foreground"
+                                        <select
+                                            id="pkl_period_stage_id"
+                                            value={studentForm.data.pkl_period_stage_id}
+                                            onChange={(event) => studentForm.setData('pkl_period_stage_id', event.target.value)}
                                             required
-                                        />
-                                        {studentForm.errors.start_date && (
-                                            <p className="mt-1 text-xs text-[#FF6B4A] font-bold">{studentForm.errors.start_date}</p>
+                                            className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
+                                        >
+                                            <option value="">Pilih jadwal gelombang</option>
+                                            {availableStages.map((stage) => (
+                                                <option key={stage.id} value={stage.id}>
+                                                    {stage.name} · {formatDateIndo(stage.starts_on)} – {formatDateIndo(stage.ends_on)}
+                                                </option>
+                                            ))}
+                                        </select>
+                                        {studentForm.errors.pkl_period_stage_id && (
+                                            <p className="text-xs font-bold text-[#FF6B4A]">{studentForm.errors.pkl_period_stage_id}</p>
+                                        )}
+                                        {selectedStage && (
+                                            <p className="rounded-xl bg-muted/50 px-4 py-3 text-xs leading-5 text-muted-foreground">
+                                                Jadwal pelaksanaan: <strong className="text-foreground">{formatDateIndo(selectedStage.starts_on)} s/d {formatDateIndo(selectedStage.ends_on)}</strong>. Jadwal ditentukan oleh gelombang dan tidak dapat diubah dari formulir ini.
+                                            </p>
+                                        )}
+                                        {availableStages.length === 0 && (
+                                            <p className="text-xs text-amber-700">Belum ada gelombang yang dijadwalkan. Hubungi admin sekolah.</p>
                                         )}
                                     </div>
-
-                                    <div>
-                                        <Label htmlFor="end_date" className="text-xs font-bold text-foreground">
-                                            Rencana Tanggal Selesai <span className="text-[#FF6B4A]">*</span>
-                                        </Label>
-                                        <Input
-                                            id="end_date"
-                                            type="date"
-                                            value={studentForm.data.end_date}
-                                            onChange={(e) => studentForm.setData('end_date', e.target.value)}
-                                            className="mt-1.5 rounded-xl border-border bg-muted/40 text-xs font-semibold focus:border-foreground"
-                                            required
-                                        />
-                                        {studentForm.errors.end_date && (
-                                            <p className="mt-1 text-xs text-[#FF6B4A] font-bold">{studentForm.errors.end_date}</p>
-                                        )}
+                                ) : periodConfigured ? (
+                                    <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+                                        Periode PKL tahun ajaran ini belum dibuka untuk pengajuan. Silakan hubungi admin sekolah.
                                     </div>
-                                </div>
+                                ) : (
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <Label htmlFor="start_date" className="text-xs font-bold text-foreground">Rencana Tanggal Mulai</Label>
+                                            <Input id="start_date" type="date" value={studentForm.data.start_date} onChange={(event) => studentForm.setData('start_date', event.target.value)} className="mt-1.5 rounded-xl border-border bg-muted/40 text-xs font-semibold focus:border-foreground" />
+                                            {studentForm.errors.start_date && <p className="mt-1 text-xs font-bold text-[#FF6B4A]">{studentForm.errors.start_date}</p>}
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="end_date" className="text-xs font-bold text-foreground">Rencana Tanggal Selesai</Label>
+                                            <Input id="end_date" type="date" value={studentForm.data.end_date} onChange={(event) => studentForm.setData('end_date', event.target.value)} className="mt-1.5 rounded-xl border-border bg-muted/40 text-xs font-semibold focus:border-foreground" />
+                                            {studentForm.errors.end_date && <p className="mt-1 text-xs font-bold text-[#FF6B4A]">{studentForm.errors.end_date}</p>}
+                                        </div>
+                                        <p className="text-xs text-muted-foreground sm:col-span-2">Jadwal gelombang belum dikonfigurasi untuk tahun ajaran ini.</p>
+                                    </div>
+                                )}
 
                                 <div className="pt-2">
                                     <button
                                         type="submit"
-                                        disabled={studentForm.processing || !studentForm.data.industry_id}
+                                        disabled={studentForm.processing || !studentForm.data.industry_id || (periodConfigured && (periodStatus !== 'open' || !studentForm.data.pkl_period_stage_id))}
                                         className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#181A20] px-6 py-3 text-xs md:text-sm font-extrabold text-[#D2F442] hover:bg-[#202229] transition-all shadow-xs cursor-pointer disabled:opacity-50"
                                     >
                                         <FontAwesomeIcon icon={faPaperPlane} className="size-3.5" />
@@ -908,6 +938,9 @@ export default function PklApplicationsIndex({
 
                                             {/* Periode */}
                                             <td className="px-6 py-4 text-xs">
+                                                {app.period_stage && (
+                                                    <div className="mb-1 font-extrabold text-foreground">{app.period_stage.name}</div>
+                                                )}
                                                 <div className="font-bold text-foreground">
                                                     {formatDateIndo(app.start_date)}
                                                 </div>
@@ -1083,6 +1116,15 @@ export default function PklApplicationsIndex({
 
                         {/* Jika Disetujui: Konfirmasi Tanggal Pelaksanaan */}
                         {verifyForm.data.status === 'approved' && (
+                            verifyingApp?.period_stage ? (
+                                <div className="rounded-2xl bg-muted/40 border border-border p-4 text-xs">
+                                    <div className="font-extrabold text-foreground">{verifyingApp.period_stage.name}</div>
+                                    <div className="mt-1 text-muted-foreground">
+                                        {formatDateIndo(verifyingApp.period_stage.starts_on)} s/d {formatDateIndo(verifyingApp.period_stage.ends_on)}
+                                    </div>
+                                    <p className="mt-2 text-muted-foreground">Jadwal mengikuti gelombang yang dipilih siswa.</p>
+                                </div>
+                            ) : (
                             <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-muted/40 border border-border">
                                 <div>
                                     <Label htmlFor="v_start_date" className="text-xs font-bold text-foreground">
@@ -1109,6 +1151,7 @@ export default function PklApplicationsIndex({
                                     />
                                 </div>
                             </div>
+                            )
                         )}
 
                         {/* Jika Ditolak: Alasan Penolakan */}

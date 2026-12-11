@@ -34,7 +34,7 @@ class PklApplication extends Model
     {
         return LogOptions::defaults()
             ->useLogName('pkl_application')
-            ->logOnly(['status', 'industry_id', 'start_date', 'end_date', 'rejection_reason'])
+            ->logOnly(['status', 'industry_id', 'pkl_period_stage_id', 'start_date', 'end_date', 'rejection_reason'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -43,6 +43,7 @@ class PklApplication extends Model
         'student_id',
         'industry_id',
         'academic_year_id',
+        'pkl_period_stage_id',
         'status',
         'start_date',
         'end_date',
@@ -71,6 +72,11 @@ class PklApplication extends Model
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function periodStage(): BelongsTo
+    {
+        return $this->belongsTo(PklPeriodStage::class, 'pkl_period_stage_id');
     }
 
     public function supervisor(): HasOne

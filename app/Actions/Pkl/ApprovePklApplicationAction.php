@@ -21,12 +21,18 @@ class ApprovePklApplicationAction
                 'rejection_reason' => null,
             ];
 
-            if (! empty($data['start_date'])) {
-                $payload['start_date'] = $data['start_date'];
-            }
+            if ($application->pkl_period_stage_id) {
+                $stage = $application->periodStage()->firstOrFail();
+                $payload['start_date'] = $stage->starts_on->toDateString();
+                $payload['end_date'] = $stage->ends_on->toDateString();
+            } else {
+                if (! empty($data['start_date'])) {
+                    $payload['start_date'] = $data['start_date'];
+                }
 
-            if (! empty($data['end_date'])) {
-                $payload['end_date'] = $data['end_date'];
+                if (! empty($data['end_date'])) {
+                    $payload['end_date'] = $data['end_date'];
+                }
             }
 
             $application->update($payload);

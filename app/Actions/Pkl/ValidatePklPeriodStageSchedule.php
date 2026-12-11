@@ -16,11 +16,11 @@ class ValidatePklPeriodStageSchedule
     {
         $start = Carbon::parse($data['starts_on'])->startOfDay();
         $end = Carbon::parse($data['ends_on'])->startOfDay();
-        $expectedEnd = $start->copy()->addMonthsNoOverflow(2)->subDay();
+        $minimumEnd = $start->copy()->addMonthsNoOverflow(2)->subDay();
         $year = $period->academicYear;
 
-        if (! $end->isSameDay($expectedEnd)) {
-            throw ValidationException::withMessages(['ends_on' => 'Masa PKL setiap gelombang harus berlangsung tepat dua bulan.']);
+        if ($end->lt($minimumEnd)) {
+            throw ValidationException::withMessages(['ends_on' => 'Masa PKL setiap gelombang harus berlangsung minimal dua bulan.']);
         }
 
         if ($start->lt($year->start_date) || $end->gt($year->end_date)) {

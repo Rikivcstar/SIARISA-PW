@@ -10,6 +10,7 @@ use App\Actions\Pkl\DeletePklApplicationAction;
 use App\Actions\Pkl\RejectPklApplicationAction;
 use App\Actions\Pkl\SubmitPklApplicationAction;
 use App\Enums\PklApplicationStatus;
+use App\Enums\PklPeriodStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pkl\AssignSupervisorsRequest;
 use App\Http\Requests\Pkl\StorePklApplicationRequest;
@@ -19,6 +20,7 @@ use App\Models\Industry;
 use App\Models\IndustrySupervisor;
 use App\Models\Major;
 use App\Models\PklApplication;
+use App\Models\PklPeriod;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -41,6 +43,9 @@ class PklApplicationController extends Controller
         // JIKA SISWA: Tampilkan Portal Khusus Siswa
         if ($isStudent) {
             $student = $user->student;
+            $pklPeriod = $activeYear
+                ? PklPeriod::query()->with('stages')->where('academic_year_id', $activeYear->id)->first()
+                : null;
 
             $myApplication = null;
             if ($student && $activeYear) {
@@ -49,6 +54,7 @@ class PklApplicationController extends Controller
                     ->with([
                         'industry',
                         'academicYear',
+                        'periodStage',
                         'supervisor.teacher.user',
                         'supervisor.industrySupervisor.user',
                     ])
@@ -64,6 +70,15 @@ class PklApplicationController extends Controller
                 'student' => $student?->load(['major', 'classroom']),
                 'myApplication' => $myApplication,
                 'availableIndustries' => $availableIndustries,
+                'periodStatus' => $pklPeriod?->status->value,
+                'availableStages' => $pklPeriod?->status === PklPeriodStatus::Open
+                    ? $pklPeriod->stages->filter(fn ($stage): bool => $stage->ends_on->gte(today()))->map(fn ($stage): array => [
+                        'id' => $stage->id,
+                        'name' => $stage->name,
+                        'starts_on' => $stage->starts_on->toDateString(),
+                        'ends_on' => $stage->ends_on->toDateString(),
+                    ])->values()
+                    : [],
                 'activeYear' => $activeYear,
             ]);
         }
@@ -81,6 +96,7 @@ class PklApplicationController extends Controller
                 'student.classroom',
                 'industry',
                 'academicYear',
+                'periodStage',
                 'supervisor.teacher.user',
                 'supervisor.industrySupervisor.user',
             ])

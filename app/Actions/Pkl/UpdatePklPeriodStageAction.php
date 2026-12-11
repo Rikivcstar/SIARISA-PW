@@ -24,6 +24,12 @@ class UpdatePklPeriodStageAction
             throw ValidationException::withMessages(['name' => 'Gelombang pada periode yang ditutup tidak dapat diubah.']);
         }
 
+        if ($stage->applications()->exists()) {
+            throw ValidationException::withMessages([
+                'name' => 'Gelombang tidak dapat diubah setelah dipakai dalam pengajuan siswa.',
+            ]);
+        }
+
         $validator->execute($period, $data, $stage->id);
         $stage->update($data);
 

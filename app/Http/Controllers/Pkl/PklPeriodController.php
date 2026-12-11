@@ -31,7 +31,7 @@ class PklPeriodController extends Controller
         Gate::authorize('viewAny', PklPeriod::class);
 
         $periods = PklPeriod::query()
-            ->with(['academicYear:id,name,start_date,end_date', 'stages:id,pkl_period_id,name,starts_on,ends_on'])
+            ->with(['academicYear:id,name,start_date,end_date,is_active', 'stages' => fn ($query) => $query->withCount('applications')])
             ->latest('id')
             ->get()
             ->map(fn (PklPeriod $period): array => [
@@ -51,6 +51,7 @@ class PklPeriodController extends Controller
                     'name' => $stage->name,
                     'starts_on' => $stage->starts_on->toDateString(),
                     'ends_on' => $stage->ends_on->toDateString(),
+                    'applications_count' => $stage->applications_count,
                 ]),
             ]);
 

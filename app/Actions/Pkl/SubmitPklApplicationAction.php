@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Actions\Pkl;
 
 use App\Enums\PklApplicationStatus;
+use App\Enums\PklPeriodStatus;
 use App\Models\AcademicYear;
 use App\Models\PklApplication;
+use App\Models\PklPeriod;
+use App\Models\PklPeriodStage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -31,6 +34,17 @@ class SubmitPklApplicationAction
                 ]);
             }
 
+            $stage = $this->resolveStage($academicYearId, $data['pkl_period_stage_id'] ?? null);
+            $schedule = $stage ? [
+                'pkl_period_stage_id' => $stage->id,
+                'start_date' => $stage->starts_on->toDateString(),
+                'end_date' => $stage->ends_on->toDateString(),
+            ] : [
+                'pkl_period_stage_id' => null,
+                'start_date' => $data['start_date'] ?? null,
+                'end_date' => $data['end_date'] ?? null,
+            ];
+
             $existing = PklApplication::where('student_id', $studentId)
                 ->where('academic_year_id', $academicYearId)
                 ->first();
@@ -52,8 +66,7 @@ class SubmitPklApplicationAction
                 $existing->update([
                     'industry_id' => $data['industry_id'],
                     'status' => PklApplicationStatus::Submitted,
-                    'start_date' => $data['start_date'] ?? null,
-                    'end_date' => $data['end_date'] ?? null,
+                    ...$schedule,
                     'rejection_reason' => null,
                 ]);
 
@@ -65,9 +78,43 @@ class SubmitPklApplicationAction
                 'industry_id' => $data['industry_id'],
                 'academic_year_id' => $academicYearId,
                 'status' => PklApplicationStatus::Submitted,
-                'start_date' => $data['start_date'] ?? null,
-                'end_date' => $data['end_date'] ?? null,
+                ...$schedule,
             ]);
         });
+    }
+
+    private function resolveStage(int|string $academicYearId, int|string|null $stageId): ?PklPeriodStage
+    {
+        $period = PklPeriod::query()
+            ->where('academic_year_id', $academicYearId)
+            ->first();
+
+        if (! $period) {
+            return null;
+        }
+
+        if ($period->status !== PklPeriodStatus::Open) {
+            throw ValidationException::withMessages([
+                'pkl_period_stage_id' => 'Periode PKL tahun ajaran ini belum dibuka untuk pengajuan.',
+            ]);
+        }
+
+        if (! $stageId) {
+            throw ValidationException::withMessages([
+                'pkl_period_stage_id' => 'Pilih gelombang PKL yang telah dijadwalkan sekolah.',
+            ]);
+        }
+
+        $stage = PklPeriodStage::query()
+            ->where('pkl_period_id', $period->id)
+            ->find($stageId);
+
+        if (! $stage) {
+            throw ValidationException::withMessages([
+                'pkl_period_stage_id' => 'Gelombang tidak termasuk dalam periode PKL yang sedang dibuka.',
+            ]);
+        }
+
+        return $stage;
     }
 }

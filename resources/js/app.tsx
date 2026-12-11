@@ -3,6 +3,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { SiarisaAlertProvider } from '@/components/siarisa-alert';
+import { GlobalRequestLoader } from '@/components/global-request-loader';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -33,12 +34,13 @@ void createInertiaApp({
                 <SiarisaAlertProvider>
                     {app}
                     <Toaster />
+                    <GlobalRequestLoader />
                 </SiarisaAlertProvider>
             </TooltipProvider>
         );
     },
     progress: {
-        color: '#4B5563',
+        color: '#D2F442',
     },
 });
 

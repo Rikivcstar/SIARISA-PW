@@ -27,6 +27,7 @@ interface PeriodStage {
     name: string;
     starts_on: string;
     ends_on: string;
+    applications_count: number;
 }
 
 interface PklPeriod {
@@ -140,7 +141,7 @@ export default function PklPeriodsIndex({ periods, academicYears, canManage }: P
                             <span className="flex size-11 items-center justify-center rounded-2xl bg-[#181A20] text-[#D2F442]"><FontAwesomeIcon icon={faCalendarDays} /></span>
                             <h1 className="text-2xl font-black tracking-tight">Periode & Gelombang PKL</h1>
                         </div>
-                        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Atur satu periode PKL untuk setiap tahun ajaran dan jadwalkan gelombang siswa selama dua bulan.</p>
+                        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Atur satu periode PKL untuk setiap tahun ajaran dan jadwalkan gelombang siswa minimal dua bulan.</p>
                     </div>
                     {canManage && (
                         <button type="button" onClick={openCreatePeriod} disabled={yearsWithoutPeriod.length === 0} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#181A20] px-4 py-3 text-sm font-bold text-[#D2F442] shadow-sm transition hover:bg-[#292c33] disabled:cursor-not-allowed disabled:opacity-50">
@@ -185,13 +186,19 @@ export default function PklPeriodsIndex({ periods, academicYears, canManage }: P
                                                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#D2F442]/35 text-xs font-black text-[#465613]">{String(index + 1).padStart(2, '0')}</span>
                                                 <div>
                                                     <h3 className="text-sm font-bold">{stage.name}</h3>
-                                                    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><FontAwesomeIcon icon={faClock} />{dateLabel(stage.starts_on)} – {dateLabel(stage.ends_on)} <span className="ml-1 font-semibold text-foreground">· 2 bulan</span></p>
+                                                    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><FontAwesomeIcon icon={faClock} />{dateLabel(stage.starts_on)} – {dateLabel(stage.ends_on)} <span className="ml-1 font-semibold text-foreground">· minimal 2 bulan</span></p>
                                                 </div>
                                             </div>
                                             {canManage && period.status !== 'closed' && (
                                                 <div className="flex gap-2 pl-12 sm:pl-0">
-                                                    <button type="button" onClick={() => openEditStage(period, stage)} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"><FontAwesomeIcon icon={faPenToSquare} className="mr-1.5" />Ubah jadwal</button>
-                                                    <button type="button" onClick={() => deleteStage(period, stage)} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50" aria-label={`Hapus ${stage.name}`}><FontAwesomeIcon icon={faTrash} /></button>
+                                                    {stage.applications_count > 0 ? (
+                                                        <span className="self-center text-xs text-muted-foreground">Dipakai {stage.applications_count} pengajuan</span>
+                                                    ) : (
+                                                        <>
+                                                            <button type="button" onClick={() => openEditStage(period, stage)} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"><FontAwesomeIcon icon={faPenToSquare} className="mr-1.5" />Ubah jadwal</button>
+                                                            <button type="button" onClick={() => deleteStage(period, stage)} className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50" aria-label={`Hapus ${stage.name}`}><FontAwesomeIcon icon={faTrash} /></button>
+                                                        </>
+                                                    )}
                                                 </div>
                                             )}
                                         </article>
@@ -250,7 +257,7 @@ export default function PklPeriodsIndex({ periods, academicYears, canManage }: P
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>{editingStage ? 'Ubah Gelombang PKL' : 'Tambah Gelombang PKL'}</DialogTitle>
-                        <DialogDescription>{selectedPeriod?.name} · Setiap gelombang berlangsung tepat dua bulan dan tidak boleh bertumpang tindih.</DialogDescription>
+                        <DialogDescription>{selectedPeriod?.name} · Setiap gelombang berlangsung minimal dua bulan dan tidak boleh bertumpang tindih.</DialogDescription>
                     </DialogHeader>
                     <form onSubmit={submitStage} className="space-y-4">
                         <div className="space-y-2"><Label htmlFor="stage_name">Nama gelombang</Label><Input id="stage_name" value={stageForm.data.name} onChange={(event) => stageForm.setData('name', event.target.value)} placeholder="Contoh: Gelombang 1" />{stageForm.errors.name && <p className="text-xs text-destructive">{stageForm.errors.name}</p>}</div>

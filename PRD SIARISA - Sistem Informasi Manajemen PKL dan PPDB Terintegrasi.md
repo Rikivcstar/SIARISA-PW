@@ -79,7 +79,7 @@ SIARISA adalah aplikasi web untuk mengelola Praktik Kerja Lapangan (PKL) secara 
 
 ### 5.1 Alur PKL
 
-1. Admin membuat satu periode PKL untuk setiap tahun ajaran dan mengatur beberapa gelombang dengan jadwal berbeda. Setiap gelombang berlangsung dua bulan.
+1. Admin membuat satu periode PKL untuk setiap tahun ajaran dan mengatur beberapa gelombang dengan jadwal berbeda. Setiap gelombang berlangsung minimal dua bulan.
 2. Sekolah mencatat kebutuhan jumlah siswa dari setiap DU/DI untuk membantu pengaturan kuota penempatan.
 3. Siswa dapat mengajukan tempat PKL sendiri. Jika siswa belum mengajukan, sekolah memfasilitasi usulan tempat dan gelombangnya.
 4. Usulan penempatan harus disetujui secara berurutan oleh Kepala Sekolah, Mudir, lalu Pimpinan Pondok.
@@ -122,7 +122,7 @@ Prioritas: **W** = Wajib, **S** = Sebaiknya ada, **O** = Opsional.
 | --- | --- | --- |
 | PK-01 | CRUD data DUDI (nama, alamat, bidang usaha, kuota, kontak, status kerja sama) | W |
 | PK-02 | CRUD pembimbing industri dan akun login-nya | W |
-| PK-03 | Kelola satu periode PKL per tahun ajaran dan beberapa gelombang terjadwal; durasi setiap gelombang dua bulan | W |
+| PK-03 | Kelola satu periode PKL per tahun ajaran dan beberapa gelombang terjadwal; durasi setiap gelombang minimal dua bulan | W |
 | PK-04 | Pengajuan tempat PKL oleh siswa | W |
 | PK-05 | Verifikasi pengajuan (setuju, tolak, catatan) | W |
 | PK-06 | Penempatan siswa sesuai kebutuhan kuota DU/DI dan gelombang, disertai persetujuan berjenjang Kepala Sekolah, Mudir, dan Pimpinan Pondok | W |
@@ -247,8 +247,8 @@ tests/{Feature,Unit}/
 | companies | DUDI: nama, alamat, bidang usaha, kuota, status kerja sama |
 | industry\_supervisors | Pembimbing industri, relasi ke companies dan users |
 | pkl\_periods | Satu periode PKL per tahun ajaran dan status |
-| pkl\_period\_stages | Gelombang PKL dalam periode: nama, tanggal mulai, tanggal selesai (dua bulan) |
-| pkl\_applications | Pengajuan PKL: siswa, DUDI, periode, status, catatan |
+| pkl\_period\_stages | Gelombang PKL dalam periode: nama, tanggal mulai, tanggal selesai (minimal dua bulan) |
+| pkl\_applications | Pengajuan PKL: siswa, DUDI, tahun ajaran, gelombang PKL (opsional untuk data lama), tanggal pelaksanaan, status, catatan |
 | pkl\_placements | Penempatan: siswa, DUDI, guru pembimbing, pembimbing industri |
 | attendances | Absensi: penempatan, tanggal, jam masuk dan pulang, status, koordinat (opsional) |
 | journals | Jurnal: penempatan, tanggal, kegiatan, status validasi |
