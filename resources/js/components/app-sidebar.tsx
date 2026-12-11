@@ -6,6 +6,7 @@ import {
     faBuilding,
     faBullhorn,
     faCalendarCheck,
+    faCalendarDays,
     faChalkboardUser,
     faChevronDown,
     faChevronUp,
@@ -124,6 +125,11 @@ export function AppSidebar() {
 
     // Modul PKL - Admin
     const pklAdminItems: NavItemWithBadge[] = [
+        {
+            title: 'Periode & Gelombang PKL',
+            href: '/pkl/periods',
+            icon: faCalendarDays,
+        },
         {
             title: 'Pengajuan & Penempatan',
             href: '/pkl/applications',

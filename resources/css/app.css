@@ -79,6 +79,12 @@
     height: 100%;
 }
 
+#welcome-hero > .welcome-hero-swiper {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
 .welcome-hero-swiper .swiper-slide {
     overflow: hidden;
 }

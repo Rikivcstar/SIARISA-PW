@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Pkl;
+
+use App\Enums\PklPeriodStatus;
+use App\Models\PklPeriod;
+use App\Models\PklPeriodStage;
+use Illuminate\Validation\ValidationException;
+
+class UpdatePklPeriodStageAction
+{
+    /** @param array{name: string, starts_on: string, ends_on: string} $data */
+    public function execute(
+        PklPeriod $period,
+        PklPeriodStage $stage,
+        array $data,
+        ValidatePklPeriodStageSchedule $validator
+    ): PklPeriodStage {
+        abort_unless($stage->pkl_period_id === $period->id, 404);
+
+        if ($period->status === PklPeriodStatus::Closed) {
+            throw ValidationException::withMessages(['name' => 'Gelombang pada periode yang ditutup tidak dapat diubah.']);
+        }
+
+        $validator->execute($period, $data, $stage->id);
+        $stage->update($data);
+
+        return $stage->refresh();
+    }
+}

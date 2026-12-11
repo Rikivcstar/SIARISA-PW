@@ -48,6 +48,11 @@ class AcademicYear extends Model
         return $this->hasMany(PklApplication::class);
     }
 
+    public function pklPeriod(): HasOne
+    {
+        return $this->hasOne(PklPeriod::class);
+    }
+
     /**
      * Scope to get only the active academic year.
      */

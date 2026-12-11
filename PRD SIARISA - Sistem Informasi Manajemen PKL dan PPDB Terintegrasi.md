@@ -67,7 +67,9 @@ SIARISA adalah aplikasi web untuk mengelola Praktik Kerja Lapangan (PKL) secara 
 | Aktor | Deskripsi | Hak akses utama |
 | --- | --- | --- |
 | Admin | Operator sekolah | Seluruh data master, DUDI, verifikasi, laporan, pengaturan |
-| Kepala Sekolah / Waka Humas | Pimpinan dan hubin | Dashboard, persetujuan penempatan, laporan (baca) |
+| Kepala Sekolah | Pimpinan sekolah | Dashboard, persetujuan penempatan, laporan (baca) |
+| Mudir | Pimpinan pondok | Persetujuan penempatan pada tahap kedua |
+| Pimpinan Pondok | Pimpinan tertinggi pondok | Persetujuan akhir penempatan |
 | Guru Pembimbing | Pembimbing PKL | Monitoring siswa bimbingan, validasi jurnal, kunjungan, penilaian |
 | Siswa | Siswa aktif | Pengajuan PKL, absensi, jurnal, laporan akhir, lihat nilai |
 | Pembimbing Industri | Perwakilan DUDI | Validasi jurnal, penilaian siswa di tempatnya |
@@ -77,15 +79,16 @@ SIARISA adalah aplikasi web untuk mengelola Praktik Kerja Lapangan (PKL) secara 
 
 ### 5.1 Alur PKL
 
-1. Admin membuat periode PKL dan data DUDI (kuota, jurusan yang diterima).
-2. Siswa mengajukan tempat PKL (memilih DUDI mitra atau mengusulkan DUDI baru).
-3. Admin atau Waka Humas memverifikasi pengajuan, lalu menyetujui atau menolak.
-4. Sistem menetapkan penempatan (cek kuota dan kesesuaian jurusan) dan guru pembimbing.
-5. Sistem mencetak surat pengantar dan surat tugas.
-6. Selama PKL, siswa mengisi absensi dan jurnal harian. Pembimbing industri dan guru memvalidasi jurnal.
-7. Guru melakukan kunjungan dan mencatat hasil monitoring.
-8. Pembimbing industri dan guru mengisi penilaian. Sistem menghitung nilai akhir.
-9. Siswa mengunggah laporan akhir. Admin mencetak sertifikat atau surat keterangan dan rekap nilai.
+1. Admin membuat satu periode PKL untuk setiap tahun ajaran dan mengatur beberapa gelombang dengan jadwal berbeda. Setiap gelombang berlangsung dua bulan.
+2. Sekolah mencatat kebutuhan jumlah siswa dari setiap DU/DI untuk membantu pengaturan kuota penempatan.
+3. Siswa dapat mengajukan tempat PKL sendiri. Jika siswa belum mengajukan, sekolah memfasilitasi usulan tempat dan gelombangnya.
+4. Usulan penempatan harus disetujui secara berurutan oleh Kepala Sekolah, Mudir, lalu Pimpinan Pondok.
+5. Setelah persetujuan lengkap, sistem menetapkan penempatan dan guru pembimbing.
+6. Sistem mencetak surat pengantar dan surat tugas.
+7. Selama PKL, siswa mengisi absensi dan jurnal harian. Pembimbing industri dan guru memvalidasi jurnal.
+8. Guru melakukan kunjungan dan mencatat hasil monitoring.
+9. Pembimbing industri dan guru mengisi penilaian. Sistem menghitung nilai akhir.
+10. Siswa mengunggah laporan akhir. Admin mencetak sertifikat atau surat keterangan dan rekap nilai.
 
 ### 5.2 Alur PPDB
 
@@ -119,10 +122,10 @@ Prioritas: **W** = Wajib, **S** = Sebaiknya ada, **O** = Opsional.
 | --- | --- | --- |
 | PK-01 | CRUD data DUDI (nama, alamat, bidang usaha, kuota, kontak, status kerja sama) | W |
 | PK-02 | CRUD pembimbing industri dan akun login-nya | W |
-| PK-03 | CRUD periode PKL | W |
+| PK-03 | Kelola satu periode PKL per tahun ajaran dan beberapa gelombang terjadwal; durasi setiap gelombang dua bulan | W |
 | PK-04 | Pengajuan tempat PKL oleh siswa | W |
 | PK-05 | Verifikasi pengajuan (setuju, tolak, catatan) | W |
-| PK-06 | Penempatan siswa dengan validasi kuota dan kesesuaian jurusan | W |
+| PK-06 | Penempatan siswa sesuai kebutuhan kuota DU/DI dan gelombang, disertai persetujuan berjenjang Kepala Sekolah, Mudir, dan Pimpinan Pondok | W |
 | PK-07 | Penetapan guru pembimbing | W |
 | PK-08 | Cetak surat pengantar dan surat tugas pembimbing | S |
 | PK-09 | Absensi harian siswa (masuk, pulang, status hadir/izin/sakit) | W |
@@ -243,7 +246,8 @@ tests/{Feature,Unit}/
 | teachers | Data guru |
 | companies | DUDI: nama, alamat, bidang usaha, kuota, status kerja sama |
 | industry\_supervisors | Pembimbing industri, relasi ke companies dan users |
-| pkl\_periods | Periode PKL: tanggal mulai dan selesai, status |
+| pkl\_periods | Satu periode PKL per tahun ajaran dan status |
+| pkl\_period\_stages | Gelombang PKL dalam periode: nama, tanggal mulai, tanggal selesai (dua bulan) |
 | pkl\_applications | Pengajuan PKL: siswa, DUDI, periode, status, catatan |
 | pkl\_placements | Penempatan: siswa, DUDI, guru pembimbing, pembimbing industri |
 | attendances | Absensi: penempatan, tanggal, jam masuk dan pulang, status, koordinat (opsional) |

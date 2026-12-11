@@ -139,16 +139,18 @@ resources/js/
 
 Aturan bisnis berikut wajib dipatuhi dan diuji.
 
-1. **Role:** `admin`, `headmaster` (kepala sekolah/waka humas), `teacher` (guru pembimbing), `student`, `industry_supervisor`, `applicant`. Kelola dengan spatie/laravel-permission dan Policy.
+1. **Role:** `admin`, `headmaster` (kepala sekolah), `mudir`, `pondok_leadership` (pimpinan pondok), `teacher` (guru pembimbing), `student`, `industry_supervisor`, `applicant`. Kelola dengan spatie/laravel-permission dan Policy.
 2. **Satu data induk siswa.** Calon siswa PPDB yang daftar ulang diubah menjadi `Student` lewat `ConvertApplicantToStudent` (dalam transaksi). Dilarang input ulang data yang sudah ada.
-3. **Kuota DUDI.** Penempatan tidak boleh melebihi kuota DUDI pada satu periode dan harus sesuai jurusan yang diterima DUDI. Cek di dalam transaksi dengan penguncian agar tidak terjadi penempatan ganda.
-4. **Satu penempatan aktif** per siswa per periode PKL (unique index dan validasi).
-5. **Status memakai Enum** dan transisi status dikontrol di Action (misalnya pengajuan hanya dari `submitted` ke `approved` atau `rejected`).
-6. **Jurnal dan absensi** hanya dapat diisi oleh siswa yang memiliki penempatan aktif, hanya pada rentang tanggal periode PKL, dan tidak dapat diubah setelah divalidasi.
-7. **Nilai akhir** = (nilai industri x bobot industri) + (nilai guru x bobot guru). Bobot dibaca dari `settings`, bukan ditulis langsung di kode. Hitung di satu tempat (Action atau Service), bukan di frontend.
-8. **Berkas PPDB** bersifat pribadi. Hanya admin dan pemilik berkas yang dapat mengaksesnya.
-9. **Tahun ajaran aktif** menjadi konteks default untuk daftar dan laporan.
-10. Setiap aksi penting (verifikasi, penempatan, penilaian, hasil seleksi) dicatat ke `activity_logs`.
+3. **Periode PKL.** Setiap tahun ajaran memiliki satu periode PKL dengan beberapa gelombang jadwal yang tidak tumpang tindih. Durasi setiap gelombang adalah dua bulan.
+4. **Kuota DU/DI.** Catat kebutuhan jumlah siswa dari setiap mitra untuk gelombang terkait. Penempatan tidak boleh melebihi kebutuhan tersebut dan harus sesuai jurusan yang diterima DU/DI. Cek dalam transaksi dengan penguncian agar tidak terjadi penempatan ganda.
+5. **Persetujuan penempatan.** Setiap usulan penempatan harus disetujui berurutan oleh `headmaster`, `mudir`, lalu `pondok_leadership`. Simpan keputusan, catatan, waktu, dan pemberi persetujuan pada setiap tahap.
+6. **Satu penempatan aktif** per siswa per gelombang PKL (unique index dan validasi).
+7. **Status memakai Enum** dan transisi status dikontrol di Action (misalnya pengajuan hanya dari `submitted` ke `approved` atau `rejected`).
+8. **Jurnal dan absensi** hanya dapat diisi oleh siswa yang memiliki penempatan aktif, hanya pada rentang tanggal gelombang PKL, dan tidak dapat diubah setelah divalidasi.
+9. **Nilai akhir** = (nilai industri x bobot industri) + (nilai guru x bobot guru). Bobot dibaca dari `settings`, bukan ditulis langsung di kode. Hitung di satu tempat (Action atau Service), bukan di frontend.
+10. **Berkas PPDB** bersifat pribadi. Hanya admin dan pemilik berkas yang dapat mengaksesnya.
+11. **Tahun ajaran aktif** menjadi konteks default untuk daftar dan laporan.
+12. Setiap aksi penting (verifikasi, persetujuan bertingkat, penempatan, penilaian, hasil seleksi) dicatat ke `activity_logs`.
 
 ## 7. Testing
 

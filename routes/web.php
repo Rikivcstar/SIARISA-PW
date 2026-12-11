@@ -13,6 +13,7 @@ use App\Http\Controllers\Pkl\JournalController;
 use App\Http\Controllers\Pkl\PklApplicationController;
 use App\Http\Controllers\Pkl\PklGradeController;
 use App\Http\Controllers\Pkl\PklMonitoringController;
+use App\Http\Controllers\Pkl\PklPeriodController;
 use App\Http\Controllers\Pkl\StudentCertificateController;
 use App\Http\Controllers\Pkl\SupervisorGradeController;
 use App\Http\Controllers\Pkl\SupervisorJournalController;
@@ -73,6 +74,13 @@ Route::middleware(['auth'])->group(function () {
 
     // Modul PKL (Praktik Kerja Lapangan)
     Route::prefix('pkl')->name('pkl.')->group(function () {
+        Route::get('periods', [PklPeriodController::class, 'index'])->name('periods.index');
+        Route::post('periods', [PklPeriodController::class, 'store'])->name('periods.store');
+        Route::put('periods/{pklPeriod}', [PklPeriodController::class, 'update'])->name('periods.update');
+        Route::delete('periods/{pklPeriod}', [PklPeriodController::class, 'destroy'])->name('periods.destroy');
+        Route::post('periods/{pklPeriod}/stages', [PklPeriodController::class, 'storeStage'])->name('periods.stages.store');
+        Route::put('periods/{pklPeriod}/stages/{stage}', [PklPeriodController::class, 'updateStage'])->name('periods.stages.update');
+        Route::delete('periods/{pklPeriod}/stages/{stage}', [PklPeriodController::class, 'destroyStage'])->name('periods.stages.destroy');
         Route::get('my-application', fn () => redirect()->route('pkl.applications.index'))->name('my-application');
         Route::get('applications', [PklApplicationController::class, 'index'])->name('applications.index');
         Route::post('applications', [PklApplicationController::class, 'store'])->name('applications.store');
