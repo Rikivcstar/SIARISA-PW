@@ -55,6 +55,8 @@ export function AppSidebar() {
             teachers?: number;
             pending_pkl?: number;
             pending_journals?: number;
+            pending_ppdb?: number | null;
+            unassigned_accounts?: number | null;
         };
     };
     const { isCurrentUrl } = useCurrentUrl();
@@ -220,6 +222,7 @@ export function AppSidebar() {
             title: 'Daftar Pendaftar',
             href: '/ppdb/admin',
             icon: faClipboardList,
+            badge: counts?.pending_ppdb && counts.pending_ppdb > 0 ? counts.pending_ppdb : null,
         },
         {
             title: 'Pengumuman Hasil',
@@ -387,6 +390,7 @@ export function AppSidebar() {
                                       title: 'Akun & Role',
                                       href: '/master/users',
                                       icon: faUsers,
+                                      badge: counts?.unassigned_accounts && counts.unassigned_accounts > 0 ? counts.unassigned_accounts : null,
                                   },
                                   {
                                       title: 'Pengaturan Sekolah',

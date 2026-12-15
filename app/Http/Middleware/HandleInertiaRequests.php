@@ -6,12 +6,15 @@ namespace App\Http\Middleware;
 
 use App\Enums\JournalStatus;
 use App\Enums\PklApplicationStatus;
+use App\Enums\PpdbApplicantStatus;
 use App\Models\Industry;
 use App\Models\Journal;
 use App\Models\PklApplication;
+use App\Models\PpdbApplicant;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\Teacher;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -75,6 +78,12 @@ class HandleInertiaRequests extends Middleware
                 'teachers' => Teacher::count(),
                 'pending_pkl' => PklApplication::where('status', PklApplicationStatus::Submitted)->count(),
                 'pending_journals' => Journal::where('status', JournalStatus::Pending)->count(),
+                'pending_ppdb' => $user?->hasRole('admin')
+                    ? PpdbApplicant::where('status', PpdbApplicantStatus::Verified)->count()
+                    : null,
+                'unassigned_accounts' => $user?->hasRole('admin')
+                    ? User::doesntHave('roles')->count()
+                    : null,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
