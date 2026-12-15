@@ -7,6 +7,7 @@ use App\Http\Controllers\Master\IndustryController;
 use App\Http\Controllers\Master\SettingController;
 use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\TeacherController;
+use App\Http\Controllers\Master\UserRoleController;
 use App\Http\Controllers\Pkl\AttendanceController;
 use App\Http\Controllers\Pkl\IndustryGradeController;
 use App\Http\Controllers\Pkl\JournalController;
@@ -34,8 +35,8 @@ Route::inertia('/', 'welcome')->name('home');
 Route::middleware('guest')->get('ppdb/login', function () {
     return Inertia::render('auth/ppdb-login', [
         'canResetPassword' => Features::enabled(Features::resetPasswords()),
-        'status'           => session('status'),
-        'activeWave'       => PpdbWave::where('is_active', true)->first(['id', 'name']),
+        'status' => session('status'),
+        'activeWave' => PpdbWave::where('is_active', true)->first(['id', 'name']),
     ]);
 })->name('ppdb.login');
 
@@ -64,6 +65,10 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('teachers', TeacherController::class)->except(['create', 'edit', 'show']);
         Route::resource('students', StudentController::class)->except(['create', 'edit', 'show']);
 
+        // Account roles (admin only)
+        Route::get('users', [UserRoleController::class, 'index'])->name('users.index');
+        Route::put('users/{user}/roles', [UserRoleController::class, 'update'])->name('users.roles.update');
+
         // School & Certificate Settings + Activity Logs
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
@@ -81,10 +86,13 @@ Route::middleware(['auth'])->group(function () {
         Route::post('periods/{pklPeriod}/stages', [PklPeriodController::class, 'storeStage'])->name('periods.stages.store');
         Route::put('periods/{pklPeriod}/stages/{stage}', [PklPeriodController::class, 'updateStage'])->name('periods.stages.update');
         Route::delete('periods/{pklPeriod}/stages/{stage}', [PklPeriodController::class, 'destroyStage'])->name('periods.stages.destroy');
+        Route::post('periods/{pklPeriod}/stages/{stage}/quotas', [PklPeriodController::class, 'storeQuota'])->name('periods.stages.quotas.store');
         Route::get('my-application', fn () => redirect()->route('pkl.applications.index'))->name('my-application');
         Route::get('applications', [PklApplicationController::class, 'index'])->name('applications.index');
         Route::post('applications', [PklApplicationController::class, 'store'])->name('applications.store');
         Route::put('applications/{application}/verify', [PklApplicationController::class, 'verify'])->name('applications.verify');
+        Route::put('applications/{application}/approve-stage', [PklApplicationController::class, 'approvePlacementStage'])->name('applications.approve-stage');
+        Route::post('applications/school-placement', [PklApplicationController::class, 'proposeSchoolPlacement'])->name('applications.school-placement');
         Route::put('applications/{application}/assign-supervisors', [PklApplicationController::class, 'assignSupervisors'])->name('applications.assign-supervisors');
         Route::delete('applications/{application}', [PklApplicationController::class, 'destroy'])->name('applications.destroy');
 

@@ -67,7 +67,13 @@ class PklApplicationPolicy
 
     public function verify(User $user, PklApplication $application): bool
     {
-        return $user->hasRole(['admin', 'headmaster']);
+        return $user->hasRole('admin');
+    }
+
+    public function approvePlacementStage(User $user, PklApplication $application): bool
+    {
+        return $application->placement_stage?->value === 'pending_headmaster'
+            && $user->hasRole('headmaster');
     }
 
     public function assignSupervisors(User $user, PklApplication $application): bool
@@ -102,4 +108,3 @@ class PklApplicationPolicy
         return false;
     }
 }
-

@@ -806,7 +806,7 @@ export default function Welcome() {
                                 <p className="mt-5 max-w-md text-sm leading-7 text-[#696d72] sm:text-base">
                                     Informasi dan catatan PKL dapat diakses
                                     sesuai peran masing-masing, sehingga
-                                    perkembangan praktik lebih mudah diikuti.
+                                    perkembangan praktik lebih mudah diikx`uti.
                                 </p>
                                 <Link
                                     href={login()}

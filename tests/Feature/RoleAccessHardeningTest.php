@@ -4,11 +4,24 @@ declare(strict_types=1);
 
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->seed(RoleAndPermissionSeeder::class);
+});
+
+test('system defines exactly six application roles', function (): void {
+    expect(Role::query()->pluck('name')->all())->toEqualCanonicalizing([
+        'admin',
+        'headmaster',
+        'teacher',
+        'student',
+        'industry_supervisor',
+        'applicant',
+    ]);
 });
 
 test('public registration assigns applicant role automatically', function (): void {

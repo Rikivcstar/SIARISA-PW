@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\PklApplicationStatus;
+use App\Enums\PklPlacementStage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $industry_id
  * @property int $academic_year_id
  * @property PklApplicationStatus $status
+ * @property PklPlacementStage|null $placement_stage
+ * @property string $source
  * @property Carbon|null $start_date
  * @property Carbon|null $end_date
  * @property string|null $rejection_reason
@@ -34,7 +37,7 @@ class PklApplication extends Model
     {
         return LogOptions::defaults()
             ->useLogName('pkl_application')
-            ->logOnly(['status', 'industry_id', 'pkl_period_stage_id', 'start_date', 'end_date', 'rejection_reason'])
+            ->logOnly(['status', 'placement_stage', 'source', 'industry_id', 'pkl_period_stage_id', 'start_date', 'end_date', 'rejection_reason'])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
@@ -45,6 +48,9 @@ class PklApplication extends Model
         'academic_year_id',
         'pkl_period_stage_id',
         'status',
+        'placement_stage',
+        'source',
+        'school_proposed_by',
         'start_date',
         'end_date',
         'rejection_reason',
@@ -54,6 +60,7 @@ class PklApplication extends Model
     {
         return [
             'status' => PklApplicationStatus::class,
+            'placement_stage' => PklPlacementStage::class,
             'start_date' => 'date',
             'end_date' => 'date',
         ];
@@ -97,6 +104,11 @@ class PklApplication extends Model
     public function grade(): HasOne
     {
         return $this->hasOne(PklGrade::class);
+    }
+
+    public function placementApprovals(): HasMany
+    {
+        return $this->hasMany(PklPlacementApproval::class)->with('approver')->orderBy('id');
     }
 
     public function scopeApproved($query): void

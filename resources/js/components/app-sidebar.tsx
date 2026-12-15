@@ -33,7 +33,6 @@ import {
     SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
-    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -45,7 +44,6 @@ interface NavItemWithBadge {
     href: string;
     icon: IconDefinition;
     badge?: number | string | null;
-    badgeVariant?: 'default' | 'coral';
 }
 
 export function AppSidebar() {
@@ -72,7 +70,10 @@ export function AppSidebar() {
     // State untuk hide/show section dengan panah bawah & atas
     const [openSections, setOpenSections] = useState<Record<string, boolean>>({
         master: true,
-        pkl: true,
+        'pkl-admin': true,
+        'pkl-student': true,
+        'pkl-teacher': true,
+        'pkl-industry': true,
         ppdb: true,
         system: true,
     });
@@ -100,7 +101,6 @@ export function AppSidebar() {
             href: '/master/industries',
             icon: faBuilding,
             badge: counts?.industries ?? 0,
-            badgeVariant: 'default',
         },
         {
             title: 'Tahun Ajaran & Kelas',
@@ -112,14 +112,12 @@ export function AppSidebar() {
             href: '/master/teachers',
             icon: faChalkboardUser,
             badge: counts?.teachers ?? 0,
-            badgeVariant: 'default',
         },
         {
             title: 'Data Siswa',
             href: '/master/students',
             icon: faUserGraduate,
             badge: counts?.students ?? 0,
-            badgeVariant: 'default',
         },
     ];
 
@@ -135,14 +133,12 @@ export function AppSidebar() {
             href: '/pkl/applications',
             icon: faBriefcase,
             badge: counts?.pending_pkl && counts.pending_pkl > 0 ? counts.pending_pkl : null,
-            badgeVariant: 'coral',
         },
         {
             title: 'Rekap Presensi & Jurnal',
             href: '/pkl/monitoring',
             icon: faBookOpenReader,
             badge: counts?.pending_journals && counts.pending_journals > 0 ? counts.pending_journals : null,
-            badgeVariant: 'coral',
         },
         {
             title: 'Rekap Nilai PKL',
@@ -260,7 +256,7 @@ export function AppSidebar() {
                             tooltip={{ children: item.title }}
                             className="data-[active=true]:bg-[#D2F442] data-[active=true]:text-[#16181D] data-[active=true]:font-bold data-[active=true]:shadow-xs hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-sidebar-foreground/80 font-medium transition-colors"
                         >
-                            <Link href={item.href} prefetch>
+                            <Link href={item.href} prefetch title={item.title} className="flex w-full min-w-0 items-center gap-2">
                                 <FontAwesomeIcon
                                     icon={item.icon}
                                     className={`size-4 shrink-0 transition-colors ${active
@@ -268,24 +264,21 @@ export function AppSidebar() {
                                         : 'text-sidebar-foreground/70 group-hover/menu-button:text-sidebar-accent-foreground'
                                         }`}
                                 />
-                                <span>{item.title}</span>
+                                <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                                {item.badge !== undefined && item.badge !== null && (
+                                    <span
+                                        aria-label={`${item.title}: ${item.badge}`}
+                                        className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-extrabold tabular-nums text-[#16181D] shadow-sm transition-colors group-data-[collapsible=icon]:hidden ${
+                                            active
+                                                ? 'border border-[#16181D]/10 bg-[#B9D930]'
+                                                : 'bg-[#D2F442] dark:bg-[#D2F442]'
+                                        }`}
+                                    >
+                                        {item.badge}
+                                    </span>
+                                )}
                             </Link>
                         </SidebarMenuButton>
-
-                        {/* Count Badge on the right */}
-                        {item.badge !== undefined && item.badge !== null && (
-                            <SidebarMenuBadge
-                                className={
-                                    active
-                                        ? 'bg-[#16181D]/15 text-[#16181D] font-bold'
-                                        : item.badgeVariant === 'coral'
-                                            ? 'bg-[#FF6B4A] text-white font-bold'
-                                            : 'bg-sidebar-accent text-sidebar-foreground/70 font-semibold'
-                                }
-                            >
-                                {item.badge}
-                            </SidebarMenuBadge>
-                        )}
                     </SidebarMenuItem>
                 );
             })}
@@ -363,10 +356,10 @@ export function AppSidebar() {
                 {isAdmin && renderGroup('master', 'Master Data', masterItems)}
 
                 {/* Manajemen PKL (Collapsible) */}
-                {(isAdmin || isHeadmaster) && renderGroup('pkl', 'Manajemen PKL', pklAdminItems)}
-                {isStudent && renderGroup('pkl', 'Kegiatan PKL', pklStudentItems)}
-                {isTeacher && renderGroup('pkl', 'Bimbingan PKL', pklTeacherItems)}
-                {isIndustry && renderGroup('pkl', 'Evaluasi PKL', pklIndustryItems)}
+                {(isAdmin || isHeadmaster) && renderGroup('pkl-admin', 'Manajemen PKL', pklAdminItems)}
+                {isStudent && renderGroup('pkl-student', 'Kegiatan PKL', pklStudentItems)}
+                {isTeacher && renderGroup('pkl-teacher', 'Bimbingan PKL', pklTeacherItems)}
+                {isIndustry && renderGroup('pkl-industry', 'Evaluasi PKL', pklIndustryItems)}
 
                 {/* PPDB (Collapsible) */}
                 {isAdmin && renderGroup('ppdb', 'Manajemen PPDB', ppdbAdminItems)}
@@ -390,6 +383,11 @@ export function AppSidebar() {
                     renderGroup('system', 'Sistem', [
                         ...(isAdmin
                             ? [
+                                  {
+                                      title: 'Akun & Role',
+                                      href: '/master/users',
+                                      icon: faUsers,
+                                  },
                                   {
                                       title: 'Pengaturan Sekolah',
                                       href: '/master/settings',

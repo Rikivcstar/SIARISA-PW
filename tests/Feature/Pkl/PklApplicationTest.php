@@ -3,11 +3,16 @@
 declare(strict_types=1);
 
 use App\Enums\PklApplicationStatus;
+use App\Enums\PklPeriodStatus;
+use App\Enums\PklPlacementStage;
 use App\Models\AcademicYear;
 use App\Models\Industry;
 use App\Models\IndustrySupervisor;
 use App\Models\Major;
 use App\Models\PklApplication;
+use App\Models\PklPeriod;
+use App\Models\PklPeriodStage;
+use App\Models\PklStageQuota;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
@@ -35,6 +40,24 @@ beforeEach(function (): void {
         'address' => 'Jl. Pajajaran No. 10',
         'city' => 'Bogor',
         'is_active' => true,
+    ]);
+
+    $period = PklPeriod::create([
+        'academic_year_id' => $this->academicYear->id,
+        'name' => 'Periode PKL 2026/2027',
+        'status' => PklPeriodStatus::Open,
+    ]);
+    $this->stage = PklPeriodStage::create([
+        'pkl_period_id' => $period->id,
+        'name' => 'Gelombang 1',
+        'starts_on' => '2027-01-01',
+        'ends_on' => '2027-04-30',
+    ]);
+    $this->quota = PklStageQuota::create([
+        'pkl_period_stage_id' => $this->stage->id,
+        'industry_id' => $this->industry->id,
+        'major_id' => $this->major->id,
+        'quota' => 20,
     ]);
 });
 
@@ -71,6 +94,7 @@ test('student can submit pkl application', function (): void {
 
     $response = $this->actingAs($user)->post('/pkl/applications', [
         'industry_id' => $this->industry->id,
+        'pkl_period_stage_id' => $this->stage->id,
         'start_date' => '2026-08-01',
         'end_date' => '2026-11-30',
     ]);
@@ -106,6 +130,7 @@ test('student cannot submit duplicate application in same academic year', functi
 
     $response = $this->actingAs($user)->post('/pkl/applications', [
         'industry_id' => $this->industry->id,
+        'pkl_period_stage_id' => $this->stage->id,
         'start_date' => '2026-08-01',
         'end_date' => '2026-11-30',
     ]);
@@ -145,7 +170,7 @@ test('admin can view all applications list and kpis', function (): void {
     $response->assertOk();
 });
 
-test('admin can approve a student application', function (): void {
+test('admin verification sends a student application to headmaster approval', function (): void {
     $admin = User::factory()->create();
     $admin->assignRole('admin');
 
@@ -161,6 +186,7 @@ test('admin can approve a student application', function (): void {
         'student_id' => $student->id,
         'industry_id' => $this->industry->id,
         'academic_year_id' => $this->academicYear->id,
+        'pkl_period_stage_id' => $this->stage->id,
         'status' => PklApplicationStatus::Submitted,
     ]);
 
@@ -173,7 +199,97 @@ test('admin can approve a student application', function (): void {
     $response->assertRedirect('/pkl/applications');
     $response->assertSessionHas('success');
 
-    expect($app->fresh()->status)->toBe(PklApplicationStatus::Approved);
+    expect($app->fresh()->status)->toBe(PklApplicationStatus::Submitted)
+        ->and($app->fresh()->placement_stage)->toBe(PklPlacementStage::PendingHeadmaster);
+});
+
+test('headmaster gives the final placement approval after admin verification', function (): void {
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+    $studentUser = User::factory()->create();
+    $student = Student::create([
+        'user_id' => $studentUser->id,
+        'nis' => '45678',
+        'major_id' => $this->major->id,
+        'status' => 'active',
+    ]);
+    $application = PklApplication::create([
+        'student_id' => $student->id,
+        'industry_id' => $this->industry->id,
+        'academic_year_id' => $this->academicYear->id,
+        'pkl_period_stage_id' => $this->stage->id,
+        'status' => PklApplicationStatus::Submitted,
+        'placement_stage' => PklPlacementStage::PendingHeadmaster,
+        'start_date' => $this->stage->starts_on,
+        'end_date' => $this->stage->ends_on,
+    ]);
+
+    $headmaster = User::factory()->create();
+    $headmaster->assignRole('headmaster');
+    $this->actingAs($headmaster)->put("/pkl/applications/{$application->id}/approve-stage", ['decision' => 'approved', 'note' => 'Disetujui'])
+        ->assertRedirect('/pkl/applications');
+    expect($application->fresh()->status)->toBe(PklApplicationStatus::Approved)
+        ->and($application->fresh()->placement_stage)->toBe(PklPlacementStage::Approved)
+        ->and($application->fresh()->start_date->toDateString())->toBe($this->stage->starts_on->toDateString())
+        ->and($application->placementApprovals()->count())->toBe(1);
+});
+
+test('school can propose a placement for a student without an application', function (): void {
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+    $studentUser = User::factory()->create();
+    $student = Student::create([
+        'user_id' => $studentUser->id,
+        'nis' => '56789',
+        'major_id' => $this->major->id,
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($admin)->post('/pkl/applications/school-placement', [
+        'student_id' => $student->id,
+        'industry_id' => $this->industry->id,
+        'pkl_period_stage_id' => $this->stage->id,
+    ])->assertRedirect('/pkl/applications');
+
+    $this->assertDatabaseHas('pkl_applications', [
+        'student_id' => $student->id,
+        'source' => 'school',
+        'placement_stage' => PklPlacementStage::PendingHeadmaster->value,
+        'status' => PklApplicationStatus::Submitted->value,
+    ]);
+});
+
+test('submitted placement holds the last dudi quota slot', function (): void {
+    $this->quota->update(['quota' => 1]);
+
+    $firstUser = User::factory()->create();
+    $firstUser->assignRole('student');
+    $firstStudent = Student::create([
+        'user_id' => $firstUser->id,
+        'nis' => '67890',
+        'major_id' => $this->major->id,
+        'status' => 'active',
+    ]);
+    $this->actingAs($firstUser)->post('/pkl/applications', [
+        'industry_id' => $this->industry->id,
+        'pkl_period_stage_id' => $this->stage->id,
+    ])->assertSessionHas('success');
+
+    $secondUser = User::factory()->create();
+    $secondUser->assignRole('student');
+    $secondStudent = Student::create([
+        'user_id' => $secondUser->id,
+        'nis' => '67891',
+        'major_id' => $this->major->id,
+        'status' => 'active',
+    ]);
+    $this->actingAs($secondUser)->post('/pkl/applications', [
+        'industry_id' => $this->industry->id,
+        'pkl_period_stage_id' => $this->stage->id,
+    ])->assertSessionHasErrors('industry_id');
+
+    $this->assertDatabaseHas('pkl_applications', ['student_id' => $firstStudent->id]);
+    $this->assertDatabaseMissing('pkl_applications', ['student_id' => $secondStudent->id]);
 });
 
 test('admin can reject a student application with reason', function (): void {

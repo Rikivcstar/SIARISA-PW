@@ -34,4 +34,14 @@ class PklPeriodStage extends Model
     {
         return $this->hasMany(PklApplication::class, 'pkl_period_stage_id');
     }
+
+    public function quotas(): HasMany
+    {
+        return $this->hasMany(PklStageQuota::class, 'pkl_period_stage_id');
+    }
+
+    public function activeApplications(): HasMany
+    {
+        return $this->applications()->whereIn('status', ['submitted', 'approved']);
+    }
 }

@@ -1,5 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { faCalendarDays, faCirclePlus, faClock, faPenToSquare, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faCalendarDays, faCirclePlus, faClock, faPenToSquare, faPlus, faTrash, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState, type FormEvent } from 'react';
 import {
@@ -28,6 +28,17 @@ interface PeriodStage {
     starts_on: string;
     ends_on: string;
     applications_count: number;
+    quotas: StageQuota[];
+}
+
+interface StageQuota {
+    id: number;
+    industry_id: number;
+    industry_name: string;
+    major_id: number;
+    major_name: string;
+    quota: number;
+    occupied: number;
 }
 
 interface PklPeriod {
@@ -43,6 +54,8 @@ interface Props {
     periods: PklPeriod[];
     academicYears: AcademicYear[];
     canManage: boolean;
+    industries: { id: number; name: string }[];
+    majors: { id: number; name: string; code: string }[];
 }
 
 const dateLabel = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString('id-ID', {
@@ -55,15 +68,17 @@ const statusLabel: Record<PklPeriod['status'], string> = {
     closed: 'Ditutup',
 };
 
-export default function PklPeriodsIndex({ periods, academicYears, canManage }: Props) {
+export default function PklPeriodsIndex({ periods, academicYears, canManage, industries, majors }: Props) {
     const alert = useSiarisaAlert();
     const [periodModalOpen, setPeriodModalOpen] = useState(false);
     const [stageModalOpen, setStageModalOpen] = useState(false);
     const [editingPeriod, setEditingPeriod] = useState<PklPeriod | null>(null);
     const [selectedPeriod, setSelectedPeriod] = useState<PklPeriod | null>(null);
     const [editingStage, setEditingStage] = useState<PeriodStage | null>(null);
+    const [quotaModalOpen, setQuotaModalOpen] = useState(false);
     const periodForm = useForm({ academic_year_id: '', name: '', status: 'draft' as PklPeriod['status'] });
     const stageForm = useForm({ name: '', starts_on: '', ends_on: '' });
+    const quotaForm = useForm({ industry_id: '', major_id: '', quota: '1' });
 
     const yearsWithoutPeriod = academicYears.filter((year) => !periods.some((period) => period.academic_year_id === year.id));
 
@@ -106,6 +121,25 @@ export default function PklPeriodsIndex({ periods, academicYears, canManage }: P
         stageForm.clearErrors();
         stageForm.setData({ name: stage.name, starts_on: stage.starts_on, ends_on: stage.ends_on });
         setStageModalOpen(true);
+    };
+
+    const openQuotaManager = (period: PklPeriod, stage: PeriodStage) => {
+        setSelectedPeriod(period);
+        setSelectedQuotaStage(stage);
+        quotaForm.reset();
+        quotaForm.clearErrors();
+        quotaForm.setData({ industry_id: String(industries[0]?.id ?? ''), major_id: String(majors[0]?.id ?? ''), quota: '1' });
+        setQuotaModalOpen(true);
+    };
+
+    const [selectedQuotaStage, setSelectedQuotaStage] = useState<PeriodStage | null>(null);
+
+    const submitQuota = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!selectedPeriod || !selectedQuotaStage) return;
+        quotaForm.post(`/pkl/periods/${selectedPeriod.id}/stages/${selectedQuotaStage.id}/quotas`, {
+            onSuccess: () => setQuotaModalOpen(false),
+        });
     };
 
     const submitStage = (event: FormEvent<HTMLFormElement>) => {
@@ -187,10 +221,16 @@ export default function PklPeriodsIndex({ periods, academicYears, canManage }: P
                                                 <div>
                                                     <h3 className="text-sm font-bold">{stage.name}</h3>
                                                     <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><FontAwesomeIcon icon={faClock} />{dateLabel(stage.starts_on)} – {dateLabel(stage.ends_on)} <span className="ml-1 font-semibold text-foreground">· minimal 2 bulan</span></p>
+                                                    {stage.quotas.length > 0 && (
+                                                        <p className="mt-2 text-xs text-muted-foreground">
+                                                            Kuota: {stage.quotas.map((quota) => `${quota.industry_name} · ${quota.major_name} ${quota.occupied}/${quota.quota}`).join('  |  ')}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </div>
                                             {canManage && period.status !== 'closed' && (
                                                 <div className="flex gap-2 pl-12 sm:pl-0">
+                                                    <button type="button" onClick={() => openQuotaManager(period, stage)} className="rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"><FontAwesomeIcon icon={faUsers} className="mr-1.5" />Atur kuota</button>
                                                     {stage.applications_count > 0 ? (
                                                         <span className="self-center text-xs text-muted-foreground">Dipakai {stage.applications_count} pengajuan</span>
                                                     ) : (
@@ -248,6 +288,51 @@ export default function PklPeriodsIndex({ periods, academicYears, canManage }: P
                         <DialogFooter>
                             <button type="button" onClick={() => setPeriodModalOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold">Batal</button>
                             <button type="submit" disabled={periodForm.processing} className="rounded-lg bg-[#181A20] px-4 py-2 text-sm font-bold text-[#D2F442] disabled:opacity-50">Simpan</button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={quotaModalOpen} onOpenChange={setQuotaModalOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Atur Kuota DUDI</DialogTitle>
+                        <DialogDescription>{selectedQuotaStage?.name} · Kuota berlaku untuk kombinasi mitra dan jurusan pada gelombang ini.</DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-2">
+                        {selectedQuotaStage?.quotas.map((quota) => (
+                            <div key={quota.id} className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-sm">
+                                <span>{quota.industry_name} · {quota.major_name}</span>
+                                <strong>{quota.occupied}/{quota.quota} terisi</strong>
+                            </div>
+                        ))}
+                        {selectedQuotaStage?.quotas.length === 0 && <p className="text-sm text-muted-foreground">Belum ada kuota untuk gelombang ini.</p>}
+                    </div>
+                    <form onSubmit={submitQuota} className="space-y-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="quota_industry">Mitra DUDI</Label>
+                                <select id="quota_industry" value={quotaForm.data.industry_id} onChange={(event) => quotaForm.setData('industry_id', event.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                    {industries.map((industry) => <option key={industry.id} value={industry.id}>{industry.name}</option>)}
+                                </select>
+                                {quotaForm.errors.industry_id && <p className="text-xs text-destructive">{quotaForm.errors.industry_id}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="quota_major">Jurusan</Label>
+                                <select id="quota_major" value={quotaForm.data.major_id} onChange={(event) => quotaForm.setData('major_id', event.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                    {majors.map((major) => <option key={major.id} value={major.id}>{major.code} · {major.name}</option>)}
+                                </select>
+                                {quotaForm.errors.major_id && <p className="text-xs text-destructive">{quotaForm.errors.major_id}</p>}
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="quota_count">Jumlah kebutuhan siswa</Label>
+                            <Input id="quota_count" type="number" min="0" max="1000" value={quotaForm.data.quota} onChange={(event) => quotaForm.setData('quota', event.target.value)} />
+                            {quotaForm.errors.quota && <p className="text-xs text-destructive">{quotaForm.errors.quota}</p>}
+                        </div>
+                        <DialogFooter>
+                            <button type="button" onClick={() => setQuotaModalOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold">Tutup</button>
+                            <button type="submit" disabled={quotaForm.processing || industries.length === 0 || majors.length === 0} className="rounded-lg bg-[#181A20] px-4 py-2 text-sm font-bold text-[#D2F442] disabled:opacity-50">Simpan Kuota</button>
                         </DialogFooter>
                     </form>
                 </DialogContent>

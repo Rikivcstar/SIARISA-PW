@@ -6,6 +6,7 @@ namespace App\Http\Requests\Pkl;
 
 use App\Models\PklApplication;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AssignSupervisorsRequest extends FormRequest
 {
@@ -22,9 +23,16 @@ class AssignSupervisorsRequest extends FormRequest
      */
     public function rules(): array
     {
+        /** @var PklApplication $application */
+        $application = $this->route('application');
+
         return [
-            'teacher_id' => ['nullable', 'exists:teachers,id'],
-            'industry_supervisor_id' => ['nullable', 'exists:industry_supervisors,id'],
+            'teacher_id' => ['required', 'integer', 'exists:teachers,id'],
+            'industry_supervisor_id' => [
+                'required',
+                'integer',
+                Rule::exists('industry_supervisors', 'id')->where('industry_id', $application->industry_id),
+            ],
         ];
     }
 
@@ -34,8 +42,10 @@ class AssignSupervisorsRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'teacher_id.required' => 'Guru pembimbing wajib ditetapkan sebelum penempatan dimulai.',
             'teacher_id.exists' => 'Guru pembimbing yang dipilih tidak ditemukan.',
-            'industry_supervisor_id.exists' => 'Pembimbing industri yang dipilih tidak ditemukan.',
+            'industry_supervisor_id.required' => 'Pembimbing dari mitra wajib ditetapkan sebelum penempatan dimulai.',
+            'industry_supervisor_id.exists' => 'Pembimbing industri harus berasal dari mitra yang dipilih.',
         ];
     }
 

@@ -125,7 +125,7 @@ Prioritas: **W** = Wajib, **S** = Sebaiknya ada, **O** = Opsional.
 | PK-03 | Kelola satu periode PKL per tahun ajaran dan beberapa gelombang terjadwal; durasi setiap gelombang minimal dua bulan | W |
 | PK-04 | Pengajuan tempat PKL oleh siswa | W |
 | PK-05 | Verifikasi pengajuan (setuju, tolak, catatan) | W |
-| PK-06 | Penempatan siswa sesuai kebutuhan kuota DU/DI dan gelombang, disertai persetujuan berjenjang Kepala Sekolah, Mudir, dan Pimpinan Pondok | W |
+| PK-06 | Penempatan siswa sesuai kuota DU/DI per jurusan dan gelombang; verifikasi admin lalu persetujuan berurutan Kepala Sekolah, Mudir, dan Pimpinan Pondok | W |
 | PK-07 | Penetapan guru pembimbing | W |
 | PK-08 | Cetak surat pengantar dan surat tugas pembimbing | S |
 | PK-09 | Absensi harian siswa (masuk, pulang, status hadir/izin/sakit) | W |
@@ -248,7 +248,9 @@ tests/{Feature,Unit}/
 | industry\_supervisors | Pembimbing industri, relasi ke companies dan users |
 | pkl\_periods | Satu periode PKL per tahun ajaran dan status |
 | pkl\_period\_stages | Gelombang PKL dalam periode: nama, tanggal mulai, tanggal selesai (minimal dua bulan) |
-| pkl\_applications | Pengajuan PKL: siswa, DUDI, tahun ajaran, gelombang PKL (opsional untuk data lama), tanggal pelaksanaan, status, catatan |
+| pkl\_stage\_quotas | Kebutuhan siswa per gelombang, DUDI, dan jurusan; slot aktif tidak boleh melebihi kuota |
+| pkl\_applications | Usulan PKL: siswa, DUDI, tahun ajaran, gelombang, sumber usulan, tahap persetujuan, tanggal, status, catatan |
+| pkl\_placement\_approvals | Riwayat keputusan per tahap: pengajuan, tahap, keputusan, catatan, approver, dan waktu keputusan |
 | pkl\_placements | Penempatan: siswa, DUDI, guru pembimbing, pembimbing industri |
 | attendances | Absensi: penempatan, tanggal, jam masuk dan pulang, status, koordinat (opsional) |
 | journals | Jurnal: penempatan, tanggal, kegiatan, status validasi |

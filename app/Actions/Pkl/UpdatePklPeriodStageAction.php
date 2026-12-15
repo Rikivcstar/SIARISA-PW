@@ -7,6 +7,7 @@ namespace App\Actions\Pkl;
 use App\Enums\PklPeriodStatus;
 use App\Models\PklPeriod;
 use App\Models\PklPeriodStage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class UpdatePklPeriodStageAction
@@ -18,21 +19,25 @@ class UpdatePklPeriodStageAction
         array $data,
         ValidatePklPeriodStageSchedule $validator
     ): PklPeriodStage {
-        abort_unless($stage->pkl_period_id === $period->id, 404);
+        return DB::transaction(function () use ($period, $stage, $data, $validator): PklPeriodStage {
+            abort_unless($stage->pkl_period_id === $period->id, 404);
+            $lockedPeriod = PklPeriod::query()->lockForUpdate()->findOrFail($period->id);
+            $stage = PklPeriodStage::query()->whereKey($stage->id)->lockForUpdate()->firstOrFail();
 
-        if ($period->status === PklPeriodStatus::Closed) {
-            throw ValidationException::withMessages(['name' => 'Gelombang pada periode yang ditutup tidak dapat diubah.']);
-        }
+            if ($lockedPeriod->status === PklPeriodStatus::Closed) {
+                throw ValidationException::withMessages(['name' => 'Gelombang pada periode yang ditutup tidak dapat diubah.']);
+            }
 
-        if ($stage->applications()->exists()) {
-            throw ValidationException::withMessages([
-                'name' => 'Gelombang tidak dapat diubah setelah dipakai dalam pengajuan siswa.',
-            ]);
-        }
+            if ($stage->applications()->exists()) {
+                throw ValidationException::withMessages([
+                    'name' => 'Gelombang tidak dapat diubah setelah dipakai dalam pengajuan siswa.',
+                ]);
+            }
 
-        $validator->execute($period, $data, $stage->id);
-        $stage->update($data);
+            $validator->execute($lockedPeriod, $data, $stage->id);
+            $stage->update($data);
 
-        return $stage->refresh();
+            return $stage->refresh();
+        });
     }
 }

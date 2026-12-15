@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -17,14 +18,7 @@ class RoleAndPermissionSeeder extends Seeder
 
         // ─── Create Roles ────────────────────────────────────────────────────
         // Role names must match SKILL.md Section 6 exactly
-        $roles = [
-            'admin',
-            'headmaster',
-            'teacher',
-            'student',
-            'industry_supervisor',
-            'applicant',
-        ];
+        $roles = UserRole::values();
 
         foreach ($roles as $roleName) {
             Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);

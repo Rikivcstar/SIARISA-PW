@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Pkl;
 
 use App\Actions\Pkl\ApprovePklApplicationAction;
+use App\Actions\Pkl\ApprovePklPlacementStageAction;
 use App\Actions\Pkl\AssignPklSupervisorsAction;
 use App\Actions\Pkl\DeletePklApplicationAction;
 use App\Actions\Pkl\RejectPklApplicationAction;
@@ -12,8 +13,10 @@ use App\Actions\Pkl\SubmitPklApplicationAction;
 use App\Enums\PklApplicationStatus;
 use App\Enums\PklPeriodStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pkl\ApprovePklPlacementStageRequest;
 use App\Http\Requests\Pkl\AssignSupervisorsRequest;
 use App\Http\Requests\Pkl\StorePklApplicationRequest;
+use App\Http\Requests\Pkl\StoreSchoolPklPlacementRequest;
 use App\Http\Requests\Pkl\VerifyPklApplicationRequest;
 use App\Models\AcademicYear;
 use App\Models\Industry;
@@ -21,6 +24,7 @@ use App\Models\IndustrySupervisor;
 use App\Models\Major;
 use App\Models\PklApplication;
 use App\Models\PklPeriod;
+use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -44,7 +48,13 @@ class PklApplicationController extends Controller
         if ($isStudent) {
             $student = $user->student;
             $pklPeriod = $activeYear
-                ? PklPeriod::query()->with('stages')->where('academic_year_id', $activeYear->id)->first()
+                ? PklPeriod::query()->with([
+                    'stages' => fn ($query) => $query->with([
+                        'quotas' => fn ($quotas) => $quotas
+                            ->where('major_id', $student?->major_id)
+                            ->with('industry'),
+                    ]),
+                ])->where('academic_year_id', $activeYear->id)->first()
                 : null;
 
             $myApplication = null;
@@ -55,6 +65,7 @@ class PklApplicationController extends Controller
                         'industry',
                         'academicYear',
                         'periodStage',
+                        'placementApprovals.approver',
                         'supervisor.teacher.user',
                         'supervisor.industrySupervisor.user',
                     ])
@@ -64,6 +75,16 @@ class PklApplicationController extends Controller
             $availableIndustries = Industry::where('is_active', true)
                 ->orderBy('name')
                 ->get(['id', 'name', 'address', 'city', 'phone', 'email', 'contact_person', 'contact_phone']);
+            $stageIds = $pklPeriod?->stages->pluck('id')->all() ?? [];
+            $occupiedByQuota = $stageIds === [] || ! $student
+                ? collect()
+                : PklApplication::query()->whereIn('pkl_period_stage_id', $stageIds)
+                    ->whereIn('status', ['submitted', 'approved'])
+                    ->whereHas('student', fn ($query) => $query->where('major_id', $student->major_id))
+                    ->selectRaw('pkl_period_stage_id, industry_id, COUNT(*) AS occupied')
+                    ->groupBy('pkl_period_stage_id', 'industry_id')
+                    ->get()
+                    ->mapWithKeys(fn ($row): array => ["{$row->pkl_period_stage_id}:{$row->industry_id}" => (int) $row->occupied]);
 
             return Inertia::render('pkl/applications/index', [
                 'isStudent' => true,
@@ -77,9 +98,17 @@ class PklApplicationController extends Controller
                         'name' => $stage->name,
                         'starts_on' => $stage->starts_on->toDateString(),
                         'ends_on' => $stage->ends_on->toDateString(),
+                        'quotas' => $stage->quotas
+                            ->filter(fn ($quota): bool => $quota->industry?->is_active
+                                && $quota->quota > $occupiedByQuota->get("{$stage->id}:{$quota->industry_id}", 0))
+                            ->map(fn ($quota): array => [
+                                'industry_id' => $quota->industry_id,
+                                'remaining' => max(0, $quota->quota - $occupiedByQuota->get("{$stage->id}:{$quota->industry_id}", 0)),
+                            ])->values(),
                     ])->values()
                     : [],
                 'activeYear' => $activeYear,
+                'canProposeSchoolPlacement' => $user->hasRole('admin'),
             ]);
         }
 
@@ -97,6 +126,7 @@ class PklApplicationController extends Controller
                 'industry',
                 'academicYear',
                 'periodStage',
+                'placementApprovals.approver',
                 'supervisor.teacher.user',
                 'supervisor.industrySupervisor.user',
             ])
@@ -132,6 +162,26 @@ class PklApplicationController extends Controller
         $industries = Industry::where('is_active', true)->orderBy('name')->get(['id', 'name', 'city']);
         $teachers = Teacher::with('user')->get();
         $industrySupervisors = IndustrySupervisor::with(['user', 'industry'])->get();
+        $students = Student::query()->where('status', 'active')
+            ->when($activeYear, fn ($query) => $query->whereDoesntHave('pklApplications', fn ($applications) => $applications
+                ->where('academic_year_id', $activeYear->id)->whereIn('status', ['submitted', 'approved'])))
+            ->with(['user', 'major'])->orderBy('nis')->get();
+        $activePklPeriod = $activeYear
+            ? PklPeriod::query()->where('academic_year_id', $activeYear->id)->where('status', PklPeriodStatus::Open)->with([
+                'stages' => fn ($stages) => $stages->whereDate('ends_on', '>=', today())->with([
+                    'quotas' => fn ($quotas) => $quotas->with(['industry', 'major']),
+                ]),
+            ])->first()
+            : null;
+        $placementStageIds = $activePklPeriod?->stages->pluck('id')->all() ?? [];
+        $occupiedForPlacement = $placementStageIds === [] ? collect() : PklApplication::query()
+            ->join('students', 'students.id', '=', 'pkl_applications.student_id')
+            ->whereIn('pkl_applications.pkl_period_stage_id', $placementStageIds)
+            ->whereIn('pkl_applications.status', ['submitted', 'approved'])
+            ->selectRaw('pkl_applications.pkl_period_stage_id, pkl_applications.industry_id, students.major_id, COUNT(*) AS occupied')
+            ->groupBy('pkl_applications.pkl_period_stage_id', 'pkl_applications.industry_id', 'students.major_id')
+            ->get()
+            ->mapWithKeys(fn ($row): array => ["{$row->pkl_period_stage_id}:{$row->industry_id}:{$row->major_id}" => (int) $row->occupied]);
 
         return Inertia::render('pkl/applications/index', [
             'isStudent' => false,
@@ -141,6 +191,20 @@ class PklApplicationController extends Controller
             'industries' => $industries,
             'teachers' => $teachers,
             'industrySupervisors' => $industrySupervisors,
+            'students' => $students,
+            'placementStages' => $activePklPeriod?->stages->map(fn ($stage): array => [
+                'id' => $stage->id,
+                'name' => $stage->name,
+                'starts_on' => $stage->starts_on->toDateString(),
+                'ends_on' => $stage->ends_on->toDateString(),
+                'quotas' => $stage->quotas->filter(fn ($quota): bool => $quota->industry?->is_active)
+                    ->map(fn ($quota): array => [
+                        'industry_id' => $quota->industry_id,
+                        'major_id' => $quota->major_id,
+                        'remaining' => max(0, $quota->quota - $occupiedForPlacement->get("{$stage->id}:{$quota->industry_id}:{$quota->major_id}", 0)),
+                    ])->values(),
+            ])->values() ?? [],
+            'userRoles' => $user->getRoleNames()->values(),
             'activeYear' => $activeYear,
             'filters' => [
                 'search' => $search,
@@ -171,7 +235,9 @@ class PklApplicationController extends Controller
         $action->execute($studentId, $request->validated());
 
         return redirect()->route('pkl.applications.index')
-            ->with('success', 'Pengajuan tempat PKL berhasil dikirim dan menunggu verifikasi.');
+            ->with('success', $user->hasRole('admin')
+                ? 'Usulan penempatan sekolah berhasil dikirim untuk persetujuan Kepala Sekolah.'
+                : 'Pengajuan tempat PKL berhasil dikirim dan menunggu verifikasi.');
     }
 
     public function verify(
@@ -184,7 +250,7 @@ class PklApplicationController extends Controller
 
         if ($status === 'approved') {
             $approveAction->execute($application, $request->validated());
-            $message = "Pengajuan PKL {$application->student->user->name} berhasil disetujui.";
+            $message = "Pengajuan PKL {$application->student->user->name} diteruskan untuk persetujuan Kepala Sekolah.";
         } else {
             $reason = $request->string('rejection_reason')->toString();
             $rejectAction->execute($application, $reason);
@@ -204,6 +270,26 @@ class PklApplicationController extends Controller
 
         return redirect()->route('pkl.applications.index')
             ->with('success', "Pembimbing PKL untuk {$application->student->user->name} berhasil ditetapkan.");
+    }
+
+    public function approvePlacementStage(
+        ApprovePklPlacementStageRequest $request,
+        PklApplication $application,
+        ApprovePklPlacementStageAction $action
+    ): RedirectResponse {
+        $action->execute($application, $request->user(), $request->validated('decision'), $request->validated('note'));
+
+        return to_route('pkl.applications.index')->with('success', 'Keputusan persetujuan penempatan berhasil dicatat.');
+    }
+
+    public function proposeSchoolPlacement(
+        StoreSchoolPklPlacementRequest $request,
+        SubmitPklApplicationAction $action
+    ): RedirectResponse {
+        $data = $request->validated();
+        $action->execute((int) $data['student_id'], $data, 'school', (int) $request->user()->id);
+
+        return to_route('pkl.applications.index')->with('success', 'Usulan penempatan sekolah dikirim untuk persetujuan Kepala Sekolah.');
     }
 
     public function destroy(

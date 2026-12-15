@@ -113,6 +113,7 @@ interface PeriodStageData {
     name: string;
     starts_on: string;
     ends_on: string;
+    quotas?: { industry_id: number; major_id?: number; remaining: number }[];
 }
 
 interface PklApplicationItem {
@@ -121,6 +122,8 @@ interface PklApplicationItem {
     industry_id: number;
     academic_year_id: number;
     pkl_period_stage_id: number | null;
+    placement_stage: 'pending_headmaster' | 'approved' | 'rejected' | null;
+    source: 'student' | 'school';
     status: 'submitted' | 'approved' | 'rejected';
     start_date: string | null;
     end_date: string | null;
@@ -129,6 +132,7 @@ interface PklApplicationItem {
     industry: IndustryData;
     academic_year?: AcademicYearData;
     period_stage?: PeriodStageData | null;
+    placement_approvals?: { id: number; stage: string; decision: string; note: string | null; decided_at: string; approver: UserData }[];
     supervisor?: PklSupervisorData;
     created_at: string;
 }
@@ -165,6 +169,7 @@ interface Props {
     availableIndustries?: IndustryData[];
     availableStages?: PeriodStageData[];
     periodStatus?: 'draft' | 'open' | 'closed' | null;
+    canProposeSchoolPlacement?: boolean;
     // Admin props
     applications?: PaginatedApplications;
     kpi?: KpiStats;
@@ -172,6 +177,9 @@ interface Props {
     industries?: IndustryData[];
     teachers?: TeacherData[];
     industrySupervisors?: IndustrySupervisorData[];
+    students?: { id: number; nis: string; major_id: number; user: UserData; major?: MajorData }[];
+    placementStages?: PeriodStageData[];
+    userRoles?: string[];
     activeYear?: AcademicYearData | null;
     filters?: {
         search: string;
@@ -188,12 +196,16 @@ export default function PklApplicationsIndex({
     availableIndustries = [],
     availableStages = [],
     periodStatus,
+    canProposeSchoolPlacement = false,
     applications,
     kpi,
     majors = [],
     industries = [],
     teachers = [],
     industrySupervisors = [],
+    students = [],
+    placementStages = [],
+    userRoles = [],
     activeYear,
     filters = { search: '', status: '', major_id: '', industry_id: '' },
 }: Props) {
@@ -212,6 +224,9 @@ export default function PklApplicationsIndex({
         end_date: myApplication?.end_date || '2026-11-30',
     });
     const selectedStage = availableStages.find((stage) => String(stage.id) === studentForm.data.pkl_period_stage_id);
+    const selectableIndustries = selectedStage
+        ? availableIndustries.filter((industry) => selectedStage.quotas?.some((quota) => quota.industry_id === industry.id && quota.remaining > 0))
+        : [];
     const periodConfigured = periodStatus !== undefined && periodStatus !== null;
 
     const handleStudentSubmit = (e: React.FormEvent) => {
@@ -243,12 +258,7 @@ export default function PklApplicationsIndex({
 
     // Modal Verifikasi (Approve/Reject)
     const [verifyingApp, setVerifyingApp] = useState<PklApplicationItem | null>(null);
-    const verifyForm = useForm({
-        status: 'approved' as 'approved' | 'rejected',
-        rejection_reason: '',
-        start_date: '',
-        end_date: '',
-    });
+    const verifyForm = useForm({ status: 'approved' as 'approved' | 'rejected', rejection_reason: '' });
 
     const openVerifyModal = (app: PklApplicationItem) => {
         setVerifyingApp(app);
@@ -256,8 +266,6 @@ export default function PklApplicationsIndex({
         verifyForm.setData({
             status: 'approved',
             rejection_reason: '',
-            start_date: app.start_date || '2026-08-01',
-            end_date: app.end_date || '2026-11-30',
         });
     };
 
@@ -271,6 +279,48 @@ export default function PklApplicationsIndex({
             },
         });
     };
+
+    const [schoolPlacementOpen, setSchoolPlacementOpen] = useState(false);
+    const schoolPlacementForm = useForm({ student_id: '', pkl_period_stage_id: '', industry_id: '' });
+    const schoolPlacementStage = placementStages.find((stage) => String(stage.id) === schoolPlacementForm.data.pkl_period_stage_id);
+    const schoolPlacementStudent = students.find((item) => String(item.id) === schoolPlacementForm.data.student_id);
+    const schoolPlacementAvailableStages = schoolPlacementStudent
+        ? placementStages.filter((stage) => stage.quotas?.some((quota) => quota.major_id === schoolPlacementStudent.major_id && quota.remaining > 0))
+        : [];
+    const schoolPlacementIndustries = schoolPlacementStage && schoolPlacementStudent
+        ? industries.filter((industry) => schoolPlacementStage.quotas?.some((quota) => quota.industry_id === industry.id && quota.major_id === schoolPlacementStudent.major_id && quota.remaining > 0))
+        : [];
+    const submitSchoolPlacement = (event: React.FormEvent) => {
+        event.preventDefault();
+        schoolPlacementForm.post('/pkl/applications/school-placement', { onSuccess: () => setSchoolPlacementOpen(false) });
+    };
+
+    const [approvalApp, setApprovalApp] = useState<PklApplicationItem | null>(null);
+    const approvalForm = useForm({ decision: 'approved' as 'approved' | 'rejected', note: '' });
+    const submitApproval = (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!approvalApp) return;
+        approvalForm.put(`/pkl/applications/${approvalApp.id}/approve-stage`, { onSuccess: () => setApprovalApp(null) });
+    };
+    const currentStageLabel: Record<string, string> = {
+        pending_headmaster: 'Menunggu Kepala Sekolah',
+        approved: 'Disetujui lengkap',
+        rejected: 'Ditolak',
+    };
+    const approvalStageLabel: Record<string, string> = {
+        pending_headmaster: 'Kepala Sekolah',
+        pending_mudir: 'Mudir (riwayat role lama)',
+        pending_pondok_leadership: 'Pimpinan Pondok (riwayat role lama)',
+    };
+    const studentPendingTitle = myApplication?.placement_stage
+        ? currentStageLabel[myApplication.placement_stage] || 'Menunggu Persetujuan'
+        : myApplication?.source === 'school'
+            ? 'Menunggu Persetujuan Kepala Sekolah'
+            : 'Menunggu Verifikasi Sekolah';
+    const currentUserCanApprove = (app: PklApplicationItem) => {
+        return app.placement_stage === 'pending_headmaster' && userRoles.includes('headmaster');
+    };
+    const showActionColumn = isAdmin || userRoles.includes('headmaster');
 
     // Modal Penetapan Pembimbing (Assign Supervisors)
     const [assigningApp, setAssigningApp] = useState<PklApplicationItem | null>(null);
@@ -390,7 +440,7 @@ export default function PklApplicationsIndex({
                                         </div>
                                         <h2 className="text-xl font-black text-foreground mt-0.5">
                                             {isApproved && 'Pengajuan Diterima & Disetujui'}
-                                            {isSubmitted && 'Menunggu Verifikasi Sekolah'}
+                                            {isSubmitted && studentPendingTitle}
                                             {isRejected && 'Pengajuan Tempat PKL Ditolak'}
                                         </h2>
                                     </div>
@@ -405,7 +455,7 @@ export default function PklApplicationsIndex({
                                         {isSubmitted && (
                                             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
                                                 <FontAwesomeIcon icon={faClock} className="size-4" />
-                                                MENUNGGU VERIFIKASI
+                                                {studentPendingTitle.toUpperCase()}
                                             </span>
                                         )}
                                         {isRejected && (
@@ -416,6 +466,24 @@ export default function PklApplicationsIndex({
                                         )}
                                     </div>
                                 </div>
+
+                                {myApplication?.placement_approvals && myApplication.placement_approvals.length > 0 && (
+                                    <div className="mt-5 rounded-2xl border border-border bg-muted/30 p-4">
+                                        <div className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Riwayat Persetujuan Penempatan</div>
+                                        <ol className="mt-3 space-y-2">
+                                            {myApplication.placement_approvals.map((approval) => (
+                                                <li key={approval.id} className="flex flex-col gap-0.5 text-xs sm:flex-row sm:items-center sm:justify-between">
+                                                    <span className="font-semibold text-foreground">
+                                                        {approvalStageLabel[approval.stage] ?? 'Pemberi Persetujuan'} · {approval.approver.name}
+                                                    </span>
+                                                    <span className={approval.decision === 'approved' ? 'text-emerald-700' : 'text-rose-600'}>
+                                                        {approval.decision === 'approved' ? 'Disetujui' : 'Ditolak'}{approval.note ? ` · ${approval.note}` : ''}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </div>
+                                )}
 
                                 {/* ALASAN PENOLAKAN (JIKA REJECTED) */}
                                 {isRejected && (
@@ -489,7 +557,9 @@ export default function PklApplicationsIndex({
                                         <p className="text-xs text-muted-foreground leading-relaxed pt-1">
                                             {isApproved
                                                 ? 'Jadwal telah dikonfirmasi oleh sekolah. Seluruh presensi dan jurnal harian akan aktif selama periode ini.'
-                                                : 'Jadwal masih dapat disesuaikan oleh koordinator PKL saat verifikasi berkas.'}
+                                                : myApplication?.placement_stage
+                                                    ? 'Penempatan sedang diproses sesuai urutan persetujuan pimpinan sekolah.'
+                                                    : 'Pengajuan sedang diperiksa oleh admin sekolah sebelum masuk persetujuan pimpinan.'}
                                         </p>
                                     </div>
                                 </div>
@@ -497,7 +567,7 @@ export default function PklApplicationsIndex({
                                 {isSubmitted && (
                                     <div className="mt-5 flex items-center justify-between pt-4 border-t border-border">
                                         <span className="text-xs text-muted-foreground font-medium">
-                                            Ingin membatalkan pengajuan ini sebelum diverifikasi?
+                                            Ingin membatalkan usulan ini sebelum penempatan disetujui?
                                         </span>
                                         <button
                                             type="button"
@@ -607,7 +677,7 @@ export default function PklApplicationsIndex({
                                         Pilih Perusahaan Mitra (DUDI) <span className="text-[#FF6B4A]">*</span>
                                     </Label>
                                     <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto p-1">
-                                        {availableIndustries.map((ind) => {
+                                        {selectableIndustries.map((ind) => {
                                             const isSelected = String(studentForm.data.industry_id) === String(ind.id);
                                             return (
                                                 <div
@@ -634,6 +704,8 @@ export default function PklApplicationsIndex({
                                             );
                                         })}
                                     </div>
+                                    {!selectedStage && periodStatus === 'open' && <p className="mt-2 text-xs text-muted-foreground">Pilih gelombang terlebih dahulu untuk melihat mitra dengan kuota jurusan Anda.</p>}
+                                    {selectedStage && selectableIndustries.length === 0 && <p className="mt-2 text-xs text-amber-700">Belum ada mitra dengan kuota tersedia untuk jurusan Anda pada gelombang ini.</p>}
                                     {studentForm.errors.industry_id && (
                                         <p className="mt-1.5 text-xs text-[#FF6B4A] font-bold">{studentForm.errors.industry_id}</p>
                                     )}
@@ -647,14 +719,17 @@ export default function PklApplicationsIndex({
                                         <select
                                             id="pkl_period_stage_id"
                                             value={studentForm.data.pkl_period_stage_id}
-                                            onChange={(event) => studentForm.setData('pkl_period_stage_id', event.target.value)}
+                                            onChange={(event) => {
+                                                studentForm.setData('pkl_period_stage_id', event.target.value);
+                                                studentForm.setData('industry_id', '');
+                                            }}
                                             required
                                             className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
                                         >
                                             <option value="">Pilih jadwal gelombang</option>
                                             {availableStages.map((stage) => (
                                                 <option key={stage.id} value={stage.id}>
-                                                    {stage.name} · {formatDateIndo(stage.starts_on)} – {formatDateIndo(stage.ends_on)}
+                                                    {stage.name} · {formatDateIndo(stage.starts_on)} – {formatDateIndo(stage.ends_on)} · {stage.quotas?.length ?? 0} pilihan mitra tersedia
                                                 </option>
                                             ))}
                                         </select>
@@ -675,25 +750,15 @@ export default function PklApplicationsIndex({
                                         Periode PKL tahun ajaran ini belum dibuka untuk pengajuan. Silakan hubungi admin sekolah.
                                     </div>
                                 ) : (
-                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                        <div>
-                                            <Label htmlFor="start_date" className="text-xs font-bold text-foreground">Rencana Tanggal Mulai</Label>
-                                            <Input id="start_date" type="date" value={studentForm.data.start_date} onChange={(event) => studentForm.setData('start_date', event.target.value)} className="mt-1.5 rounded-xl border-border bg-muted/40 text-xs font-semibold focus:border-foreground" />
-                                            {studentForm.errors.start_date && <p className="mt-1 text-xs font-bold text-[#FF6B4A]">{studentForm.errors.start_date}</p>}
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="end_date" className="text-xs font-bold text-foreground">Rencana Tanggal Selesai</Label>
-                                            <Input id="end_date" type="date" value={studentForm.data.end_date} onChange={(event) => studentForm.setData('end_date', event.target.value)} className="mt-1.5 rounded-xl border-border bg-muted/40 text-xs font-semibold focus:border-foreground" />
-                                            {studentForm.errors.end_date && <p className="mt-1 text-xs font-bold text-[#FF6B4A]">{studentForm.errors.end_date}</p>}
-                                        </div>
-                                        <p className="text-xs text-muted-foreground sm:col-span-2">Jadwal gelombang belum dikonfigurasi untuk tahun ajaran ini.</p>
+                                    <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+                                        Periode dan gelombang PKL untuk tahun ajaran aktif belum tersedia atau belum dibuka oleh sekolah.
                                     </div>
                                 )}
 
                                 <div className="pt-2">
                                     <button
                                         type="submit"
-                                        disabled={studentForm.processing || !studentForm.data.industry_id || (periodConfigured && (periodStatus !== 'open' || !studentForm.data.pkl_period_stage_id))}
+                                        disabled={studentForm.processing || !studentForm.data.industry_id || periodStatus !== 'open' || !selectedStage || selectableIndustries.length === 0}
                                         className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#181A20] px-6 py-3 text-xs md:text-sm font-extrabold text-[#D2F442] hover:bg-[#202229] transition-all shadow-xs cursor-pointer disabled:opacity-50"
                                     >
                                         <FontAwesomeIcon icon={faPaperPlane} className="size-3.5" />
@@ -736,6 +801,11 @@ export default function PklApplicationsIndex({
                         <span className="px-3 py-1.5 rounded-2xl bg-card border border-border text-xs font-black text-foreground shadow-xs">
                             Tahun Ajaran: {activeYear?.name || '2026/2027'}
                         </span>
+                        {canProposeSchoolPlacement && (
+                            <button type="button" onClick={() => setSchoolPlacementOpen(true)} disabled={placementStages.length === 0} className="rounded-xl bg-[#181A20] px-4 py-3 text-xs font-bold text-[#D2F442] disabled:opacity-50">
+                                Usulkan Penempatan Sekolah
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -754,7 +824,7 @@ export default function PklApplicationsIndex({
 
                     <div className="bg-card rounded-2xl p-4 border border-amber-500/30 shadow-xs hover:border-amber-500 transition-colors">
                         <div className="flex items-center justify-between gap-2">
-                            <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Menunggu Verifikasi</div>
+                            <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Menunggu Proses</div>
                             <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
                                 <FontAwesomeIcon icon={faClock} className="size-3.5" />
                             </div>
@@ -824,7 +894,7 @@ export default function PklApplicationsIndex({
                                 className="w-full rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs font-semibold text-foreground focus:border-foreground focus:ring-0 cursor-pointer"
                             >
                                 <option value="">Semua Status</option>
-                                <option value="submitted">Menunggu Verifikasi</option>
+                                <option value="submitted">Menunggu Proses</option>
                                 <option value="approved">Disetujui (Approved)</option>
                                 <option value="rejected">Ditolak (Rejected)</option>
                             </select>
@@ -890,13 +960,13 @@ export default function PklApplicationsIndex({
                                     <th className="px-6 py-4">Periode Pelaksanaan</th>
                                     <th className="px-6 py-4">Pembimbing PKL</th>
                                     <th className="px-6 py-4 text-center">Status</th>
-                                    {isAdmin && <th className="px-6 py-4 text-right">Aksi</th>}
+                                    {showActionColumn && <th className="px-6 py-4 text-right">Aksi</th>}
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border/60 font-medium text-foreground">
                                 {!applications?.data || applications.data.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
+                                        <td colSpan={showActionColumn ? 6 : 5} className="px-6 py-12 text-center text-muted-foreground">
                                             Tidak ada berkas pengajuan PKL yang sesuai kriteria pencarian.
                                         </td>
                                     </tr>
@@ -921,6 +991,7 @@ export default function PklApplicationsIndex({
                                                             </span>
                                                             <span>{app.student.classroom?.name}</span>
                                                         </div>
+                                                        <div className="mt-1 text-[10px] text-muted-foreground">Sumber usulan: {app.source === 'school' ? 'Fasilitasi sekolah' : 'Pengajuan siswa'}</div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -984,7 +1055,7 @@ export default function PklApplicationsIndex({
                                                 {app.status === 'submitted' && (
                                                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
                                                         <FontAwesomeIcon icon={faClock} className="size-3" />
-                                                        Menunggu
+                                                        {app.placement_stage ? currentStageLabel[app.placement_stage] : 'Menunggu Verifikasi'}
                                                     </span>
                                                 )}
                                                 {app.status === 'rejected' && (
@@ -993,24 +1064,34 @@ export default function PklApplicationsIndex({
                                                         Ditolak
                                                     </span>
                                                 )}
+                                                {app.placement_approvals && app.placement_approvals.length > 0 && (
+                                                    <div className="mt-2 max-w-44 text-left text-[10px] text-muted-foreground">
+                                                        {app.placement_approvals.map((approval) => (
+                                                            <div key={approval.id}>
+                                                                {approvalStageLabel[approval.stage] ?? 'Pemberi Persetujuan'} · {approval.approver.name}: {approval.decision === 'approved' ? 'Setuju' : 'Ditolak'}
+                                                                {approval.note && <span> · {approval.note}</span>}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </td>
 
                                             {/* Aksi */}
-                                            {isAdmin && (
+                                            {showActionColumn && (
                                                 <td className="px-6 py-4 text-right">
                                                     <div className="flex items-center justify-end gap-1.5">
                                                         {/* Tombol Verifikasi */}
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openVerifyModal(app)}
-                                                            className="flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-[#181A20] hover:text-[#D2F442] transition-colors cursor-pointer"
-                                                            title="Verifikasi Pengajuan (Setujui / Tolak)"
-                                                        >
-                                                            <FontAwesomeIcon icon={faUserCheck} className="size-3.5" />
-                                                        </button>
+                                                        {userRoles.includes('admin') && app.status === 'submitted' && !app.placement_stage && (
+                                                            <button type="button" onClick={() => openVerifyModal(app)} className="flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-[#181A20] hover:text-[#D2F442] transition-colors cursor-pointer" title="Verifikasi kelengkapan dan teruskan ke Kepala Sekolah">
+                                                                <FontAwesomeIcon icon={faUserCheck} className="size-3.5" />
+                                                            </button>
+                                                        )}
+                                                        {app.status === 'submitted' && currentUserCanApprove(app) && (
+                                                            <button type="button" onClick={() => { approvalForm.clearErrors(); approvalForm.setData({ decision: 'approved', note: '' }); setApprovalApp(app); }} className="rounded-lg bg-[#D2F442] px-3 py-2 text-xs font-bold text-[#181A20]">Proses Persetujuan</button>
+                                                        )}
 
                                                         {/* Tombol Assign Supervisor */}
-                                                        {app.status === 'approved' && (
+                                                        {isAdmin && app.status === 'approved' && (
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openAssignModal(app)}
@@ -1022,14 +1103,14 @@ export default function PklApplicationsIndex({
                                                         )}
 
                                                         {/* Tombol Hapus */}
-                                                        <button
+                                                        {userRoles.includes('admin') && <button
                                                             type="button"
                                                             onClick={() => handleAdminDelete(app)}
                                                             className="flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-[#FF6B4A] hover:text-white transition-colors cursor-pointer"
                                                             title="Hapus / Batalkan Pengajuan"
                                                         >
                                                             <FontAwesomeIcon icon={faTrash} className="size-3.5" />
-                                                        </button>
+                                                        </button>}
                                                     </div>
                                                 </td>
                                             )}
@@ -1114,44 +1195,15 @@ export default function PklApplicationsIndex({
                             </div>
                         </div>
 
-                        {/* Jika Disetujui: Konfirmasi Tanggal Pelaksanaan */}
+                        {/* Jadwal tetap mengikuti gelombang yang dipilih siswa */}
                         {verifyForm.data.status === 'approved' && (
-                            verifyingApp?.period_stage ? (
-                                <div className="rounded-2xl bg-muted/40 border border-border p-4 text-xs">
-                                    <div className="font-extrabold text-foreground">{verifyingApp.period_stage.name}</div>
-                                    <div className="mt-1 text-muted-foreground">
-                                        {formatDateIndo(verifyingApp.period_stage.starts_on)} s/d {formatDateIndo(verifyingApp.period_stage.ends_on)}
-                                    </div>
-                                    <p className="mt-2 text-muted-foreground">Jadwal mengikuti gelombang yang dipilih siswa.</p>
+                            <div className="rounded-2xl bg-muted/40 border border-border p-4 text-xs">
+                                <div className="font-extrabold text-foreground">{verifyingApp?.period_stage?.name || 'Jadwal PKL'}</div>
+                                <div className="mt-1 text-muted-foreground">
+                                    {formatDateIndo(verifyingApp?.period_stage?.starts_on || verifyingApp?.start_date)} s/d {formatDateIndo(verifyingApp?.period_stage?.ends_on || verifyingApp?.end_date)}
                                 </div>
-                            ) : (
-                            <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-muted/40 border border-border">
-                                <div>
-                                    <Label htmlFor="v_start_date" className="text-xs font-bold text-foreground">
-                                        Tanggal Mulai
-                                    </Label>
-                                    <Input
-                                        id="v_start_date"
-                                        type="date"
-                                        value={verifyForm.data.start_date}
-                                        onChange={(e) => verifyForm.setData('start_date', e.target.value)}
-                                        className="mt-1 rounded-xl bg-background border-border text-xs font-semibold"
-                                    />
-                                </div>
-                                <div>
-                                    <Label htmlFor="v_end_date" className="text-xs font-bold text-foreground">
-                                        Tanggal Selesai
-                                    </Label>
-                                    <Input
-                                        id="v_end_date"
-                                        type="date"
-                                        value={verifyForm.data.end_date}
-                                        onChange={(e) => verifyForm.setData('end_date', e.target.value)}
-                                        className="mt-1 rounded-xl bg-background border-border text-xs font-semibold"
-                                    />
-                                </div>
+                                <p className="mt-2 text-muted-foreground">Setelah verifikasi administrasi, penempatan harus disetujui berurutan oleh Kepala Sekolah, Mudir, dan Pimpinan Pondok.</p>
                             </div>
-                            )
                         )}
 
                         {/* Jika Ditolak: Alasan Penolakan */}
@@ -1193,6 +1245,72 @@ export default function PklApplicationsIndex({
                             >
                                 {verifyForm.processing ? 'Menyimpan...' : 'Simpan Keputusan'}
                             </button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={schoolPlacementOpen} onOpenChange={setSchoolPlacementOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Usulkan Penempatan PKL</DialogTitle>
+                        <DialogDescription>Pilih siswa yang belum memiliki pengajuan, gelombang, dan mitra yang kuotanya tersedia. Usulan langsung menunggu persetujuan Kepala Sekolah.</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={submitSchoolPlacement} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="school_student">Siswa</Label>
+                            <select id="school_student" required value={schoolPlacementForm.data.student_id} onChange={(event) => {
+                                schoolPlacementForm.setData({ student_id: event.target.value, pkl_period_stage_id: '', industry_id: '' });
+                            }} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                <option value="">Pilih siswa</option>
+                                {students.map((item) => <option key={item.id} value={item.id}>{item.user.name} · {item.nis} · {item.major?.code}</option>)}
+                            </select>
+                            {schoolPlacementForm.errors.student_id && <p className="text-xs text-destructive">{schoolPlacementForm.errors.student_id}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="school_stage">Gelombang</Label>
+                            <select id="school_stage" required value={schoolPlacementForm.data.pkl_period_stage_id} onChange={(event) => schoolPlacementForm.setData({ ...schoolPlacementForm.data, pkl_period_stage_id: event.target.value, industry_id: '' })} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                <option value="">Pilih gelombang</option>
+                                {schoolPlacementAvailableStages.map((stage) => <option key={stage.id} value={stage.id}>{stage.name} · {formatDateIndo(stage.starts_on)} – {formatDateIndo(stage.ends_on)}</option>)}
+                            </select>
+                            {schoolPlacementForm.errors.pkl_period_stage_id && <p className="text-xs text-destructive">{schoolPlacementForm.errors.pkl_period_stage_id}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="school_industry">Mitra sesuai jurusan dan kuota</Label>
+                            <select id="school_industry" required value={schoolPlacementForm.data.industry_id} onChange={(event) => schoolPlacementForm.setData('industry_id', event.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                                <option value="">Pilih mitra</option>
+                                {schoolPlacementIndustries.map((industry) => <option key={industry.id} value={industry.id}>{industry.name}</option>)}
+                            </select>
+                            {schoolPlacementForm.errors.industry_id && <p className="text-xs text-destructive">{schoolPlacementForm.errors.industry_id}</p>}
+                            {schoolPlacementForm.data.pkl_period_stage_id && schoolPlacementIndustries.length === 0 && <p className="text-xs text-amber-700">Tidak ada kuota tersedia untuk jurusan siswa di gelombang ini.</p>}
+                        </div>
+                        <DialogFooter>
+                            <button type="button" onClick={() => setSchoolPlacementOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold">Batal</button>
+                            <button type="submit" disabled={schoolPlacementForm.processing || schoolPlacementIndustries.length === 0} className="rounded-lg bg-[#181A20] px-4 py-2 text-sm font-bold text-[#D2F442] disabled:opacity-50">Kirim Usulan</button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={!!approvalApp} onOpenChange={() => setApprovalApp(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Persetujuan Penempatan PKL</DialogTitle>
+                        <DialogDescription>{approvalApp?.student.user.name} · {approvalApp?.industry.name} · {approvalApp?.period_stage?.name}</DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={submitApproval} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-3">
+                            <button type="button" onClick={() => approvalForm.setData('decision', 'approved')} className={`rounded-xl border px-3 py-3 text-sm font-bold ${approvalForm.data.decision === 'approved' ? 'border-[#181A20] bg-[#181A20] text-[#D2F442]' : 'border-border'}`}>Setujui tahap ini</button>
+                            <button type="button" onClick={() => approvalForm.setData('decision', 'rejected')} className={`rounded-xl border px-3 py-3 text-sm font-bold ${approvalForm.data.decision === 'rejected' ? 'border-rose-600 bg-rose-600 text-white' : 'border-border'}`}>Tolak usulan</button>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="approval_note">Catatan {approvalForm.data.decision === 'rejected' && <span className="text-destructive">(wajib jika ditolak)</span>}</Label>
+                            <textarea id="approval_note" rows={3} value={approvalForm.data.note} onChange={(event) => approvalForm.setData('note', event.target.value)} className="w-full rounded-xl border border-border bg-background p-3 text-sm" />
+                            {approvalForm.errors.note && <p className="text-xs text-destructive">{approvalForm.errors.note}</p>}
+                        </div>
+                        <DialogFooter>
+                            <button type="button" onClick={() => setApprovalApp(null)} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold">Batal</button>
+                            <button type="submit" disabled={approvalForm.processing || (approvalForm.data.decision === 'rejected' && !approvalForm.data.note.trim())} className="rounded-lg bg-[#181A20] px-4 py-2 text-sm font-bold text-[#D2F442] disabled:opacity-50">Simpan Keputusan</button>
                         </DialogFooter>
                     </form>
                 </DialogContent>

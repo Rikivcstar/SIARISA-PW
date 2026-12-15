@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions\Pkl;
 
-use App\Models\PklPeriod;
 use App\Enums\PklPeriodStatus;
+use App\Models\PklPeriod;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class UpdatePklPeriodAction
@@ -13,14 +14,18 @@ class UpdatePklPeriodAction
     /** @param array{name: string, status: string} $data */
     public function execute(PklPeriod $period, array $data): PklPeriod
     {
-        if ($data['status'] === PklPeriodStatus::Open->value && ! $period->stages()->exists()) {
-            throw ValidationException::withMessages([
-                'status' => 'Tambahkan minimal satu gelombang sebelum membuka periode PKL.',
-            ]);
-        }
+        return DB::transaction(function () use ($period, $data): PklPeriod {
+            $lockedPeriod = PklPeriod::query()->lockForUpdate()->findOrFail($period->id);
 
-        $period->update($data);
+            if ($data['status'] === PklPeriodStatus::Open->value && ! $lockedPeriod->stages()->exists()) {
+                throw ValidationException::withMessages([
+                    'status' => 'Tambahkan minimal satu gelombang sebelum membuka periode PKL.',
+                ]);
+            }
 
-        return $period->refresh();
+            $lockedPeriod->update($data);
+
+            return $lockedPeriod->refresh();
+        });
     }
 }
