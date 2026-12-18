@@ -16,6 +16,7 @@ use App\Http\Controllers\Pkl\PklGradeController;
 use App\Http\Controllers\Pkl\PklMonitoringController;
 use App\Http\Controllers\Pkl\PklPeriodController;
 use App\Http\Controllers\Pkl\StudentCertificateController;
+use App\Http\Controllers\Pkl\SupervisorAttendanceController;
 use App\Http\Controllers\Pkl\SupervisorGradeController;
 use App\Http\Controllers\Pkl\SupervisorJournalController;
 use App\Http\Controllers\Pkl\SupervisorStudentController;
@@ -100,6 +101,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
         Route::post('attendance', [AttendanceController::class, 'store'])->name('attendance.store');
         Route::put('attendance/{attendance}', [AttendanceController::class, 'update'])->name('attendance.update');
+        Route::get('attendance/{attendance}/photo/{type}', [AttendanceController::class, 'photo'])->name('attendance.photo');
 
         // Jurnal Kegiatan Harian Siswa
         Route::get('journal', [JournalController::class, 'index'])->name('journal.index');
@@ -107,9 +109,12 @@ Route::middleware(['auth'])->group(function () {
         Route::put('journal/{journal}', [JournalController::class, 'update'])->name('journal.update');
         Route::delete('journal/{journal}', [JournalController::class, 'destroy'])->name('journal.destroy');
 
-        // Validasi Jurnal oleh Guru & Pembimbing DUDI
+        // Validasi Jurnal & Presensi oleh Guru & Pembimbing DUDI
         Route::get('supervisor/students', [SupervisorStudentController::class, 'index'])->name('supervisor.students.index');
         Route::get('industry/students', [SupervisorStudentController::class, 'index'])->name('industry.students.index');
+        Route::get('supervisor/attendances', [SupervisorAttendanceController::class, 'index'])->name('supervisor.attendances.index');
+        Route::get('industry/attendances', [SupervisorAttendanceController::class, 'index'])->name('industry.attendances.index');
+        Route::put('supervisor/attendances/{attendance}/validate', [SupervisorAttendanceController::class, 'validateAttendance'])->name('supervisor.attendances.validate');
         Route::get('supervisor/journals', [SupervisorJournalController::class, 'index'])->name('supervisor.journals.index');
         Route::put('supervisor/journals/{journal}/validate', [SupervisorJournalController::class, 'validateJournal'])->name('supervisor.journals.validate');
         Route::get('industry/journals', fn () => redirect()->route('pkl.supervisor.journals.index'))->name('industry.journals.index');

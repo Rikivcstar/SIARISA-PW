@@ -18,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -121,17 +122,52 @@ class AttendanceController extends Controller
             return back()->with('error', 'Anda belum memiliki tempat PKL yang disetujui untuk mengisi absensi.');
         }
 
-        $action->execute($application->id, $request->validated());
+        $payload = array_merge($request->validated(), [
+            'photo'      => $request->file('photo'),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        $action->execute($application->id, $payload);
 
         return back()->with('success', 'Presensi hari ini berhasil dicatat.');
     }
 
     public function update(UpdateAttendanceRequest $request, Attendance $attendance, RecordAttendanceAction $action): RedirectResponse
     {
-        $action->execute($attendance->pkl_application_id, array_merge($request->validated(), [
-            'date' => $attendance->date->toDateString(),
-        ]));
+        $payload = array_merge($request->validated(), [
+            'date'       => $attendance->date->toDateString(),
+            'photo'      => $request->file('photo'),
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        $action->execute($attendance->pkl_application_id, $payload);
 
         return back()->with('success', 'Data presensi berhasil diperbarui.');
+    }
+
+    public function photo(Request $request, Attendance $attendance, string $type)
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $attendance->loadMissing('pklApplication.student', 'pklApplication.supervisor.teacher', 'pklApplication.supervisor.industrySupervisor');
+        $app = $attendance->pklApplication;
+
+        $isOwner = $app->student?->user_id === $user->id;
+        $isSupervisor = $app->supervisor?->teacher?->user_id === $user->id
+            || $app->supervisor?->industrySupervisor?->user_id === $user->id;
+
+        if (! $isOwner && ! $isSupervisor && ! $user->hasAnyRole(['admin', 'headmaster'])) {
+            abort(403);
+        }
+
+        $path = $type === 'check_out' ? $attendance->check_out_photo : $attendance->check_in_photo;
+
+        if (! $path || ! Storage::disk('local')->exists($path)) {
+            abort(404);
+        }
+
+        return Storage::disk('local')->response($path);
     }
 }

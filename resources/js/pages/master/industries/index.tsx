@@ -28,6 +28,9 @@ interface IndustryItem {
     name: string;
     address: string;
     city: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    radius_meters: number | null;
     phone: string | null;
     email: string | null;
     contact_person: string | null;
@@ -77,6 +80,9 @@ export default function MasterIndustries({ industries, filters }: Props) {
         name: '',
         address: '',
         city: '',
+        latitude: '',
+        longitude: '',
+        radius_meters: '150',
         phone: '',
         email: '',
         contact_person: '',
@@ -92,6 +98,9 @@ export default function MasterIndustries({ industries, filters }: Props) {
             name: '',
             address: '',
             city: '',
+            latitude: '',
+            longitude: '',
+            radius_meters: '150',
             phone: '',
             email: '',
             contact_person: '',
@@ -108,6 +117,9 @@ export default function MasterIndustries({ industries, filters }: Props) {
             name: industry.name,
             address: industry.address,
             city: industry.city || '',
+            latitude: industry.latitude !== null ? String(industry.latitude) : '',
+            longitude: industry.longitude !== null ? String(industry.longitude) : '',
+            radius_meters: industry.radius_meters !== null ? String(industry.radius_meters) : '150',
             phone: industry.phone || '',
             email: industry.email || '',
             contact_person: industry.contact_person || '',
@@ -115,6 +127,24 @@ export default function MasterIndustries({ industries, filters }: Props) {
             is_active: Boolean(industry.is_active),
         });
         setIsModalOpen(true);
+    };
+
+    const fillCurrentLocation = () => {
+        if (!navigator.geolocation) {
+            alert.error('Tidak Didukung', 'Browser tidak mendukung Geolocation.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                setData((prev) => ({
+                    ...prev,
+                    latitude: pos.coords.latitude.toFixed(7),
+                    longitude: pos.coords.longitude.toFixed(7),
+                }));
+            },
+            () => alert.error('Gagal Mengambil Lokasi', 'Pastikan izin lokasi browser diaktifkan.'),
+            { enableHighAccuracy: true },
+        );
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -475,6 +505,56 @@ export default function MasterIndustries({ industries, filters }: Props) {
                                     className="mt-1 text-sm rounded-xl"
                                 />
                                 {errors.phone && <p className="text-xs text-[#FF6B4A] mt-1">{errors.phone}</p>}
+                            </div>
+                        </div>
+
+                        {/* Koordinat Geofencing Presensi */}
+                        <div className="rounded-2xl border border-border bg-muted/30 p-3 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-foreground">
+                                    Koordinat Geofencing Absensi (Opsional)
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={fillCurrentLocation}
+                                    className="text-[11px] font-bold text-emerald-600 dark:text-[#D2F442] hover:underline cursor-pointer"
+                                >
+                                    Ambil Lokasi Saya
+                                </button>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                                <div>
+                                    <Label htmlFor="latitude" className="text-[11px] text-muted-foreground">Latitude</Label>
+                                    <Input
+                                        id="latitude"
+                                        value={data.latitude}
+                                        onChange={(e) => setData('latitude', e.target.value)}
+                                        placeholder="-6.4892"
+                                        className="mt-1 text-xs rounded-xl"
+                                    />
+                                </div>
+                                <div>
+                                    <Label htmlFor="longitude" className="text-[11px] text-muted-foreground">Longitude</Label>
+                                    <Input
+                                        id="longitude"
+                                        value={data.longitude}
+                                        onChange={(e) => setData('longitude', e.target.value)}
+                                        placeholder="107.1234"
+                                        className="mt-1 text-xs rounded-xl"
+                                    />
+                                </div>
+                                <div>
+                                    <Label htmlFor="radius_meters" className="text-[11px] text-muted-foreground">Radius (m)</Label>
+                                    <Input
+                                        id="radius_meters"
+                                        type="number"
+                                        min={20}
+                                        max={5000}
+                                        value={data.radius_meters}
+                                        onChange={(e) => setData('radius_meters', e.target.value)}
+                                        className="mt-1 text-xs rounded-xl"
+                                    />
+                                </div>
                             </div>
                         </div>
 

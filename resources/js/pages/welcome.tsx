@@ -1,4 +1,4 @@
-﻿import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 import { useEffect, useRef, useState } from "react";
 import type { Swiper as SwiperInstance } from "swiper";
 import { A11y, EffectFade, Pagination } from "swiper/modules";

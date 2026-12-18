@@ -181,6 +181,11 @@ export function AppSidebar() {
             icon: faUsers,
         },
         {
+            title: 'Validasi Presensi',
+            href: '/pkl/supervisor/attendances',
+            icon: faCalendarCheck,
+        },
+        {
             title: 'Validasi Jurnal',
             href: '/pkl/supervisor/journals',
             icon: faUserCheck,
@@ -198,6 +203,11 @@ export function AppSidebar() {
             title: 'Siswa PKL Industri',
             href: '/pkl/industry/students',
             icon: faUsers,
+        },
+        {
+            title: 'Validasi Presensi',
+            href: '/pkl/industry/attendances',
+            icon: faCalendarCheck,
         },
         {
             title: 'Validasi Jurnal PKL',

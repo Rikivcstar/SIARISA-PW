@@ -27,6 +27,9 @@ class UpdateAttendanceRequest extends FormRequest
             'check_in' => ['nullable', 'string'],
             'check_out' => ['nullable', 'string'],
             'note' => ['nullable', 'string', 'max:500'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:3072'],
         ];
     }
 

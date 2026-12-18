@@ -30,8 +30,22 @@ class Attendance extends Model
         'date',
         'status',
         'check_in',
+        'check_in_lat',
+        'check_in_lng',
+        'check_in_distance_m',
+        'check_in_photo',
         'check_out',
+        'check_out_lat',
+        'check_out_lng',
+        'check_out_distance_m',
+        'check_out_photo',
         'note',
+        'validation_status',
+        'validated_by',
+        'validated_at',
+        'validation_notes',
+        'ip_address',
+        'user_agent',
     ];
 
     protected function casts(): array
@@ -39,11 +53,23 @@ class Attendance extends Model
         return [
             'date' => 'date',
             'status' => AttendanceStatus::class,
+            'check_in_lat' => 'float',
+            'check_in_lng' => 'float',
+            'check_in_distance_m' => 'integer',
+            'check_out_lat' => 'float',
+            'check_out_lng' => 'float',
+            'check_out_distance_m' => 'integer',
+            'validated_at' => 'datetime',
         ];
     }
 
     public function pklApplication(): BelongsTo
     {
         return $this->belongsTo(PklApplication::class);
+    }
+
+    public function validator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'validated_by');
     }
 }

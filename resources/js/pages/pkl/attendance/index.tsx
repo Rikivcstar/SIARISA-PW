@@ -3,6 +3,7 @@ import {
     faBuilding,
     faCalendarCheck,
     faCalendarDays,
+    faCamera,
     faChalkboardUser,
     faCheck,
     faCheckCircle,
@@ -20,7 +21,7 @@ import {
     faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -41,6 +42,9 @@ interface AttendanceItem {
     status: 'present' | 'permission' | 'sick' | 'absent';
     check_in: string | null;
     check_out: string | null;
+    check_in_distance_m?: number | null;
+    check_in_photo?: string | null;
+    validation_status?: 'pending' | 'approved' | 'rejected';
     note: string | null;
     created_at: string;
 }
@@ -132,24 +136,141 @@ export default function PklAttendanceIndex({
 
     const [isPermissionModalOpen, setIsPermissionModalOpen] = useState(false);
 
-    const handleQuickCheckIn = () => {
-        const timeNow = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        checkInForm.setData({
-            date: todayDate,
-            status: 'present',
-            check_in: timeNow,
-            note: '',
-        });
+    // ─── Verifikasi GPS + Selfie Langsung (Paket A) ──────────────────
+    const [verifyMode, setVerifyMode] = useState<'check_in' | 'check_out' | null>(null);
+    const [verifyTargetId, setVerifyTargetId] = useState<number | null>(null);
+    const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+    const [gpsStatus, setGpsStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+    const [gpsError, setGpsError] = useState<string>('');
+    const [photoFile, setPhotoFile] = useState<File | null>(null);
+    const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+    const [isSubmittingVerify, setIsSubmittingVerify] = useState(false);
+    const videoRef = useRef<HTMLVideoElement | null>(null);
+    const streamRef = useRef<MediaStream | null>(null);
 
-        alert.confirm(
-            'Konfirmasi Presensi Hadir',
-            `Catat kehadiran PKL Anda hari ini pada pukul ${timeNow}?`,
-            () => {
-                checkInForm.post('/pkl/attendance', {
-                    preserveScroll: true,
+    const stopCamera = () => {
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach((t) => t.stop());
+            streamRef.current = null;
+        }
+    };
+
+    const startCameraAndGps = () => {
+        setPhotoFile(null);
+        setPhotoPreview(null);
+        setGpsStatus('loading');
+        setGpsError('');
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                    setGpsStatus('ready');
+                },
+                () => {
+                    setGpsStatus('error');
+                    setGpsError('Izin lokasi GPS ditolak atau tidak tersedia.');
+                },
+                { enableHighAccuracy: true, timeout: 10000 },
+            );
+        } else {
+            setGpsStatus('error');
+            setGpsError('Browser tidak mendukung GPS.');
+        }
+
+        if (navigator.mediaDevices?.getUserMedia) {
+            navigator.mediaDevices
+                .getUserMedia({ video: { facingMode: 'user' } })
+                .then((stream) => {
+                    streamRef.current = stream;
+                    if (videoRef.current) {
+                        videoRef.current.srcObject = stream;
+                    }
+                })
+                .catch(() => {
+                    // Fallback input file capture="user" tetap tersedia
                 });
-            }
+        }
+    };
+
+    const closeVerifyModal = () => {
+        stopCamera();
+        setVerifyMode(null);
+        setVerifyTargetId(null);
+    };
+
+    const captureSelfieFrame = () => {
+        const video = videoRef.current;
+        if (!video) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+            (blob) => {
+                if (!blob) return;
+                const file = new File([blob], `selfie-${Date.now()}.jpg`, { type: 'image/jpeg' });
+                setPhotoFile(file);
+                setPhotoPreview(URL.createObjectURL(blob));
+                stopCamera();
+            },
+            'image/jpeg',
+            0.85,
         );
+    };
+
+    const submitVerifiedAttendance = () => {
+        if (!photoFile) {
+            alert.error('Foto Selfie Diperlukan', 'Silakan ambil foto selfie terlebih dahulu.');
+            return;
+        }
+        const timeNow = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        setIsSubmittingVerify(true);
+
+        if (verifyMode === 'check_in') {
+            router.post(
+                '/pkl/attendance',
+                {
+                    date: todayDate,
+                    status: 'present',
+                    check_in: timeNow,
+                    latitude: coords?.lat ?? '',
+                    longitude: coords?.lng ?? '',
+                    photo: photoFile,
+                },
+                {
+                    forceFormData: true,
+                    preserveScroll: true,
+                    onSuccess: () => closeVerifyModal(),
+                    onFinish: () => setIsSubmittingVerify(false),
+                },
+            );
+        } else if (verifyMode === 'check_out' && verifyTargetId) {
+            router.post(
+                `/pkl/attendance/${verifyTargetId}`,
+                {
+                    _method: 'PUT',
+                    check_out: timeNow,
+                    latitude: coords?.lat ?? '',
+                    longitude: coords?.lng ?? '',
+                    photo: photoFile,
+                },
+                {
+                    forceFormData: true,
+                    preserveScroll: true,
+                    onSuccess: () => closeVerifyModal(),
+                    onFinish: () => setIsSubmittingVerify(false),
+                },
+            );
+        }
+    };
+
+    const handleQuickCheckIn = () => {
+        setVerifyTargetId(null);
+        setVerifyMode('check_in');
+        startCameraAndGps();
     };
 
     const handlePermissionSubmit = (e: React.FormEvent) => {
@@ -163,23 +284,9 @@ export default function PklAttendanceIndex({
 
     // Form Presensi Pulang (Check-Out)
     const handleCheckOut = (attId: number) => {
-        const timeNow = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-
-        alert.confirm(
-            'Konfirmasi Selesai PKL (Check-Out)',
-            `Simpan jam kepulangan PKL hari ini pada pukul ${timeNow}?`,
-            () => {
-                router.put(
-                    `/pkl/attendance/${attId}`,
-                    {
-                        check_out: timeNow,
-                    },
-                    {
-                        preserveScroll: true,
-                    }
-                );
-            }
-        );
+        setVerifyTargetId(attId);
+        setVerifyMode('check_out');
+        startCameraAndGps();
     };
 
     // Modal Edit Catatan Presensi
@@ -700,6 +807,107 @@ export default function PklAttendanceIndex({
                             </button>
                         </DialogFooter>
                     </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* MODAL VERIFIKASI PRESENSI (GPS + SELFIE KAMERA) */}
+            <Dialog open={verifyMode !== null} onOpenChange={(open) => !open && closeVerifyModal()}>
+                <DialogContent className="sm:max-w-md rounded-3xl border-border bg-card">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-black text-foreground flex items-center gap-2">
+                            <FontAwesomeIcon icon={faCamera} className="text-[#D2F442]" />
+                            <span>{verifyMode === 'check_out' ? 'Verifikasi Check-Out PKL' : 'Verifikasi Check-In PKL'}</span>
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-muted-foreground">
+                            Ambil foto selfie langsung dan pastikan lokasi GPS aktif untuk validasi kehadiran.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4 py-2">
+                        {/* Status GPS */}
+                        <div className="rounded-2xl border border-border bg-muted/40 p-3 flex items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center gap-2">
+                                <FontAwesomeIcon
+                                    icon={faLocationDot}
+                                    className={gpsStatus === 'ready' ? 'text-emerald-500' : gpsStatus === 'error' ? 'text-[#FF6B4A]' : 'text-amber-500'}
+                                />
+                                <div>
+                                    <div className="font-bold text-foreground">
+                                        {gpsStatus === 'loading' && 'Mendeteksi lokasi GPS...'}
+                                        {gpsStatus === 'ready' && `Lokasi GPS Terkunci (${coords?.lat.toFixed(5)}, ${coords?.lng.toFixed(5)})`}
+                                        {gpsStatus === 'error' && (gpsError || 'Gagal mendeteksi lokasi')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Kamera Selfie / Preview */}
+                        <div className="relative overflow-hidden rounded-2xl border border-border bg-black aspect-[4/3] flex items-center justify-center">
+                            {photoPreview ? (
+                                <img src={photoPreview} alt="Preview Selfie" className="h-full w-full object-cover" />
+                            ) : (
+                                <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
+                            )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            {!photoPreview ? (
+                                <button
+                                    type="button"
+                                    onClick={captureSelfieFrame}
+                                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#D2F442] hover:bg-[#c4e83a] px-4 py-2.5 text-xs font-extrabold text-[#181A20] cursor-pointer"
+                                >
+                                    <FontAwesomeIcon icon={faCamera} className="size-3.5" />
+                                    <span>Ambil Foto Selfie</span>
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={startCameraAndGps}
+                                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background hover:bg-muted px-4 py-2.5 text-xs font-bold text-foreground cursor-pointer"
+                                >
+                                    <FontAwesomeIcon icon={faRotateRight} className="size-3.5" />
+                                    <span>Ulangi Foto</span>
+                                </button>
+                            )}
+
+                            <label className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background hover:bg-muted px-3 py-2.5 text-xs font-bold text-foreground cursor-pointer">
+                                <span>Kamera HP</span>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    capture="user"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                        const f = e.target.files?.[0];
+                                        if (f) {
+                                            setPhotoFile(f);
+                                            setPhotoPreview(URL.createObjectURL(f));
+                                            stopCamera();
+                                        }
+                                    }}
+                                />
+                            </label>
+                        </div>
+                    </div>
+
+                    <DialogFooter className="gap-2 sm:gap-0">
+                        <button
+                            type="button"
+                            onClick={closeVerifyModal}
+                            className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-muted-foreground hover:bg-muted/40 cursor-pointer"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="button"
+                            disabled={isSubmittingVerify || !photoFile}
+                            onClick={submitVerifiedAttendance}
+                            className="rounded-xl bg-[#181A20] px-5 py-2 text-xs font-extrabold text-[#D2F442] hover:bg-black disabled:opacity-50 cursor-pointer"
+                        >
+                            {isSubmittingVerify ? 'Mengirim...' : verifyMode === 'check_out' ? 'Kirim Check-Out' : 'Kirim Check-In'}
+                        </button>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
         </>

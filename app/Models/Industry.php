@@ -30,6 +30,9 @@ class Industry extends Model
         'name',
         'address',
         'city',
+        'latitude',
+        'longitude',
+        'radius_meters',
         'phone',
         'email',
         'contact_person',
@@ -40,8 +43,16 @@ class Industry extends Model
     protected function casts(): array
     {
         return [
+            'latitude' => 'float',
+            'longitude' => 'float',
+            'radius_meters' => 'integer',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function hasGeofence(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
     }
 
     public function supervisors(): HasMany
