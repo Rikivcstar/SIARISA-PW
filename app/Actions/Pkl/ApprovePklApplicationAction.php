@@ -7,6 +7,7 @@ namespace App\Actions\Pkl;
 use App\Enums\PklApplicationStatus;
 use App\Enums\PklPlacementStage;
 use App\Models\PklApplication;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -26,6 +27,15 @@ class ApprovePklApplicationAction
                 'placement_stage' => PklPlacementStage::PendingHeadmaster,
                 'rejection_reason' => null,
             ]);
+
+            $application->loadMissing('student.user', 'industry');
+            $application->student?->user?->notify(new SiarisaDatabaseNotification(
+                title: 'Pengajuan PKL Diteruskan',
+                message: "Pengajuan PKL Anda di {$application->industry?->name} diteruskan untuk persetujuan penempatan.",
+                url: '/pkl/applications',
+                category: 'pkl',
+                tone: 'info',
+            ));
 
             return $application;
         });

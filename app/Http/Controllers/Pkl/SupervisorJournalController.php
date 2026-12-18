@@ -11,6 +11,7 @@ use App\Http\Requests\Pkl\ValidateJournalRequest;
 use App\Models\AcademicYear;
 use App\Models\Journal;
 use App\Models\User;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -140,7 +141,17 @@ class SupervisorJournalController extends Controller
 
         $action->execute($journal, $status, $rejectionReason);
 
-        if ($status === 'validated') {
+        $journal->loadMissing('pklApplication.student.user');
+        $isValidated = $status === 'validated';
+        $journal->pklApplication?->student?->user?->notify(new SiarisaDatabaseNotification(
+            title: $isValidated ? 'Jurnal PKL Disetujui' : 'Jurnal PKL Perlu Revisi',
+            message: 'Jurnal tanggal '.$journal->date->translatedFormat('d F Y').($isValidated ? ' telah divalidasi.' : " ditolak: {$rejectionReason}"),
+            url: '/pkl/journal',
+            category: 'pkl',
+            tone: $isValidated ? 'success' : 'warning',
+        ));
+
+        if ($isValidated) {
             return back()->with('success', 'Jurnal kegiatan siswa berhasil disetujui dan divalidasi.');
         }
 

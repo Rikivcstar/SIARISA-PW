@@ -3,7 +3,6 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import GeometricBackground from '@/components/geometric-background';
 import InputError from '@/components/input-error';
-import PasskeyVerify from '@/components/passkey-verify';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
@@ -18,10 +17,8 @@ export default function Login({ status, canResetPassword }: Props) {
     const [showPassword, setShowPassword] = useState(false);
 
     return (
-        <div className="relative flex h-screen min-h-screen w-full flex-col justify-between overflow-hidden bg-white text-slate-800 font-sans selection:bg-emerald-600 selection:text-white">
+        <div className="relative flex min-h-screen w-full flex-col justify-between overflow-x-hidden bg-white text-slate-800 font-sans selection:bg-emerald-600 selection:text-white">
             <Head title="Login - SIARISA PKL Ar-Risalah" />
-
-            <PasskeyVerify />
 
             {/* Geometric Diagonal SVG Background ala Mentari UNPAM */}
             <GeometricBackground />

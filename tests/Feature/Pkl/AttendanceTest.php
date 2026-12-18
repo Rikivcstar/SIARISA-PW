@@ -149,6 +149,8 @@ test('student can update attendance check-out', function (): void {
         'check_in' => '07:40:00',
     ]);
 
+    \App\Models\Setting::setValue('pkl_check_out_time', '00:00');
+
     $response = $this->actingAs($user)->put("/pkl/attendance/{$attendance->id}", [
         'check_out' => '16:45',
         'note' => 'Selesai tugas tepat waktu',

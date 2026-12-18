@@ -1,6 +1,7 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import {
     faAward,
+    faCalendarCheck,
     faEye,
     faFloppyDisk,
     faGear,
@@ -33,6 +34,10 @@ interface SettingsData {
     cert_city: string;
     cert_primary_color: string;
     cert_accent_color: string;
+    pkl_check_in_deadline: string;
+    pkl_check_out_time: string;
+    pkl_require_selfie: boolean;
+    pkl_require_gps: boolean;
 }
 
 interface Props {
@@ -43,7 +48,7 @@ interface Props {
 
 export default function MasterSettingsIndex({ settings, certBgUrl, hasCustomBg }: Props) {
     const { deleteConfirm } = useSiarisaAlert();
-    const [activeTab, setActiveTab] = useState<'certificate' | 'school'>('certificate');
+    const [activeTab, setActiveTab] = useState<'certificate' | 'school' | 'attendance'>('certificate');
     const [previewImage, setPreviewImage] = useState<string>(certBgUrl);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -147,6 +152,21 @@ export default function MasterSettingsIndex({ settings, certBgUrl, hasCustomBg }
                             className={activeTab === 'school' ? 'text-[#D2F442]' : ''}
                         />
                         <span>Identitas Sekolah</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab('attendance')}
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                            activeTab === 'attendance'
+                                ? 'bg-[#181A20] text-white shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                    >
+                        <FontAwesomeIcon
+                            icon={faCalendarCheck}
+                            className={activeTab === 'attendance' ? 'text-[#D2F442]' : ''}
+                        />
+                        <span>Aturan Presensi PKL</span>
                     </button>
                 </div>
 
@@ -537,6 +557,94 @@ export default function MasterSettingsIndex({ settings, certBgUrl, hasCustomBg }
                                         <p className="text-xs text-[#FF6B4A] mt-1">{errors.school_email}</p>
                                     )}
                                 </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB 3: ATURAN PRESENSI PKL */}
+                    {activeTab === 'attendance' && (
+                        <div className="rounded-3xl border border-border bg-card p-6 shadow-xs space-y-5">
+                            <div className="border-b border-border pb-3">
+                                <h2 className="text-base font-black text-foreground">Jam Kerja & Aturan Anti-Kecurangan PKL</h2>
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                    Atur batas jam masuk tepat waktu, jam mulai Check-Out pulang, dan kewajiban verifikasi GPS/Selfie.
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <Label htmlFor="pkl_check_in_deadline" className="text-xs font-bold text-foreground">
+                                        Batas Jam Masuk Tepat Waktu <span className="text-[#FF6B4A]">*</span>
+                                    </Label>
+                                    <Input
+                                        id="pkl_check_in_deadline"
+                                        type="time"
+                                        value={data.pkl_check_in_deadline}
+                                        onChange={(e) => setData('pkl_check_in_deadline', e.target.value)}
+                                        className="mt-1 text-sm rounded-xl"
+                                    />
+                                    <p className="text-[11px] text-muted-foreground mt-1">
+                                        Check-In lewat dari jam ini otomatis ditandai <strong>Terlambat</strong>.
+                                    </p>
+                                    {errors.pkl_check_in_deadline && (
+                                        <p className="text-xs text-[#FF6B4A] mt-1">{errors.pkl_check_in_deadline}</p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <Label htmlFor="pkl_check_out_time" className="text-xs font-bold text-foreground">
+                                        Jam Mulai Check-Out Pulang <span className="text-[#FF6B4A]">*</span>
+                                    </Label>
+                                    <Input
+                                        id="pkl_check_out_time"
+                                        type="time"
+                                        value={data.pkl_check_out_time}
+                                        onChange={(e) => setData('pkl_check_out_time', e.target.value)}
+                                        className="mt-1 text-sm rounded-xl"
+                                    />
+                                    <p className="text-[11px] text-muted-foreground mt-1">
+                                        Tombol Check-Out siswa dinonaktifkan sebelum pukul ini.
+                                    </p>
+                                    {errors.pkl_check_out_time && (
+                                        <p className="text-xs text-[#FF6B4A] mt-1">{errors.pkl_check_out_time}</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="space-y-3 pt-2 border-t border-border">
+                                <label className="flex items-center gap-3 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={data.pkl_require_gps}
+                                        onChange={(e) => setData('pkl_require_gps', e.target.checked)}
+                                        className="size-4 rounded border-border cursor-pointer"
+                                    />
+                                    <div>
+                                        <span className="block text-xs font-bold text-foreground">
+                                            Wajibkan Validasi Radius GPS (Geofencing)
+                                        </span>
+                                        <span className="block text-[11px] text-muted-foreground">
+                                            Berlaku otomatis untuk DUDI yang sudah diisi koordinat latitude &amp; longitude.
+                                        </span>
+                                    </div>
+                                </label>
+
+                                <label className="flex items-center gap-3 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={data.pkl_require_selfie}
+                                        onChange={(e) => setData('pkl_require_selfie', e.target.checked)}
+                                        className="size-4 rounded border-border cursor-pointer"
+                                    />
+                                    <div>
+                                        <span className="block text-xs font-bold text-foreground">
+                                            Wajibkan Foto Selfie Langsung Saat Presensi
+                                        </span>
+                                        <span className="block text-[11px] text-muted-foreground">
+                                            Menyimpan bukti foto Check-In &amp; Check-Out untuk diverifikasi pembimbing.
+                                        </span>
+                                    </div>
+                                </label>
                             </div>
                         </div>
                     )}

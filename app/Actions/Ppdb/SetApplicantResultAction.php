@@ -6,6 +6,7 @@ namespace App\Actions\Ppdb;
 
 use App\Enums\PpdbApplicantStatus;
 use App\Models\PpdbApplicant;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Validation\ValidationException;
 
 class SetApplicantResultAction
@@ -43,6 +44,20 @@ class SetApplicantResultAction
                 PpdbApplicantStatus::RevisionNeeded,
             ], true) ? $rejectionNotes : null,
         ]);
+
+        $applicant->loadMissing('user');
+        $tone = match ($newStatus) {
+            PpdbApplicantStatus::Accepted => 'success',
+            PpdbApplicantStatus::Rejected => 'danger',
+            default => 'warning',
+        };
+        $applicant->user?->notify(new SiarisaDatabaseNotification(
+            title: 'Hasil Seleksi PPDB Ditetapkan',
+            message: "Status seleksi PPDB Anda sekarang: {$newStatus->label()}.",
+            url: '/ppdb/results',
+            category: 'ppdb',
+            tone: $tone,
+        ));
 
         return $applicant->refresh();
     }

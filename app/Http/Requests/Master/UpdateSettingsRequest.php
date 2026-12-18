@@ -36,6 +36,12 @@ class UpdateSettingsRequest extends FormRequest
             'cert_primary_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'cert_accent_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'cert_bg' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:5120'],
+
+            // Aturan Presensi PKL
+            'pkl_check_in_deadline' => ['required', 'date_format:H:i'],
+            'pkl_check_out_time' => ['required', 'date_format:H:i'],
+            'pkl_require_selfie' => ['nullable', 'boolean'],
+            'pkl_require_gps' => ['nullable', 'boolean'],
         ];
     }
 

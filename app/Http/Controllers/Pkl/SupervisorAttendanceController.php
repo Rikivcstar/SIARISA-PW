@@ -10,6 +10,7 @@ use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\IndustrySupervisor;
 use App\Models\Teacher;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -94,6 +95,16 @@ class SupervisorAttendanceController extends Controller
             'validated_by'      => $user->id,
             'validated_at'      => now(),
         ]);
+
+        $attendance->loadMissing('pklApplication.student.user');
+        $isApproved = $validated['validation_status'] === 'approved';
+        $attendance->pklApplication?->student?->user?->notify(new SiarisaDatabaseNotification(
+            title: $isApproved ? 'Presensi Disetujui' : 'Presensi Ditolak',
+            message: 'Presensi tanggal '.$attendance->date->translatedFormat('d F Y').($isApproved ? ' telah disetujui pembimbing.' : ' ditolak pembimbing.'),
+            url: '/pkl/attendance',
+            category: 'pkl',
+            tone: $isApproved ? 'success' : 'danger',
+        ));
 
         return back()->with('success', 'Status validasi presensi berhasil diperbarui.');
     }

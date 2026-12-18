@@ -39,12 +39,18 @@ test('admin can update dynamic certificate and school settings', function (): vo
         'cert_city' => 'Bogor',
         'cert_primary_color' => '#112233',
         'cert_accent_color' => '#336699',
+        'pkl_check_in_deadline' => '07:45',
+        'pkl_check_out_time' => '16:30',
+        'pkl_require_selfie' => true,
+        'pkl_require_gps' => true,
     ])->assertRedirect();
 
     expect(Setting::getValue('cert_title'))->toBe('PIAGAM PENGHARGAAN');
     expect(Setting::getValue('cert_city'))->toBe('Bogor');
     expect(Setting::getValue('headmaster_name'))->toBe('Dr. Ahmad, M.Pd.');
     expect(Setting::getValue('cert_primary_color'))->toBe('#112233');
+    expect(Setting::getValue('pkl_check_in_deadline'))->toBe('07:45');
+    expect(Setting::getValue('pkl_check_out_time'))->toBe('16:30');
 });
 
 test('admin can upload and reset custom certificate background frame', function (): void {
@@ -61,6 +67,8 @@ test('admin can upload and reset custom certificate background frame', function 
         'cert_city' => 'Cariu',
         'cert_primary_color' => '#0A1F44',
         'cert_accent_color' => '#2563EB',
+        'pkl_check_in_deadline' => '08:00',
+        'pkl_check_out_time' => '16:00',
         'cert_bg' => $file,
     ])->assertRedirect();
 

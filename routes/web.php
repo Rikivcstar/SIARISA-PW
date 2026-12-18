@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Master\AcademicYearController;
 use App\Http\Controllers\Master\ActivityLogController;
 use App\Http\Controllers\Master\IndustryController;
@@ -43,6 +44,11 @@ Route::middleware('guest')->get('ppdb/login', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+    // In-App Notification Center
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
     // Custom Alert Demo Showcase
     Route::inertia('demo/alerts', 'demo/alerts')->name('demo.alerts');

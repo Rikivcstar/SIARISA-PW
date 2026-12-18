@@ -57,6 +57,11 @@ class SettingController extends Controller
                 'cert_city' => Setting::getValue('cert_city', 'Cariu'),
                 'cert_primary_color' => Setting::getValue('cert_primary_color', '#0A1F44'),
                 'cert_accent_color' => Setting::getValue('cert_accent_color', '#2563EB'),
+
+                'pkl_check_in_deadline' => Setting::getValue('pkl_check_in_deadline', '08:00'),
+                'pkl_check_out_time' => Setting::getValue('pkl_check_out_time', '16:00'),
+                'pkl_require_selfie' => Setting::getValue('pkl_require_selfie', '1') === '1',
+                'pkl_require_gps' => Setting::getValue('pkl_require_gps', '1') === '1',
             ],
             'certBgUrl' => $certBgUrl,
             'hasCustomBg' => $hasCustomBg,
@@ -84,11 +89,16 @@ class SettingController extends Controller
             'cert_city',
             'cert_primary_color',
             'cert_accent_color',
+            'pkl_check_in_deadline',
+            'pkl_check_out_time',
         ];
 
         foreach ($keys as $key) {
             Setting::setValue($key, (string) ($validated[$key] ?? ''));
         }
+
+        Setting::setValue('pkl_require_selfie', ! empty($validated['pkl_require_selfie']) ? '1' : '0');
+        Setting::setValue('pkl_require_gps', ! empty($validated['pkl_require_gps']) ? '1' : '0');
 
         if ($request->hasFile('cert_bg')) {
             $oldPath = Setting::getValue('cert_bg_path', '');

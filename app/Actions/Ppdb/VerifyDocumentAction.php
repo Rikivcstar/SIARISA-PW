@@ -7,6 +7,7 @@ namespace App\Actions\Ppdb;
 use App\Enums\PpdbDocumentStatus;
 use App\Models\PpdbDocument;
 use App\Models\User;
+use App\Notifications\SiarisaDatabaseNotification;
 
 class VerifyDocumentAction
 {
@@ -23,6 +24,16 @@ class VerifyDocumentAction
             'verified_at'     => now(),
             'verified_by'     => $verifier->id,
         ]);
+
+        $document->loadMissing('applicant.user');
+        $isAccepted = $status === 'accepted';
+        $document->applicant?->user?->notify(new SiarisaDatabaseNotification(
+            title: $isAccepted ? 'Dokumen PPDB Disetujui' : 'Dokumen PPDB Ditolak',
+            message: "Berkas {$document->typeLabel()} ".($isAccepted ? 'telah diverifikasi.' : "ditolak: {$rejectionNotes}"),
+            url: '/ppdb/apply',
+            category: 'ppdb',
+            tone: $isAccepted ? 'success' : 'danger',
+        ));
 
         return $document->refresh();
     }

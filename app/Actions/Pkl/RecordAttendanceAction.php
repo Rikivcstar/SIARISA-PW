@@ -7,6 +7,7 @@ namespace App\Actions\Pkl;
 use App\Enums\AttendanceStatus;
 use App\Models\Attendance;
 use App\Models\PklApplication;
+use App\Models\Setting;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -53,9 +54,10 @@ class RecordAttendanceAction
         $lng = isset($data['longitude']) && $data['longitude'] !== '' ? (float) $data['longitude'] : null;
         $distanceMeters = null;
 
-        // Enforce Geofencing when industry has coordinates and student is marking Present
+        // Enforce Geofencing when enabled and industry has coordinates and student is marking Present
+        $requireGps = Setting::getValue('pkl_require_gps', '1') === '1';
         $industry = $application->industry;
-        if ($status === AttendanceStatus::Present && $industry && $industry->hasGeofence()) {
+        if ($requireGps && $status === AttendanceStatus::Present && $industry && $industry->hasGeofence()) {
             if ($lat === null || $lng === null) {
                 throw ValidationException::withMessages([
                     'location' => "Lokasi GPS wajib diaktifkan untuk presensi di {$industry->name}.",
@@ -90,6 +92,15 @@ class RecordAttendanceAction
             }
 
             if (array_key_exists('check_out', $data) && $data['check_out'] !== null) {
+                $minCheckOut = Setting::getValue('pkl_check_out_time', '16:00');
+                $nowTime = Carbon::now()->format('H:i');
+
+                if ($attendance->date->isToday() && $nowTime < $minCheckOut) {
+                    throw ValidationException::withMessages([
+                        'check_out' => "Check-Out pulang baru dapat dilakukan mulai pukul {$minCheckOut} WIB.",
+                    ]);
+                }
+
                 $updateData['check_out'] = $data['check_out'];
                 if ($lat !== null && $lng !== null) {
                     $updateData['check_out_lat'] = $lat;
@@ -122,17 +133,24 @@ class RecordAttendanceAction
             return $attendance->fresh();
         }
 
+        $checkInTime = $data['check_in'] ?? Carbon::now()->format('H:i');
+        $deadline = Setting::getValue('pkl_check_in_deadline', '08:00');
+        $defaultNote = null;
+        if ($status === AttendanceStatus::Present && empty($data['note'])) {
+            $defaultNote = $checkInTime > $deadline ? 'Terlambat' : 'Tepat waktu';
+        }
+
         return Attendance::create([
             'pkl_application_id' => $pklApplicationId,
             'date'               => $date,
             'status'             => $status,
-            'check_in'           => $data['check_in'] ?? Carbon::now()->format('H:i'),
+            'check_in'           => $checkInTime,
             'check_in_lat'       => $lat,
             'check_in_lng'       => $lng,
             'check_in_distance_m' => $distanceMeters,
             'check_in_photo'     => $photoPath,
             'check_out'          => $data['check_out'] ?? null,
-            'note'               => $data['note'] ?? null,
+            'note'               => $data['note'] ?? $defaultNote,
             'validation_status'  => 'pending',
             'ip_address'         => $data['ip_address'] ?? null,
             'user_agent'         => isset($data['user_agent']) ? Str::limit($data['user_agent'], 255, '') : null,

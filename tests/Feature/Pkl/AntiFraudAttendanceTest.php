@@ -152,3 +152,22 @@ test('industry supervisor can view and approve student attendance', function ():
         'validated_by'      => $this->supervisorUser->id,
     ]);
 });
+
+test('student cannot check-out before configured check-out start time', function (): void {
+    App\Models\Setting::setValue('pkl_check_out_time', '23:59');
+
+    $attendance = Attendance::create([
+        'pkl_application_id' => $this->application->id,
+        'date'               => now()->toDateString(),
+        'status'             => 'present',
+        'check_in'           => '08:00',
+    ]);
+
+    $this->actingAs($this->studentUser)
+        ->put("/pkl/attendance/{$attendance->id}", [
+            'check_out' => '10:00',
+            'latitude'  => -6.5972000,
+            'longitude' => 106.8061000,
+        ])
+        ->assertSessionHasErrors('check_out');
+});

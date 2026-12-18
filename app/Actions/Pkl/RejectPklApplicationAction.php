@@ -7,6 +7,7 @@ namespace App\Actions\Pkl;
 use App\Enums\PklApplicationStatus;
 use App\Enums\PklPlacementStage;
 use App\Models\PklApplication;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -24,6 +25,15 @@ class RejectPklApplicationAction
                 'placement_stage' => PklPlacementStage::Rejected,
                 'rejection_reason' => $reason,
             ]);
+
+            $application->loadMissing('student.user', 'industry');
+            $application->student?->user?->notify(new SiarisaDatabaseNotification(
+                title: 'Pengajuan PKL Ditolak',
+                message: "Pengajuan PKL di {$application->industry?->name} ditolak: {$reason}",
+                url: '/pkl/applications',
+                category: 'pkl',
+                tone: 'danger',
+            ));
 
             return $application;
         });

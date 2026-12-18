@@ -13,6 +13,7 @@ use App\Http\Requests\Pkl\UpdateAttendanceRequest;
 use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\PklApplication;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -97,6 +98,7 @@ class AttendanceController extends Controller
             'application' => $application,
             'todayAttendance' => $todayAttendance,
             'todayDate' => $today,
+            'checkOutStartTime' => Setting::getValue('pkl_check_out_time', '16:00'),
             'attendances' => $attendances,
             'stats' => $stats,
         ]);

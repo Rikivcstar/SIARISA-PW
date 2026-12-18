@@ -43,7 +43,9 @@ interface AttendanceItem {
     check_in: string | null;
     check_out: string | null;
     check_in_distance_m?: number | null;
+    check_out_distance_m?: number | null;
     check_in_photo?: string | null;
+    check_out_photo?: string | null;
     validation_status?: 'pending' | 'approved' | 'rejected';
     note: string | null;
     created_at: string;
@@ -91,6 +93,7 @@ interface Props {
     } | null;
     todayAttendance: AttendanceItem | null;
     todayDate: string;
+    checkOutStartTime?: string;
     attendances: PaginatedAttendances | null;
     stats: {
         total: number;
@@ -107,6 +110,7 @@ export default function PklAttendanceIndex({
     application,
     todayAttendance,
     todayDate,
+    checkOutStartTime = '16:00',
     attendances,
     stats,
 }: Props) {
@@ -135,6 +139,13 @@ export default function PklAttendanceIndex({
     });
 
     const [isPermissionModalOpen, setIsPermissionModalOpen] = useState(false);
+    const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
+
+    const nowHm = (() => {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    })();
+    const isCheckOutAllowed = nowHm >= checkOutStartTime;
 
     // ─── Verifikasi GPS + Selfie Langsung (Paket A) ──────────────────
     const [verifyMode, setVerifyMode] = useState<'check_in' | 'check_out' | null>(null);
@@ -142,6 +153,7 @@ export default function PklAttendanceIndex({
     const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
     const [gpsStatus, setGpsStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
     const [gpsError, setGpsError] = useState<string>('');
+    const [cameraError, setCameraError] = useState<string>('');
     const [photoFile, setPhotoFile] = useState<File | null>(null);
     const [photoPreview, setPhotoPreview] = useState<string | null>(null);
     const [isSubmittingVerify, setIsSubmittingVerify] = useState(false);
@@ -160,6 +172,14 @@ export default function PklAttendanceIndex({
         setPhotoPreview(null);
         setGpsStatus('loading');
         setGpsError('');
+        setCameraError('');
+
+        if (!window.isSecureContext) {
+            setGpsStatus('error');
+            setGpsError('Browser memblokir GPS pada HTTP non-localhost. Aktifkan HTTPS (herd secure) atau buka lewat localhost.');
+            setCameraError('Kamera live memerlukan HTTPS atau localhost. Gunakan tombol Kamera HP / Pilih Foto.');
+            return;
+        }
 
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
@@ -167,9 +187,15 @@ export default function PklAttendanceIndex({
                     setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
                     setGpsStatus('ready');
                 },
-                () => {
+                (err) => {
                     setGpsStatus('error');
-                    setGpsError('Izin lokasi GPS ditolak atau tidak tersedia.');
+                    if (err.code === err.PERMISSION_DENIED) {
+                        setGpsError('Izin lokasi ditolak di browser. Izinkan akses Location pada ikon gembok/site settings.');
+                    } else if (err.code === err.TIMEOUT) {
+                        setGpsError('Waktu deteksi GPS habis. Pastikan layanan lokasi perangkat aktif.');
+                    } else {
+                        setGpsError('Lokasi GPS tidak tersedia dari perangkat ini.');
+                    }
                 },
                 { enableHighAccuracy: true, timeout: 10000 },
             );
@@ -188,8 +214,10 @@ export default function PklAttendanceIndex({
                     }
                 })
                 .catch(() => {
-                    // Fallback input file capture="user" tetap tersedia
+                    setCameraError('Kamera tidak dapat diakses. Izinkan akses kamera atau gunakan tombol Kamera HP.');
                 });
+        } else {
+            setCameraError('Kamera browser tidak tersedia. Gunakan tombol Kamera HP.');
         }
     };
 
@@ -464,11 +492,25 @@ export default function PklAttendanceIndex({
                                             {todayAttendance.status === 'present' && !todayAttendance.check_out && (
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleCheckOut(todayAttendance.id)}
-                                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#181A20] text-[#D2F442] font-black text-xs hover:bg-[#202229] transition-all shadow-xs cursor-pointer"
+                                                    disabled={!isCheckOutAllowed}
+                                                    onClick={() => isCheckOutAllowed && handleCheckOut(todayAttendance.id)}
+                                                    title={
+                                                        isCheckOutAllowed
+                                                            ? 'Klik untuk Check-Out Pulang'
+                                                            : `Check-Out baru dapat dilakukan mulai pukul ${checkOutStartTime} WIB`
+                                                    }
+                                                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-xs transition-all shadow-xs ${
+                                                        isCheckOutAllowed
+                                                            ? 'bg-[#181A20] text-[#D2F442] hover:bg-[#202229] cursor-pointer'
+                                                            : 'bg-muted text-muted-foreground border border-border opacity-70 cursor-not-allowed'
+                                                    }`}
                                                 >
                                                     <FontAwesomeIcon icon={faRightFromBracket} className="size-3.5" />
-                                                    <span>Check-Out Pulang</span>
+                                                    <span>
+                                                        {isCheckOutAllowed
+                                                            ? 'Check-Out Pulang'
+                                                            : `Check-Out Mulai ${checkOutStartTime} WIB`}
+                                                    </span>
                                                 </button>
                                             )}
                                         </div>
@@ -602,6 +644,7 @@ export default function PklAttendanceIndex({
                                             <th className="px-6 py-4">Status</th>
                                             <th className="px-6 py-4">Jam Masuk</th>
                                             <th className="px-6 py-4">Jam Pulang</th>
+                                            <th className="px-6 py-4">Bukti Selfie & Lokasi</th>
                                             <th className="px-6 py-4">Keterangan</th>
                                             <th className="px-6 py-4 text-right">Aksi</th>
                                         </tr>
@@ -609,7 +652,7 @@ export default function PklAttendanceIndex({
                                     <tbody className="divide-y divide-border font-medium text-foreground">
                                         {!attendances?.data || attendances.data.length === 0 ? (
                                             <tr>
-                                                <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
+                                                <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground">
                                                     Belum ada catatan presensi yang tersimpan.
                                                 </td>
                                             </tr>
@@ -647,6 +690,47 @@ export default function PklAttendanceIndex({
                                                     </td>
                                                     <td className="px-6 py-4 font-mono text-xs">
                                                         {att.check_out || '-'}
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            {att.check_in_photo && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setPreviewPhotoUrl(`/pkl/attendance/${att.id}/photo/check_in`)}
+                                                                    title="Lihat Foto Selfie Masuk"
+                                                                    className="group relative size-10 overflow-hidden rounded-xl border border-border bg-muted cursor-pointer"
+                                                                >
+                                                                    <img
+                                                                        src={`/pkl/attendance/${att.id}/photo/check_in`}
+                                                                        alt="Selfie Masuk"
+                                                                        className="h-full w-full object-cover transition group-hover:scale-110"
+                                                                    />
+                                                                </button>
+                                                            )}
+                                                            {att.check_out_photo && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setPreviewPhotoUrl(`/pkl/attendance/${att.id}/photo/check_out`)}
+                                                                    title="Lihat Foto Selfie Pulang"
+                                                                    className="group relative size-10 overflow-hidden rounded-xl border border-border bg-muted cursor-pointer"
+                                                                >
+                                                                    <img
+                                                                        src={`/pkl/attendance/${att.id}/photo/check_out`}
+                                                                        alt="Selfie Pulang"
+                                                                        className="h-full w-full object-cover transition group-hover:scale-110"
+                                                                    />
+                                                                </button>
+                                                            )}
+                                                            {!att.check_in_photo && !att.check_out_photo && (
+                                                                <span className="text-xs text-muted-foreground">-</span>
+                                                            )}
+                                                            {att.check_in_distance_m !== null && att.check_in_distance_m !== undefined && (
+                                                                <span className="inline-flex items-center gap-1 rounded-lg bg-background px-2 py-0.5 text-[10px] font-bold border border-border text-muted-foreground">
+                                                                    <FontAwesomeIcon icon={faLocationDot} className="size-2.5 text-emerald-500" />
+                                                                    {att.check_in_distance_m}m
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </td>
                                                     <td className="px-6 py-4 text-xs text-muted-foreground max-w-xs truncate">
                                                         {att.note || '-'}
@@ -845,6 +929,11 @@ export default function PklAttendanceIndex({
                         <div className="relative overflow-hidden rounded-2xl border border-border bg-black aspect-[4/3] flex items-center justify-center">
                             {photoPreview ? (
                                 <img src={photoPreview} alt="Preview Selfie" className="h-full w-full object-cover" />
+                            ) : cameraError ? (
+                                <div className="p-6 text-center text-xs text-white/80 space-y-2">
+                                    <FontAwesomeIcon icon={faCamera} className="size-8 text-[#D2F442] opacity-80" />
+                                    <p className="font-semibold leading-relaxed">{cameraError}</p>
+                                </div>
                             ) : (
                                 <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
                             )}
@@ -908,6 +997,25 @@ export default function PklAttendanceIndex({
                             {isSubmittingVerify ? 'Mengirim...' : verifyMode === 'check_out' ? 'Kirim Check-Out' : 'Kirim Check-In'}
                         </button>
                     </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* MODAL PREVIEW FOTO SELFIE RIWAYAT */}
+            <Dialog open={previewPhotoUrl !== null} onOpenChange={() => setPreviewPhotoUrl(null)}>
+                <DialogContent className="sm:max-w-md rounded-3xl border-border bg-card">
+                    <DialogHeader>
+                        <DialogTitle className="text-base font-black text-foreground flex items-center gap-2">
+                            <FontAwesomeIcon icon={faCamera} className="text-[#D2F442]" />
+                            <span>Bukti Foto Selfie Presensi</span>
+                        </DialogTitle>
+                    </DialogHeader>
+                    {previewPhotoUrl && (
+                        <img
+                            src={previewPhotoUrl}
+                            alt="Bukti Selfie Presensi"
+                            className="w-full rounded-2xl border border-border object-cover max-h-[420px]"
+                        />
+                    )}
                 </DialogContent>
             </Dialog>
         </>
