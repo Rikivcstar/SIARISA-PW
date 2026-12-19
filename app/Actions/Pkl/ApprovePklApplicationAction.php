@@ -7,8 +7,10 @@ namespace App\Actions\Pkl;
 use App\Enums\PklApplicationStatus;
 use App\Enums\PklPlacementStage;
 use App\Models\PklApplication;
+use App\Models\User;
 use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class ApprovePklApplicationAction
@@ -36,6 +38,17 @@ class ApprovePklApplicationAction
                 category: 'pkl',
                 tone: 'info',
             ));
+
+            $headmasters = User::role('headmaster')->get();
+            if ($headmasters->isNotEmpty()) {
+                Notification::send($headmasters, new SiarisaDatabaseNotification(
+                    title: 'Persetujuan Penempatan PKL',
+                    message: "Pengajuan PKL {$application->student?->user?->name} di {$application->industry?->name} menunggu persetujuan Kepala Sekolah.",
+                    url: '/pkl/applications',
+                    category: 'pkl',
+                    tone: 'warning',
+                ));
+            }
 
             return $application;
         });

@@ -17,6 +17,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React from 'react';
+import { RichTextContent } from '@/components/rich-text-content';
 import { formatDateIndo } from '@/lib/utils';
 
 interface UserData {
@@ -108,7 +109,7 @@ export default function MyGradeIndex({ student, application, grade, activeYear }
         <>
             <Head title="Nilai & Sertifikat PKL - Portal Siswa" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Banner Siswa */}
                 <div className="relative overflow-hidden rounded-3xl bg-[#181A20] text-white p-6 md:p-8 shadow-sm border border-[#232730]">
                     <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -272,7 +273,9 @@ export default function MyGradeIndex({ student, application, grade, activeYear }
                                     {grade?.industry_notes && (
                                         <div className="pt-2 border-t border-border/80">
                                             <span className="text-[10px] font-black uppercase text-muted-foreground">Catatan Pembimbing Lapangan:</span>
-                                            <p className="text-xs text-foreground italic mt-0.5">"{grade.industry_notes}"</p>
+                                            <div className="text-xs text-foreground mt-1">
+                                                <RichTextContent content={grade.industry_notes} />
+                                            </div>
                                         </div>
                                     )}
                                 </div>
@@ -305,7 +308,9 @@ export default function MyGradeIndex({ student, application, grade, activeYear }
                                     {grade?.teacher_notes && (
                                         <div className="pt-2 border-t border-border/80">
                                             <span className="text-[10px] font-black uppercase text-muted-foreground">Catatan Guru Pembimbing:</span>
-                                            <p className="text-xs text-foreground italic mt-0.5">"{grade.teacher_notes}"</p>
+                                            <div className="text-xs text-foreground mt-1">
+                                                <RichTextContent content={grade.teacher_notes} />
+                                            </div>
                                         </div>
                                     )}
                                 </div>

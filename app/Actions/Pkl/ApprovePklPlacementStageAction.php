@@ -9,7 +9,9 @@ use App\Enums\PklPlacementStage;
 use App\Models\PklApplication;
 use App\Models\PklPlacementApproval;
 use App\Models\User;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class ApprovePklPlacementStageAction
@@ -58,6 +60,15 @@ class ApprovePklPlacementStageAction
                     'rejection_reason' => $note,
                 ]);
 
+                $locked->loadMissing('student.user', 'industry');
+                $locked->student?->user?->notify(new SiarisaDatabaseNotification(
+                    title: 'Penempatan PKL Ditolak',
+                    message: "Penempatan PKL Anda di {$locked->industry?->name} ditolak Kepala Sekolah.".($note ? " Catatan: {$note}" : ''),
+                    url: '/pkl/applications',
+                    category: 'pkl',
+                    tone: 'danger',
+                ));
+
                 return $locked->refresh();
             }
 
@@ -73,6 +84,26 @@ class ApprovePklPlacementStageAction
             }
 
             $locked->update($payload);
+
+            $locked->loadMissing('student.user', 'industry');
+            $locked->student?->user?->notify(new SiarisaDatabaseNotification(
+                title: 'Penempatan PKL Disetujui',
+                message: "Selamat! Penempatan PKL Anda di {$locked->industry?->name} telah disetujui.",
+                url: '/pkl/applications',
+                category: 'pkl',
+                tone: 'success',
+            ));
+
+            $admins = User::role('admin')->get();
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new SiarisaDatabaseNotification(
+                    title: 'Penempatan PKL Disetujui Kepsek',
+                    message: "Penempatan {$locked->student?->user?->name} di {$locked->industry?->name} telah disetujui. Silakan tetapkan pembimbing.",
+                    url: '/pkl/applications',
+                    category: 'pkl',
+                    tone: 'success',
+                ));
+            }
 
             return $locked->refresh();
         });

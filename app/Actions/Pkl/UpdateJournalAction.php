@@ -33,7 +33,7 @@ class UpdateJournalAction
         }
 
         if (isset($data['activity'])) {
-            $updateData['activity'] = trim($data['activity']);
+            $updateData['activity'] = trim(strip_tags($data['activity'], '<p><br><strong><b><em><i><u><ul><ol><li><blockquote>'));
         }
 
         if (array_key_exists('location', $data)) {

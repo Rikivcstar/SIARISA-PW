@@ -16,10 +16,12 @@ use App\Models\AcademicYear;
 use App\Models\Journal;
 use App\Models\PklApplication;
 use App\Models\User;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -111,16 +113,52 @@ class JournalController extends Controller
             return back()->with('error', 'Anda belum memiliki tempat PKL yang disetujui untuk mengisi jurnal.');
         }
 
-        $action->execute($application->id, $request->validated());
+        $journal = $action->execute($application->id, $request->validated());
+
+        $this->notifySupervisors($application, $user->name, $journal->date?->format('d/m/Y') ?? '-', false);
 
         return back()->with('success', 'Catatan jurnal kegiatan harian berhasil dikirim untuk divalidasi pembimbing.');
     }
 
     public function update(UpdateJournalRequest $request, Journal $journal, UpdateJournalAction $action): RedirectResponse
     {
-        $action->execute($journal, $request->validated());
+        $updated = $action->execute($journal, $request->validated());
+        $updated->loadMissing('pklApplication');
+
+        if ($updated->pklApplication) {
+            $this->notifySupervisors(
+                $updated->pklApplication,
+                $request->user()?->name ?? 'Siswa',
+                $updated->date?->format('d/m/Y') ?? '-',
+                true
+            );
+        }
 
         return back()->with('success', 'Jurnal kegiatan berhasil diperbarui dan dikirim kembali.');
+    }
+
+    private function notifySupervisors(PklApplication $application, string $studentName, string $date, bool $isUpdate): void
+    {
+        $application->loadMissing('supervisor.teacher.user', 'supervisor.industrySupervisor.user');
+
+        $recipients = collect([
+            $application->supervisor?->teacher?->user,
+            $application->supervisor?->industrySupervisor?->user,
+        ])->filter()->unique('id')->values();
+
+        if ($recipients->isEmpty()) {
+            $recipients = User::role('admin')->get();
+        }
+
+        if ($recipients->isNotEmpty()) {
+            Notification::send($recipients, new SiarisaDatabaseNotification(
+                title: $isUpdate ? 'Jurnal PKL Diperbarui' : 'Jurnal PKL Baru',
+                message: "{$studentName} ".($isUpdate ? 'memperbarui' : 'mengirim')." catatan jurnal harian PKL ({$date}).",
+                url: '/pkl/supervisor/journals',
+                category: 'pkl',
+                tone: 'info',
+            ));
+        }
     }
 
     public function destroy(Journal $journal, DeleteJournalAction $action): RedirectResponse

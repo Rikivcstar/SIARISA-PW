@@ -64,7 +64,7 @@ export default function SupervisorStudentsIndex({ applications, activeYear, mode
         <>
             <Head title={`${isIndustry ? 'Siswa PKL Industri' : 'Siswa Bimbingan PKL'} - SIARISA`} />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full bg-background min-h-screen">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full bg-background min-h-screen">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>

@@ -14,6 +14,7 @@ use App\Http\Controllers\Pkl\IndustryGradeController;
 use App\Http\Controllers\Pkl\JournalController;
 use App\Http\Controllers\Pkl\PklApplicationController;
 use App\Http\Controllers\Pkl\PklGradeController;
+use App\Http\Controllers\Pkl\PklLetterController;
 use App\Http\Controllers\Pkl\PklMonitoringController;
 use App\Http\Controllers\Pkl\PklPeriodController;
 use App\Http\Controllers\Pkl\StudentCertificateController;
@@ -96,7 +97,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('periods/{pklPeriod}/stages/{stage}/quotas', [PklPeriodController::class, 'storeQuota'])->name('periods.stages.quotas.store');
         Route::get('my-application', fn () => redirect()->route('pkl.applications.index'))->name('my-application');
         Route::get('applications', [PklApplicationController::class, 'index'])->name('applications.index');
+        Route::get('applications/export/pdf', [PklLetterController::class, 'exportPdf'])->name('applications.export.pdf');
         Route::post('applications', [PklApplicationController::class, 'store'])->name('applications.store');
+        Route::get('applications/{application}/cover-letter', [PklLetterController::class, 'coverLetter'])->name('applications.cover-letter');
+        Route::get('applications/{application}/assignment-letter', [PklLetterController::class, 'assignmentLetter'])->name('applications.assignment-letter');
         Route::put('applications/{application}/verify', [PklApplicationController::class, 'verify'])->name('applications.verify');
         Route::put('applications/{application}/approve-stage', [PklApplicationController::class, 'approvePlacementStage'])->name('applications.approve-stage');
         Route::post('applications/school-placement', [PklApplicationController::class, 'proposeSchoolPlacement'])->name('applications.school-placement');

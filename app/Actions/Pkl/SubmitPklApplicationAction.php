@@ -13,7 +13,10 @@ use App\Models\PklPeriod;
 use App\Models\PklPeriodStage;
 use App\Models\PklStageQuota;
 use App\Models\Student;
+use App\Models\User;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class SubmitPklApplicationAction
@@ -103,17 +106,55 @@ class SubmitPklApplicationAction
                     'rejection_reason' => null,
                 ]);
 
+                $this->notifySubmission($existing, $student, $industry, $source);
+
                 return $existing;
             }
 
-            return PklApplication::create([
+            $application = PklApplication::create([
                 'student_id' => $studentId,
                 'industry_id' => $data['industry_id'],
                 'academic_year_id' => $academicYearId,
                 'status' => PklApplicationStatus::Submitted,
                 ...$schedule,
             ]);
+
+            $this->notifySubmission($application, $student, $industry, $source);
+
+            return $application;
         });
+    }
+
+    private function notifySubmission(PklApplication $application, Student $student, Industry $industry, string $source): void
+    {
+        $student->loadMissing('user');
+        $studentName = $student->user?->name ?? 'Siswa';
+
+        if ($source === 'school') {
+            $headmasters = User::role('headmaster')->get();
+            if ($headmasters->isNotEmpty()) {
+                Notification::send($headmasters, new SiarisaDatabaseNotification(
+                    title: 'Usulan Penempatan PKL',
+                    message: "Penempatan PKL {$studentName} di {$industry->name} menunggu persetujuan Kepala Sekolah.",
+                    url: '/pkl/applications',
+                    category: 'pkl',
+                    tone: 'warning',
+                ));
+            }
+
+            return;
+        }
+
+        $admins = User::role('admin')->get();
+        if ($admins->isNotEmpty()) {
+            Notification::send($admins, new SiarisaDatabaseNotification(
+                title: 'Pengajuan PKL Baru',
+                message: "{$studentName} mengajukan tempat PKL di {$industry->name}.",
+                url: '/pkl/applications',
+                category: 'pkl',
+                tone: 'info',
+            ));
+        }
     }
 
     private function resolveStage(int|string $academicYearId, int|string|null $stageId): PklPeriodStage

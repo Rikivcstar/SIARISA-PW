@@ -168,7 +168,7 @@ export default function PklPeriodsIndex({ periods, academicYears, canManage, ind
     return (
         <>
             <Head title="Periode & Gelombang PKL - SIARISA" />
-            <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
+            <div className="flex min-h-screen w-full flex-col gap-6 p-4 md:p-6">
                 <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <div className="flex items-center gap-3">

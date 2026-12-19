@@ -347,7 +347,7 @@ export default function PklAttendanceIndex({
         <>
             <Head title="Absensi Harian PKL - Portal Siswa" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Banner Siswa */}
                 <div className="relative overflow-hidden rounded-3xl bg-[#181A20] text-white p-6 md:p-8 shadow-sm border border-[#232730]">
                     <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

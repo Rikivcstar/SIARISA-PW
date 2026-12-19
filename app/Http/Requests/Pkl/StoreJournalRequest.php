@@ -21,7 +21,17 @@ class StoreJournalRequest extends FormRequest
     {
         return [
             'date' => ['required', 'date'],
-            'activity' => ['required', 'string', 'min:10', 'max:3000'],
+            'activity' => [
+                'required',
+                'string',
+                'max:10000',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $plain = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $value))) ?? '');
+                    if (mb_strlen($plain) < 10) {
+                        $fail('Rincian kegiatan minimal 10 karakter.');
+                    }
+                },
+            ],
             'location' => ['nullable', 'string', 'max:150'],
         ];
     }
@@ -35,8 +45,7 @@ class StoreJournalRequest extends FormRequest
             'date.required' => 'Tanggal kegiatan wajib diisi.',
             'date.date' => 'Format tanggal tidak valid.',
             'activity.required' => 'Rincian kegiatan harian PKL wajib diisi.',
-            'activity.min' => 'Rincian kegiatan minimal 10 karakter.',
-            'activity.max' => 'Rincian kegiatan maksimal 3.000 karakter.',
+            'activity.max' => 'Rincian kegiatan maksimal 10.000 karakter.',
             'location.max' => 'Nama lokasi/divisi penugasan maksimal 150 karakter.',
         ];
     }

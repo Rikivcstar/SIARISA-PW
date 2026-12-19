@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RichTextEditor } from '@/components/rich-text-editor';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
 import { formatDateIndo } from '@/lib/utils';
 
@@ -139,7 +140,7 @@ export default function IndustryGrades({ applications, activeYear, industrySuper
         <>
             <Head title="Penilaian Praktik Lapangan (Industri) - SIARISA" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -333,16 +334,14 @@ export default function IndustryGrades({ applications, activeYear, industrySuper
                         </div>
 
                         <div>
-                            <Label htmlFor="notes_industry_input" className="text-xs font-bold text-foreground">
-                                Catatan Evaluasi Kinerja & Etos Kerja Siswa
+                            <Label className="text-xs font-bold text-foreground mb-1.5 block">
+                                Catatan Evaluasi Kinerja &amp; Etos Kerja Siswa
                             </Label>
-                            <textarea
-                                id="notes_industry_input"
-                                rows={3}
-                                placeholder="Keterangan mengenai keterampilan teknis, inisiatif, kedisiplinan kerja, dll..."
+                            <RichTextEditor
                                 value={gradeForm.data.notes}
-                                onChange={(e) => gradeForm.setData('notes', e.target.value)}
-                                className="mt-1.5 w-full rounded-2xl border border-border bg-background p-3 text-xs font-semibold text-foreground focus:border-foreground focus:ring-0"
+                                onChange={(html) => gradeForm.setData('notes', html)}
+                                placeholder="Keterangan mengenai keterampilan teknis, inisiatif, kedisiplinan kerja, dll..."
+                                minHeightClassName="min-h-[100px]"
                             />
                             {gradeForm.errors.notes && (
                                 <p className="mt-1 text-xs text-[#FF6B4A] font-bold">{gradeForm.errors.notes}</p>

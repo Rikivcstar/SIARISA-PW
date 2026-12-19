@@ -15,10 +15,12 @@ use App\Models\Attendance;
 use App\Models\PklApplication;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\SiarisaDatabaseNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -130,7 +132,9 @@ class AttendanceController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
-        $action->execute($application->id, $payload);
+        $attendance = $action->execute($application->id, $payload);
+
+        $this->notifySupervisors($application, $user->name, $attendance->date?->format('d/m/Y') ?? '-');
 
         return back()->with('success', 'Presensi hari ini berhasil dicatat.');
     }
@@ -144,9 +148,42 @@ class AttendanceController extends Controller
             'user_agent' => $request->userAgent(),
         ]);
 
-        $action->execute($attendance->pkl_application_id, $payload);
+        $updated = $action->execute($attendance->pkl_application_id, $payload);
+        $updated->loadMissing('pklApplication');
+
+        if ($updated->pklApplication) {
+            $this->notifySupervisors(
+                $updated->pklApplication,
+                $request->user()?->name ?? 'Siswa',
+                $updated->date?->format('d/m/Y') ?? '-'
+            );
+        }
 
         return back()->with('success', 'Data presensi berhasil diperbarui.');
+    }
+
+    private function notifySupervisors(PklApplication $application, string $studentName, string $date): void
+    {
+        $application->loadMissing('supervisor.teacher.user', 'supervisor.industrySupervisor.user');
+
+        $recipients = collect([
+            $application->supervisor?->teacher?->user,
+            $application->supervisor?->industrySupervisor?->user,
+        ])->filter()->unique('id')->values();
+
+        if ($recipients->isEmpty()) {
+            $recipients = User::role('admin')->get();
+        }
+
+        if ($recipients->isNotEmpty()) {
+            Notification::send($recipients, new SiarisaDatabaseNotification(
+                title: 'Presensi PKL Siswa',
+                message: "{$studentName} mencatat presensi PKL tanggal {$date}.",
+                url: '/pkl/supervisor/attendances',
+                category: 'pkl',
+                tone: 'info',
+            ));
+        }
     }
 
     public function photo(Request $request, Attendance $attendance, string $type)

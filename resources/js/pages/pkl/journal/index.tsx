@@ -30,6 +30,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RichTextContent } from '@/components/rich-text-content';
+import { RichTextEditor } from '@/components/rich-text-editor';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
 import { formatDateIndo } from '@/lib/utils';
 
@@ -107,6 +109,10 @@ export default function PklJournalIndex({
     // Modal Tambah / Edit Jurnal
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [editingJournal, setEditingJournal] = useState<JournalItem | null>(null);
+    const [activityTextLength, setActivityTextLength] = useState(0);
+
+    const getPlainTextLength = (html: string) =>
+        html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().length;
 
     const journalForm = useForm({
         date: todayDate,
@@ -116,6 +122,7 @@ export default function PklJournalIndex({
 
     const openCreateModal = () => {
         setEditingJournal(null);
+        setActivityTextLength(0);
         journalForm.clearErrors();
         journalForm.setData({
             date: todayDate,
@@ -127,6 +134,7 @@ export default function PklJournalIndex({
 
     const openEditModal = (jnl: JournalItem) => {
         setEditingJournal(jnl);
+        setActivityTextLength(getPlainTextLength(jnl.activity));
         journalForm.clearErrors();
         journalForm.setData({
             date: jnl.date,
@@ -169,7 +177,7 @@ export default function PklJournalIndex({
         <>
             <Head title="Jurnal Kegiatan PKL - Portal Siswa" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Banner Siswa */}
                 <div className="relative overflow-hidden rounded-3xl bg-[#181A20] text-white p-6 md:p-8 shadow-sm border border-[#232730]">
                     <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -295,10 +303,10 @@ export default function PklJournalIndex({
                             </button>
                         </div>
 
-                        {/* LIST JURNAL ITEMS */}
-                        <div className="space-y-4">
+                        {/* TABEL JURNAL KEGIATAN HARIAN */}
+                        <div className="bg-card rounded-3xl border border-border shadow-xs overflow-hidden">
                             {!journals?.data || journals.data.length === 0 ? (
-                                <div className="bg-card rounded-3xl p-12 border border-border text-center text-muted-foreground shadow-xs">
+                                <div className="p-12 text-center text-muted-foreground">
                                     <FontAwesomeIcon icon={faBookOpenReader} className="size-10 text-muted-foreground/40 mb-3" />
                                     <p className="font-bold text-sm text-foreground">Belum ada catatan jurnal kegiatan.</p>
                                     <p className="text-xs mt-1 text-muted-foreground">
@@ -306,110 +314,116 @@ export default function PklJournalIndex({
                                     </p>
                                 </div>
                             ) : (
-                                journals.data.map((jnl) => (
-                                    <div
-                                        key={jnl.id}
-                                        className="bg-card rounded-3xl p-6 border border-border shadow-xs hover:border-foreground/20 transition-all space-y-4"
-                                    >
-                                        {/* Row 1: Header Item */}
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
-                                            <div className="flex items-center gap-3">
-                                                <div className="flex size-9 items-center justify-center rounded-xl bg-[#181A20] text-[#D2F442] font-black">
-                                                    <FontAwesomeIcon icon={faCalendarDays} className="size-4" />
-                                                </div>
-                                                <div>
-                                                    <div className="font-extrabold text-sm text-foreground">
-                                                        {formatDateIndo(jnl.date)}
-                                                    </div>
-                                                    {jnl.location && (
-                                                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-                                                            <FontAwesomeIcon icon={faLocationDot} className="size-2.5" />
-                                                            <span>{jnl.location}</span>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr className="border-b border-border bg-muted/40 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+                                                <th className="px-5 py-3.5 w-12 text-center">No</th>
+                                                <th className="px-5 py-3.5 min-w-[180px]">Tanggal &amp; Lokasi</th>
+                                                <th className="px-5 py-3.5 min-w-[300px]">Rincian Kegiatan</th>
+                                                <th className="px-5 py-3.5 min-w-[170px]">Status &amp; Catatan</th>
+                                                <th className="px-5 py-3.5 text-right min-w-[150px]">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border text-xs">
+                                            {journals.data.map((jnl, idx) => (
+                                                <tr key={jnl.id} className="hover:bg-muted/20 transition-colors align-top">
+                                                    <td className="px-5 py-4 text-center font-bold text-muted-foreground">
+                                                        {(journals.from ?? 1) + idx}
+                                                    </td>
+                                                    <td className="px-5 py-4">
+                                                        <div className="flex items-start gap-2.5">
+                                                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#181A20] text-[#D2F442] mt-0.5">
+                                                                <FontAwesomeIcon icon={faCalendarDays} className="size-3.5" />
+                                                            </div>
+                                                            <div>
+                                                                <div className="font-extrabold text-sm text-foreground">
+                                                                    {formatDateIndo(jnl.date)}
+                                                                </div>
+                                                                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground mt-0.5">
+                                                                    <FontAwesomeIcon icon={faLocationDot} className="size-2.5" />
+                                                                    <span>{jnl.location || 'Lokasi PKL'}</span>
+                                                                </div>
+                                                            </div>
                                                         </div>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            {/* Status Badge */}
-                                            <div>
-                                                {jnl.status === 'validated' && (
-                                                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-[#D2F442]/20 text-[#181A20] dark:text-[#D2F442]">
-                                                        <FontAwesomeIcon icon={faCircleCheck} className="size-3 text-emerald-600 dark:text-[#D2F442]" />
-                                                        <span>TERVALIDASI</span>
-                                                    </span>
-                                                )}
-                                                {jnl.status === 'pending' && (
-                                                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                                                        <FontAwesomeIcon icon={faClock} className="size-3" />
-                                                        <span>MENUNGGU VALIDASI</span>
-                                                    </span>
-                                                )}
-                                                {jnl.status === 'rejected' && (
-                                                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-black bg-rose-500/15 text-rose-600 dark:text-rose-400">
-                                                        <FontAwesomeIcon icon={faCircleXmark} className="size-3" />
-                                                        <span>PERLU REVISI</span>
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        {/* Row 2: Rincian Kegiatan */}
-                                        <div className="text-xs md:text-sm text-foreground/90 font-medium leading-relaxed whitespace-pre-line">
-                                            {jnl.activity}
-                                        </div>
-
-                                        {/* Row 3: Jika Rejected, tampilkan Catatan Evaluasi dari Pembimbing */}
-                                        {jnl.status === 'rejected' && jnl.rejection_reason && (
-                                            <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-xs">
-                                                <div className="flex items-center gap-2 font-black text-rose-600 dark:text-rose-400 mb-1">
-                                                    <FontAwesomeIcon icon={faCircleExclamation} className="size-3.5" />
-                                                    <span>Catatan Evaluasi / Alasan Penolakan dari Pembimbing:</span>
-                                                </div>
-                                                <p className="font-semibold text-foreground leading-relaxed">
-                                                    {jnl.rejection_reason}
-                                                </p>
-                                            </div>
-                                        )}
-
-                                        {/* Row 4: Action Footer */}
-                                        <div className="pt-2 flex items-center justify-between text-xs">
-                                            <div>
-                                                {jnl.status === 'validated' && (
-                                                    <span className="text-[11px] text-muted-foreground flex items-center gap-1 font-semibold">
-                                                        <FontAwesomeIcon icon={faLock} className="size-2.5" />
-                                                        Jurnal telah disahkan dan dikunci.
-                                                    </span>
-                                                )}
-                                            </div>
-
-                                            <div className="flex items-center gap-2">
-                                                {jnl.status !== 'validated' && (
-                                                    <>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => openEditModal(jnl)}
-                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-bold text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
-                                                        >
-                                                            <FontAwesomeIcon icon={faPenToSquare} className="size-3" />
-                                                            <span>{jnl.status === 'rejected' ? 'Revisi Jurnal' : 'Edit'}</span>
-                                                        </button>
-
-                                                        {jnl.status === 'pending' && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => handleDelete(jnl)}
-                                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-500/30 text-xs font-bold text-rose-500 hover:bg-rose-500 hover:text-white transition-colors cursor-pointer"
-                                                            >
-                                                                <FontAwesomeIcon icon={faTrash} className="size-3" />
-                                                                <span>Hapus</span>
-                                                            </button>
+                                                    </td>
+                                                    <td className="px-5 py-4">
+                                                        <RichTextContent
+                                                            content={jnl.activity}
+                                                            className="text-xs md:text-sm text-foreground/90 font-medium"
+                                                        />
+                                                        {jnl.status === 'rejected' && jnl.rejection_reason && (
+                                                            <div className="mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px]">
+                                                                <div className="flex items-center gap-1.5 font-black text-rose-600 dark:text-rose-400 mb-0.5">
+                                                                    <FontAwesomeIcon icon={faCircleExclamation} className="size-3" />
+                                                                    <span>Catatan Revisi Pembimbing:</span>
+                                                                </div>
+                                                                <div className="font-semibold text-foreground leading-relaxed">
+                                                                    <RichTextContent content={jnl.rejection_reason} />
+                                                                </div>
+                                                            </div>
                                                         )}
-                                                    </>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))
+                                                    </td>
+                                                    <td className="px-5 py-4">
+                                                        <div className="space-y-1.5">
+                                                            {jnl.status === 'validated' && (
+                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-[#D2F442]/20 text-[#181A20] dark:text-[#D2F442]">
+                                                                    <FontAwesomeIcon icon={faCircleCheck} className="size-3 text-emerald-600 dark:text-[#D2F442]" />
+                                                                    <span>TERVALIDASI</span>
+                                                                </span>
+                                                            )}
+                                                            {jnl.status === 'pending' && (
+                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                                                    <FontAwesomeIcon icon={faClock} className="size-3" />
+                                                                    <span>MENUNGGU</span>
+                                                                </span>
+                                                            )}
+                                                            {jnl.status === 'rejected' && (
+                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                                                                    <FontAwesomeIcon icon={faCircleXmark} className="size-3" />
+                                                                    <span>PERLU REVISI</span>
+                                                                </span>
+                                                            )}
+                                                            {jnl.status === 'validated' && (
+                                                                <div className="text-[11px] text-muted-foreground flex items-center gap-1 font-semibold">
+                                                                    <FontAwesomeIcon icon={faLock} className="size-2.5" />
+                                                                    <span>Disahkan &amp; dikunci</span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-5 py-4 text-right">
+                                                        {jnl.status === 'validated' ? (
+                                                            <span className="text-[11px] text-muted-foreground font-semibold">-</span>
+                                                        ) : (
+                                                            <div className="inline-flex items-center justify-end gap-1.5">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => openEditModal(jnl)}
+                                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-bold text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                                                                >
+                                                                    <FontAwesomeIcon icon={faPenToSquare} className="size-3" />
+                                                                    <span>{jnl.status === 'rejected' ? 'Revisi' : 'Edit'}</span>
+                                                                </button>
+
+                                                                {jnl.status === 'pending' && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleDelete(jnl)}
+                                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-rose-500/30 text-xs font-bold text-rose-500 hover:bg-rose-500 hover:text-white transition-colors cursor-pointer"
+                                                                        title="Hapus Jurnal"
+                                                                    >
+                                                                        <FontAwesomeIcon icon={faTrash} className="size-3" />
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             )}
                         </div>
 
@@ -443,7 +457,7 @@ export default function PklJournalIndex({
 
             {/* MODAL FORM TAMBAH / EDIT JURNAL */}
             <Dialog open={isFormModalOpen} onOpenChange={setIsFormModalOpen}>
-                <DialogContent className="sm:max-w-lg rounded-3xl bg-card p-6 border border-border shadow-2xl">
+                <DialogContent className="sm:max-w-2xl rounded-3xl bg-card p-6 border border-border shadow-2xl">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-black text-foreground">
                             {editingJournal ? (editingJournal.status === 'rejected' ? 'Revisi Jurnal Kegiatan' : 'Perbarui Jurnal Kegiatan') : 'Tulis Jurnal Kegiatan PKL'}
@@ -491,24 +505,23 @@ export default function PklJournalIndex({
                         </div>
 
                         <div>
-                            <Label htmlFor="jnl_activity" className="text-xs font-bold text-foreground">
-                                Rincian Aktivitas & Kegiatan <span className="text-rose-500">*</span>
+                            <Label className="text-xs font-bold text-foreground mb-1.5 block">
+                                Rincian Aktivitas &amp; Kegiatan <span className="text-rose-500">*</span>
                             </Label>
-                            <textarea
-                                id="jnl_activity"
-                                rows={5}
+                            <RichTextEditor
                                 value={journalForm.data.activity}
-                                onChange={(e) => journalForm.setData('activity', e.target.value)}
+                                onChange={(html, textLen) => {
+                                    journalForm.setData('activity', html);
+                                    setActivityTextLength(textLen ?? getPlainTextLength(html));
+                                }}
                                 placeholder="Jelaskan secara runtut pekerjaan yang dikerjakan, software/alat yang dipakai, dan hasil yang dicapai..."
-                                className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-xs font-semibold text-foreground focus:border-foreground focus:ring-0 leading-relaxed"
-                                required
                             />
                             {journalForm.errors.activity && (
                                 <p className="mt-1 text-xs text-rose-500 font-bold">{journalForm.errors.activity}</p>
                             )}
                             <div className="flex justify-between items-center text-[11px] text-muted-foreground mt-1">
-                                <span>Minimal 10 karakter</span>
-                                <span>{journalForm.data.activity.length} karakter</span>
+                                <span>Minimal 10 karakter (mendukung format daftar &amp; tebal/miring)</span>
+                                <span>{activityTextLength} karakter</span>
                             </div>
                         </div>
 

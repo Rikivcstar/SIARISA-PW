@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RichTextEditor } from '@/components/rich-text-editor';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
 import { formatDateIndo } from '@/lib/utils';
 
@@ -227,7 +228,7 @@ export default function PklGradesIndex({
         <>
             <Head title="Rekapitulasi Nilai & Sertifikat PKL - SIARISA" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -633,30 +634,26 @@ export default function PklGradesIndex({
                         </div>
 
                         <div>
-                            <Label htmlFor="adm_ind_notes" className="text-xs font-bold text-foreground">
+                            <Label className="text-xs font-bold text-foreground mb-1.5 block">
                                 Catatan Asesmen Industri
                             </Label>
-                            <textarea
-                                id="adm_ind_notes"
-                                rows={2}
-                                placeholder="Keterangan dari pembimbing DUDI..."
+                            <RichTextEditor
                                 value={adminForm.data.industry_notes}
-                                onChange={(e) => adminForm.setData('industry_notes', e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-border bg-background p-2.5 text-xs font-semibold text-foreground focus:border-foreground focus:ring-0"
+                                onChange={(html) => adminForm.setData('industry_notes', html)}
+                                placeholder="Keterangan dari pembimbing DUDI..."
+                                minHeightClassName="min-h-[90px]"
                             />
                         </div>
 
                         <div>
-                            <Label htmlFor="adm_tch_notes" className="text-xs font-bold text-foreground">
+                            <Label className="text-xs font-bold text-foreground mb-1.5 block">
                                 Catatan Pembimbing Sekolah
                             </Label>
-                            <textarea
-                                id="adm_tch_notes"
-                                rows={2}
-                                placeholder="Keterangan dari guru pembimbing..."
+                            <RichTextEditor
                                 value={adminForm.data.teacher_notes}
-                                onChange={(e) => adminForm.setData('teacher_notes', e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-border bg-background p-2.5 text-xs font-semibold text-foreground focus:border-foreground focus:ring-0"
+                                onChange={(html) => adminForm.setData('teacher_notes', html)}
+                                placeholder="Keterangan dari guru pembimbing..."
+                                minHeightClassName="min-h-[90px]"
                             />
                         </div>
 

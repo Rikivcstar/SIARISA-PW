@@ -10,6 +10,8 @@ import {
     faCircleExclamation,
     faCircleXmark,
     faClock,
+    faFileLines,
+    faFilePdf,
     faFilter,
     faGraduationCap,
     faIdCard,
@@ -381,6 +383,16 @@ export default function PklApplicationsIndex({
         router.get('/pkl/applications', {}, { preserveState: true, replace: true });
     };
 
+    const buildExportPdfUrl = () => {
+        const params = new URLSearchParams();
+        if (searchQuery) params.set('search', searchQuery);
+        if (selectedStatus) params.set('status', selectedStatus);
+        if (selectedMajor) params.set('major_id', selectedMajor);
+        if (selectedIndustry) params.set('industry_id', selectedIndustry);
+        const query = params.toString();
+        return query ? `/pkl/applications/export/pdf?${query}` : '/pkl/applications/export/pdf';
+    };
+
     // ─────────────────────────────────────────────────────────────
     // RENDER 1: PORTAL SISWA
     // ─────────────────────────────────────────────────────────────
@@ -394,7 +406,7 @@ export default function PklApplicationsIndex({
             <>
                 <Head title="Pengajuan & Penempatan PKL - Portal Siswa" />
 
-                <div className="flex flex-col gap-6 p-4 md:p-8 max-w-5xl mx-auto w-full">
+                <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                     {/* Header Banner Siswa */}
                     <div className="relative overflow-hidden rounded-3xl bg-[#181A20] text-white p-6 md:p-8 shadow-sm border border-[#232730]">
                         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -564,19 +576,41 @@ export default function PklApplicationsIndex({
                                     </div>
                                 </div>
 
-                                {isSubmitted && (
-                                    <div className="mt-5 flex items-center justify-between pt-4 border-t border-border">
-                                        <span className="text-xs text-muted-foreground font-medium">
-                                            Ingin membatalkan usulan ini sebelum penempatan disetujui?
-                                        </span>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleCancelApplication(myApplication.id)}
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#FF6B4A]/30 text-xs font-extrabold text-[#FF6B4A] hover:bg-[#FF6B4A] hover:text-white transition-colors cursor-pointer"
-                                        >
-                                            <FontAwesomeIcon icon={faTrash} className="size-3" />
-                                            <span>Batalkan Pengajuan</span>
-                                        </button>
+                                {(isSubmitted || isApproved) && myApplication && (
+                                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <a
+                                                href={`/pkl/applications/${myApplication.id}/cover-letter`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/50 text-xs font-extrabold text-foreground hover:bg-[#181A20] hover:text-[#D2F442] transition-colors"
+                                            >
+                                                <FontAwesomeIcon icon={faFileLines} className="size-3" />
+                                                <span>Surat Pengantar PKL (PDF)</span>
+                                            </a>
+                                            {isApproved && (
+                                                <a
+                                                    href={`/pkl/applications/${myApplication.id}/assignment-letter`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#181A20] text-xs font-extrabold text-[#D2F442] hover:opacity-90 transition-opacity"
+                                                >
+                                                    <FontAwesomeIcon icon={faFilePdf} className="size-3" />
+                                                    <span>Surat Tugas PKL (PDF)</span>
+                                                </a>
+                                            )}
+                                        </div>
+
+                                        {isSubmitted && (
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCancelApplication(myApplication.id)}
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#FF6B4A]/30 text-xs font-extrabold text-[#FF6B4A] hover:bg-[#FF6B4A] hover:text-white transition-colors cursor-pointer"
+                                            >
+                                                <FontAwesomeIcon icon={faTrash} className="size-3" />
+                                                <span>Batalkan Pengajuan</span>
+                                            </button>
+                                        )}
                                     </div>
                                 )}
                             </div>
@@ -780,7 +814,7 @@ export default function PklApplicationsIndex({
         <>
             <Head title="Manajemen Pengajuan & Penempatan PKL - SIARISA" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -797,10 +831,19 @@ export default function PklApplicationsIndex({
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <span className="px-3 py-1.5 rounded-2xl bg-card border border-border text-xs font-black text-foreground shadow-xs">
                             Tahun Ajaran: {activeYear?.name || '2026/2027'}
                         </span>
+                        <a
+                            href={buildExportPdfUrl()}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-bold text-foreground hover:bg-muted transition-colors shadow-xs"
+                        >
+                            <FontAwesomeIcon icon={faFilePdf} className="size-3.5 text-rose-500" />
+                            <span>Rekap PDF</span>
+                        </a>
                         {canProposeSchoolPlacement && (
                             <button type="button" onClick={() => setSchoolPlacementOpen(true)} disabled={placementStages.length === 0} className="rounded-xl bg-[#181A20] px-4 py-3 text-xs font-bold text-[#D2F442] disabled:opacity-50">
                                 Usulkan Penempatan Sekolah
@@ -1088,6 +1131,30 @@ export default function PklApplicationsIndex({
                                                         )}
                                                         {app.status === 'submitted' && currentUserCanApprove(app) && (
                                                             <button type="button" onClick={() => { approvalForm.clearErrors(); approvalForm.setData({ decision: 'approved', note: '' }); setApprovalApp(app); }} className="rounded-lg bg-[#D2F442] px-3 py-2 text-xs font-bold text-[#181A20]">Proses Persetujuan</button>
+                                                        )}
+
+                                                        {/* Cetak Surat Pengantar & Surat Tugas */}
+                                                        {app.status !== 'rejected' && (
+                                                            <a
+                                                                href={`/pkl/applications/${app.id}/cover-letter`}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-[#181A20] hover:text-[#D2F442] transition-colors"
+                                                                title="Cetak Surat Pengantar Permohonan PKL (PDF)"
+                                                            >
+                                                                <FontAwesomeIcon icon={faFileLines} className="size-3.5" />
+                                                            </a>
+                                                        )}
+                                                        {app.status === 'approved' && (
+                                                            <a
+                                                                href={`/pkl/applications/${app.id}/assignment-letter`}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="flex size-8 items-center justify-center rounded-lg border border-border text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition-colors"
+                                                                title="Cetak Surat Tugas Pembimbing & Penempatan (PDF)"
+                                                            >
+                                                                <FontAwesomeIcon icon={faFilePdf} className="size-3.5" />
+                                                            </a>
                                                         )}
 
                                                         {/* Tombol Assign Supervisor */}

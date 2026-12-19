@@ -29,6 +29,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RichTextContent } from '@/components/rich-text-content';
+import { RichTextEditor } from '@/components/rich-text-editor';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
 import { formatDateIndo } from '@/lib/utils';
 
@@ -169,7 +171,7 @@ export default function SupervisorJournalsIndex({
         <>
             <Head title="Validasi Jurnal Kegiatan PKL - Pembimbing" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -382,9 +384,9 @@ export default function SupervisorJournalsIndex({
                                     <div className="text-[10px] font-black uppercase text-muted-foreground">
                                         Rincian Kegiatan Praktik Siswa:
                                     </div>
-                                    <p className="text-xs md:text-sm text-foreground/90 font-medium leading-relaxed whitespace-pre-line p-4 rounded-2xl bg-muted/40 border border-border">
-                                        {jnl.activity}
-                                    </p>
+                                    <div className="text-xs md:text-sm text-foreground/90 font-medium p-4 rounded-2xl bg-muted/40 border border-border">
+                                        <RichTextContent content={jnl.activity} />
+                                    </div>
                                 </div>
 
                                 {/* Catatan Revisi Sebelumnya jika ada */}
@@ -393,9 +395,9 @@ export default function SupervisorJournalsIndex({
                                         <div className="font-bold text-rose-600 dark:text-rose-400 mb-0.5">
                                             Catatan Revisi dari Pembimbing:
                                         </div>
-                                        <p className="text-foreground font-semibold leading-relaxed">
-                                            {jnl.rejection_reason}
-                                        </p>
+                                        <div className="text-foreground font-semibold leading-relaxed">
+                                            <RichTextContent content={jnl.rejection_reason} />
+                                        </div>
                                     </div>
                                 )}
 
@@ -474,17 +476,14 @@ export default function SupervisorJournalsIndex({
 
                     <form onSubmit={handleRejectSubmit} className="space-y-4 mt-2">
                         <div>
-                            <Label htmlFor="rej_reason" className="text-xs font-bold text-foreground">
-                                Catatan Evaluasi & Alasan Penolakan <span className="text-rose-500">*</span>
+                            <Label className="text-xs font-bold text-foreground mb-1.5 block">
+                                Catatan Evaluasi &amp; Alasan Penolakan <span className="text-rose-500">*</span>
                             </Label>
-                            <textarea
-                                id="rej_reason"
-                                rows={4}
+                            <RichTextEditor
                                 value={rejectForm.data.rejection_reason}
-                                onChange={(e) => rejectForm.setData('rejection_reason', e.target.value)}
+                                onChange={(html) => rejectForm.setData('rejection_reason', html)}
                                 placeholder="Jelaskan kekurangan laporan jurnal siswa dan arahan perbaikannya..."
-                                className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-xs font-semibold text-foreground focus:border-foreground focus:ring-0 leading-relaxed"
-                                required
+                                minHeightClassName="min-h-[110px]"
                             />
                             {rejectForm.errors.rejection_reason && (
                                 <p className="mt-1 text-xs text-rose-500 font-bold">{rejectForm.errors.rejection_reason}</p>

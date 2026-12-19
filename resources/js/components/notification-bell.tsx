@@ -64,18 +64,24 @@ export function NotificationBell() {
         };
     }, [fetchNotifications]);
 
-    const getCsrfToken = () =>
-        document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
+    const getCsrfHeaders = (): Record<string, string> => {
+        const metaToken = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content;
+        const xsrfMatch = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        const headers: Record<string, string> = { Accept: 'application/json' };
+        if (metaToken) {
+            headers['X-CSRF-TOKEN'] = metaToken;
+        } else if (xsrfMatch) {
+            headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrfMatch[1]);
+        }
+        return headers;
+    };
 
     const handleNotificationClick = async (item: NotificationItem) => {
         if (!item.read_at) {
             try {
                 await fetch(`/notifications/${item.id}/read`, {
                     method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': getCsrfToken(),
-                        Accept: 'application/json',
-                    },
+                    headers: getCsrfHeaders(),
                 });
                 setUnreadCount((c) => Math.max(0, c - 1));
                 setNotifications((prev) =>
@@ -92,10 +98,7 @@ export function NotificationBell() {
         try {
             await fetch('/notifications/read-all', {
                 method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': getCsrfToken(),
-                    Accept: 'application/json',
-                },
+                headers: getCsrfHeaders(),
             });
             setUnreadCount(0);
             setNotifications((prev) => prev.map((n) => ({ ...n, read_at: n.read_at ?? new Date().toISOString() })));

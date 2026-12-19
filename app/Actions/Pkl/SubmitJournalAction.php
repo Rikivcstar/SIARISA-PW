@@ -34,7 +34,7 @@ class SubmitJournalAction
         return Journal::create([
             'pkl_application_id' => $pklApplicationId,
             'date' => $date,
-            'activity' => trim($data['activity']),
+            'activity' => trim(strip_tags($data['activity'], '<p><br><strong><b><em><i><u><ul><ol><li><blockquote>')),
             'location' => isset($data['location']) ? trim($data['location']) : null,
             'status' => JournalStatus::Pending,
             'validated_at' => null,
