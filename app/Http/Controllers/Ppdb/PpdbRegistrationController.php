@@ -20,7 +20,14 @@ class PpdbRegistrationController extends Controller
     {
         Gate::authorize('registerStudent', $applicant);
 
-        $student = $action->execute($applicant);
+        $validated = $request->validate([
+            'classroom_id' => ['nullable', 'integer', 'exists:classrooms,id'],
+            'nis' => ['nullable', 'string', 'max:30', 'unique:students,nis'],
+        ], [
+            'nis.unique' => 'NIS sudah digunakan oleh siswa lain.',
+        ]);
+
+        $student = $action->execute($applicant, $validated);
 
         return redirect()
             ->route('ppdb.admin.index')

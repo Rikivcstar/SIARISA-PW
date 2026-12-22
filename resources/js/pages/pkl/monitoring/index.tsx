@@ -437,11 +437,10 @@ export default function PklMonitoringIndex({
                                         type="button"
                                         onClick={() => link.url && router.visit(link.url)}
                                         disabled={!link.url}
-                                        className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
-                                            link.active
+                                        className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${link.active
                                                 ? 'bg-[#181A20] text-[#D2F442]'
                                                 : 'hover:bg-muted/40 text-muted-foreground'
-                                        } ${!link.url ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                            } ${!link.url ? 'opacity-40 cursor-not-allowed' : ''}`}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
                                     />
                                 ))}

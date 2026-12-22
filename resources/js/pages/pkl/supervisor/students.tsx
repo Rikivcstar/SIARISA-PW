@@ -7,6 +7,7 @@ import {
     faCalendarDays,
     faCircleCheck,
     faClock,
+    faFilePdf,
     faUserCheck,
     faUserGraduate,
     faUsers,
@@ -220,6 +221,16 @@ export default function SupervisorStudentsIndex({ applications, activeYear, mode
                                                         <FontAwesomeIcon icon={faUserCheck} className="size-3" />
                                                         <span>Jurnal</span>
                                                     </Link>
+                                                    <a
+                                                        href={`/pkl/applications/${app.id}/logbook`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background hover:bg-muted px-3 py-1.5 text-xs font-bold text-foreground transition-colors"
+                                                        title="Cetak Logbook & Presensi PKL (PDF)"
+                                                    >
+                                                        <FontAwesomeIcon icon={faFilePdf} className="size-3 text-rose-500" />
+                                                        <span>Logbook</span>
+                                                    </a>
                                                     <Link
                                                         href={isIndustry ? '/pkl/industry/grades' : '/pkl/supervisor/grades'}
                                                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#181A20] hover:bg-black px-3 py-1.5 text-xs font-bold text-white transition-colors"

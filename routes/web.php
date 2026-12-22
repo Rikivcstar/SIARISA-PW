@@ -101,6 +101,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('applications', [PklApplicationController::class, 'store'])->name('applications.store');
         Route::get('applications/{application}/cover-letter', [PklLetterController::class, 'coverLetter'])->name('applications.cover-letter');
         Route::get('applications/{application}/assignment-letter', [PklLetterController::class, 'assignmentLetter'])->name('applications.assignment-letter');
+        Route::get('applications/{application}/logbook', [PklLetterController::class, 'logbook'])->name('applications.logbook');
         Route::put('applications/{application}/verify', [PklApplicationController::class, 'verify'])->name('applications.verify');
         Route::put('applications/{application}/approve-stage', [PklApplicationController::class, 'approvePlacementStage'])->name('applications.approve-stage');
         Route::post('applications/school-placement', [PklApplicationController::class, 'proposeSchoolPlacement'])->name('applications.school-placement');

@@ -9,6 +9,7 @@ import {
     faCircleExclamation,
     faCircleXmark,
     faClock,
+    faFilePdf,
     faLocationDot,
     faLock,
     faPaperPlane,
@@ -293,14 +294,25 @@ export default function PklJournalIndex({
                                 </p>
                             </div>
 
-                            <button
-                                type="button"
-                                onClick={openCreateModal}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#181A20] text-[#D2F442] font-black text-xs hover:bg-[#202229] transition-all shadow-xs cursor-pointer"
-                            >
-                                <FontAwesomeIcon icon={faPlus} className="size-3" />
-                                <span>Tulis Jurnal Baru</span>
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <a
+                                    href={`/pkl/applications/${application.id}/logbook`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-border bg-card text-foreground font-bold text-xs hover:bg-muted transition-colors shadow-xs"
+                                >
+                                    <FontAwesomeIcon icon={faFilePdf} className="size-3.5 text-rose-500" />
+                                    <span>Cetak Logbook (PDF)</span>
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={openCreateModal}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#181A20] text-[#D2F442] font-black text-xs hover:bg-[#202229] transition-all shadow-xs cursor-pointer"
+                                >
+                                    <FontAwesomeIcon icon={faPlus} className="size-3" />
+                                    <span>Tulis Jurnal Baru</span>
+                                </button>
+                            </div>
                         </div>
 
                         {/* TABEL JURNAL KEGIATAN HARIAN */}
@@ -440,11 +452,10 @@ export default function PklJournalIndex({
                                             type="button"
                                             onClick={() => link.url && router.visit(link.url)}
                                             disabled={!link.url}
-                                            className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
-                                                link.active
+                                            className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${link.active
                                                     ? 'bg-[#181A20] text-[#D2F442]'
                                                     : 'hover:bg-muted/40 text-muted-foreground'
-                                            } ${!link.url ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                                } ${!link.url ? 'opacity-40 cursor-not-allowed' : ''}`}
                                             dangerouslySetInnerHTML={{ __html: link.label }}
                                         />
                                     ))}

@@ -51,7 +51,16 @@ interface Applicant {
     student: { id: number; nis: string } | null;
 }
 
-interface Props { applicant: Applicant }
+interface ClassroomOption {
+    id: number;
+    name: string;
+    major_id: number;
+}
+
+interface Props {
+    applicant: Applicant;
+    classrooms?: ClassroomOption[];
+}
 
 const DOC_LABEL: Record<string, string> = {
     kk: 'Kartu Keluarga',
@@ -76,10 +85,14 @@ const APP_STATUS: Record<string, { label: string; cls: string }> = {
     re_registered:   { label: 'Daftar Ulang',     cls: 'bg-teal-500/15 text-teal-400' },
 };
 
-export default function PpdbAdminShow({ applicant }: Props) {
+export default function PpdbAdminShow({ applicant, classrooms = [] }: Props) {
     const { confirm } = useSiarisaAlert();
     const [verifyingDoc, setVerifyingDoc] = useState<number | null>(null);
     const [rejNotes, setRejNotes] = useState('');
+    const [enrollClassroomId, setEnrollClassroomId] = useState<string>(
+        classrooms.length > 0 ? String(classrooms[0].id) : '',
+    );
+    const [enrollNis, setEnrollNis] = useState('');
 
     const resultForm = useForm({ status: '', rejection_notes: '' });
 
@@ -117,8 +130,12 @@ export default function PpdbAdminShow({ applicant }: Props) {
     const registerStudent = () => {
         confirm(
             'Daftar Ulang – Konversi ke Siswa',
-            `Proses daftar ulang ${applicant.full_name}? Data akan otomatis dibuat sebagai siswa baru.`,
-            () => router.post(`/ppdb/admin/${applicant.id}/register-student`),
+            `Proses daftar ulang ${applicant.full_name}? Akun akan otomatis diaktifkan sebagai siswa.`,
+            () =>
+                router.post(`/ppdb/admin/${applicant.id}/register-student`, {
+                    classroom_id: enrollClassroomId ? Number(enrollClassroomId) : null,
+                    nis: enrollNis.trim() || null,
+                }),
         );
     };
 
@@ -127,7 +144,7 @@ export default function PpdbAdminShow({ applicant }: Props) {
     return (
         <>
             <Head title={`Detail Pendaftar – ${applicant.full_name}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full bg-background min-h-screen">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full bg-background min-h-screen">
                 {/* Back + Header */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-start gap-4">
@@ -303,14 +320,41 @@ export default function PpdbAdminShow({ applicant }: Props) {
                                                 )}
 
                                                 {applicant.status === 'accepted' && !applicant.student && (
-                                                    <div className="pt-2 border-t border-border">
+                                                    <div className="pt-3 border-t border-border space-y-2.5">
+                                                        {classrooms.length > 0 && (
+                                                            <div>
+                                                                <Label htmlFor="enroll_classroom" className="text-xs">Penempatan Kelas</Label>
+                                                                <select
+                                                                    id="enroll_classroom"
+                                                                    value={enrollClassroomId}
+                                                                    onChange={(e) => setEnrollClassroomId(e.target.value)}
+                                                                    className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs text-foreground"
+                                                                >
+                                                                    <option value="">-- Otomatis / Atur Nanti --</option>
+                                                                    {classrooms.map((c) => (
+                                                                        <option key={c.id} value={c.id}>{c.name}</option>
+                                                                    ))}
+                                                                </select>
+                                                            </div>
+                                                        )}
+                                                        <div>
+                                                            <Label htmlFor="enroll_nis" className="text-xs">NIS (Opsional)</Label>
+                                                            <input
+                                                                id="enroll_nis"
+                                                                type="text"
+                                                                value={enrollNis}
+                                                                onChange={(e) => setEnrollNis(e.target.value)}
+                                                                placeholder="Kosongkan untuk NIS otomatis"
+                                                                className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs text-foreground placeholder:text-muted-foreground"
+                                                            />
+                                                        </div>
                                                         <Button
                                                             className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold"
                                                             onClick={registerStudent}
                                                         >
                                                             <FontAwesomeIcon icon={faUserGraduate} className="mr-2 size-4" /> Proses Daftar Ulang
                                                         </Button>
-                                                        <p className="text-xs text-muted-foreground mt-2 text-center">Otomatis buat akun siswa dari data pendaftar.</p>
+                                                        <p className="text-xs text-muted-foreground text-center">Otomatis buat data siswa &amp; aktifkan role siswa.</p>
                                                     </div>
                                                 )}
                                             </>

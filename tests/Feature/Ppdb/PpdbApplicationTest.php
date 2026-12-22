@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Enums\PpdbApplicantStatus;
 use App\Enums\PpdbDocumentStatus;
+use App\Models\AcademicYear;
+use App\Models\Classroom;
 use App\Models\Major;
 use App\Models\PpdbApplicant;
 use App\Models\PpdbDocument;
@@ -458,4 +460,51 @@ test('applicant logging in via ppdb portal redirects to ppdb apply', function ()
     ]);
 
     $response->assertRedirect('/ppdb/apply');
+});
+
+test('admin can convert accepted ppdb applicant to active student with classroom and notification', function (): void {
+    $year = AcademicYear::create([
+        'name'       => '2026/2027',
+        'start_date' => '2026-07-01',
+        'end_date'   => '2027-06-30',
+        'is_active'  => true,
+    ]);
+    $classroom = Classroom::create([
+        'name'             => 'X DKV 1',
+        'major_id'         => $this->major->id,
+        'academic_year_id' => $year->id,
+    ]);
+
+    $applicant = PpdbApplicant::create([
+        'user_id'           => $this->applicantUser->id,
+        'ppdb_wave_id'      => $this->wave->id,
+        'full_name'         => 'Calon Siswa Diterima',
+        'nisn'              => '0099887766',
+        'major_choice_1_id' => $this->major->id,
+        'status'            => PpdbApplicantStatus::Accepted,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->post("/ppdb/admin/{$applicant->id}/register-student", [
+            'classroom_id' => $classroom->id,
+            'nis'          => '20261001',
+        ])
+        ->assertRedirect(route('ppdb.admin.index'));
+
+    $applicant->refresh();
+    expect($applicant->status)->toBe(PpdbApplicantStatus::ReRegistered);
+
+    $this->assertDatabaseHas('students', [
+        'user_id'           => $this->applicantUser->id,
+        'nis'               => '20261001',
+        'classroom_id'      => $classroom->id,
+        'major_id'          => $this->major->id,
+        'ppdb_applicant_id' => $applicant->id,
+        'status'            => 'active',
+    ]);
+
+    $this->applicantUser->refresh();
+    expect($this->applicantUser->hasRole('student'))->toBeTrue();
+    expect($this->applicantUser->hasRole('applicant'))->toBeFalse();
+    expect($this->applicantUser->notifications()->count())->toBe(1);
 });

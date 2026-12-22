@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Pkl;
 
+use App\Enums\AttendanceStatus;
+use App\Enums\JournalStatus;
 use App\Enums\PklApplicationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
@@ -101,6 +103,66 @@ class PklLetterController extends Controller
         $studentSlug = str($application->student?->nis ?? (string) $application->id)->slug()->toString();
 
         return $pdf->download("Surat-Tugas-PKL-{$studentSlug}.pdf");
+    }
+
+    /**
+     * Download Buku Jurnal / Logbook Kegiatan & Rekap Presensi PKL Siswa (PDF).
+     */
+    public function logbook(PklApplication $application): Response
+    {
+        Gate::authorize('view', $application);
+
+        abort_unless(
+            $application->status === PklApplicationStatus::Approved,
+            422,
+            'Logbook PKL hanya dapat dicetak setelah pengajuan PKL disetujui.'
+        );
+
+        $application->load([
+            'student.user',
+            'student.major',
+            'student.classroom',
+            'industry',
+            'academicYear',
+            'periodStage',
+            'supervisor.teacher.user',
+            'supervisor.industrySupervisor.user',
+            'journals' => fn ($q) => $q->orderBy('date')->orderBy('id'),
+            'attendances' => fn ($q) => $q->orderBy('date'),
+        ]);
+
+        $attendances = $application->attendances;
+        $totalAttendance = $attendances->count();
+        $presentCount = $attendances->where('status', AttendanceStatus::Present)->count();
+
+        $attendanceSummary = [
+            'total' => $totalAttendance,
+            'present' => $presentCount,
+            'permission' => $attendances->where('status', AttendanceStatus::Permission)->count(),
+            'sick' => $attendances->where('status', AttendanceStatus::Sick)->count(),
+            'absent' => $attendances->where('status', AttendanceStatus::Absent)->count(),
+            'rate' => $totalAttendance > 0 ? round(($presentCount / $totalAttendance) * 100, 1) : 0,
+        ];
+
+        $journalSummary = [
+            'total' => $application->journals->count(),
+            'validated' => $application->journals->where('status', JournalStatus::Validated)->count(),
+            'pending' => $application->journals->where('status', JournalStatus::Pending)->count(),
+            'rejected' => $application->journals->where('status', JournalStatus::Rejected)->count(),
+        ];
+
+        $pdf = Pdf::loadView('pdf.pkl_logbook', [
+            ...$this->schoolMeta(),
+            'application' => $application,
+            'journals' => $application->journals,
+            'attendanceSummary' => $attendanceSummary,
+            'journalSummary' => $journalSummary,
+            'issuedDate' => Carbon::now()->locale('id')->translatedFormat('d F Y'),
+        ])->setPaper('a4', 'portrait');
+
+        $studentSlug = str($application->student?->nis ?? (string) $application->id)->slug()->toString();
+
+        return $pdf->download("Logbook-PKL-{$studentSlug}.pdf");
     }
 
     /**

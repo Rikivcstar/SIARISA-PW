@@ -499,11 +499,10 @@ export default function PklAttendanceIndex({
                                                             ? 'Klik untuk Check-Out Pulang'
                                                             : `Check-Out baru dapat dilakukan mulai pukul ${checkOutStartTime} WIB`
                                                     }
-                                                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-xs transition-all shadow-xs ${
-                                                        isCheckOutAllowed
+                                                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-xs transition-all shadow-xs ${isCheckOutAllowed
                                                             ? 'bg-[#181A20] text-[#D2F442] hover:bg-[#202229] cursor-pointer'
                                                             : 'bg-muted text-muted-foreground border border-border opacity-70 cursor-not-allowed'
-                                                    }`}
+                                                        }`}
                                                 >
                                                     <FontAwesomeIcon icon={faRightFromBracket} className="size-3.5" />
                                                     <span>
@@ -765,11 +764,10 @@ export default function PklAttendanceIndex({
                                                 type="button"
                                                 onClick={() => link.url && router.visit(link.url)}
                                                 disabled={!link.url}
-                                                className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
-                                                    link.active
+                                                className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${link.active
                                                         ? 'bg-[#181A20] text-[#D2F442]'
                                                         : 'hover:bg-muted/40 text-muted-foreground'
-                                                } ${!link.url ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                                    } ${!link.url ? 'opacity-40 cursor-not-allowed' : ''}`}
                                                 dangerouslySetInnerHTML={{ __html: link.label }}
                                             />
                                         ))}

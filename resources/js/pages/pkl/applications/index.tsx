@@ -589,15 +589,26 @@ export default function PklApplicationsIndex({
                                                 <span>Surat Pengantar PKL (PDF)</span>
                                             </a>
                                             {isApproved && (
-                                                <a
-                                                    href={`/pkl/applications/${myApplication.id}/assignment-letter`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#181A20] text-xs font-extrabold text-[#D2F442] hover:opacity-90 transition-opacity"
-                                                >
-                                                    <FontAwesomeIcon icon={faFilePdf} className="size-3" />
-                                                    <span>Surat Tugas PKL (PDF)</span>
-                                                </a>
+                                                <>
+                                                    <a
+                                                        href={`/pkl/applications/${myApplication.id}/assignment-letter`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#181A20] text-xs font-extrabold text-[#D2F442] hover:opacity-90 transition-opacity"
+                                                    >
+                                                        <FontAwesomeIcon icon={faFilePdf} className="size-3" />
+                                                        <span>Surat Tugas PKL (PDF)</span>
+                                                    </a>
+                                                    <a
+                                                        href={`/pkl/applications/${myApplication.id}/logbook`}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/50 text-xs font-extrabold text-foreground hover:bg-[#181A20] hover:text-[#D2F442] transition-colors"
+                                                    >
+                                                        <FontAwesomeIcon icon={faFilePdf} className="size-3 text-rose-500" />
+                                                        <span>Logbook PKL (PDF)</span>
+                                                    </a>
+                                                </>
                                             )}
                                         </div>
 
@@ -1146,15 +1157,26 @@ export default function PklApplicationsIndex({
                                                             </a>
                                                         )}
                                                         {app.status === 'approved' && (
-                                                            <a
-                                                                href={`/pkl/applications/${app.id}/assignment-letter`}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="flex size-8 items-center justify-center rounded-lg border border-border text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition-colors"
-                                                                title="Cetak Surat Tugas Pembimbing & Penempatan (PDF)"
-                                                            >
-                                                                <FontAwesomeIcon icon={faFilePdf} className="size-3.5" />
-                                                            </a>
+                                                            <>
+                                                                <a
+                                                                    href={`/pkl/applications/${app.id}/assignment-letter`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="flex size-8 items-center justify-center rounded-lg border border-border text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition-colors"
+                                                                    title="Cetak Surat Tugas Pembimbing & Penempatan (PDF)"
+                                                                >
+                                                                    <FontAwesomeIcon icon={faFilePdf} className="size-3.5" />
+                                                                </a>
+                                                                <a
+                                                                    href={`/pkl/applications/${app.id}/logbook`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="flex size-8 items-center justify-center rounded-lg border border-border text-rose-500 hover:bg-rose-500 hover:text-white transition-colors"
+                                                                    title="Cetak Buku Logbook & Presensi PKL (PDF)"
+                                                                >
+                                                                    <FontAwesomeIcon icon={faFilePdf} className="size-3.5" />
+                                                                </a>
+                                                            </>
                                                         )}
 
                                                         {/* Tombol Assign Supervisor */}

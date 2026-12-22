@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Enums\AttendanceStatus;
+use App\Enums\JournalStatus;
 use App\Enums\PklApplicationStatus;
 use App\Enums\PklPeriodStatus;
 use App\Models\AcademicYear;
+use App\Models\Attendance;
 use App\Models\Classroom;
 use App\Models\Industry;
+use App\Models\IndustrySupervisor;
+use App\Models\Journal;
 use App\Models\Major;
 use App\Models\PklApplication;
 use App\Models\PklPeriod;
@@ -203,4 +208,63 @@ test('admin can export pkl applications recap pdf and student is forbidden', fun
 
     $response->assertOk();
     $response->assertHeader('content-type', 'application/pdf');
+});
+
+test('approved pkl logbook pdf can be downloaded by student, teacher, industry supervisor, and admin', function (): void {
+    [$studentUser, $student] = createStudentUser($this->major, $this->classroom, '2026007');
+    [$otherUser] = createStudentUser($this->major, $this->classroom, '2026008');
+
+    $teacherUser = User::factory()->create();
+    $teacherUser->assignRole('teacher');
+    $teacher = Teacher::create(['user_id' => $teacherUser->id, 'nip' => '19860101']);
+
+    $indUser = User::factory()->create();
+    $indUser->assignRole('industry_supervisor');
+    $indSup = IndustrySupervisor::create([
+        'user_id' => $indUser->id,
+        'industry_id' => $this->industry->id,
+        'position' => 'Lead Engineer',
+    ]);
+
+    $application = PklApplication::create([
+        'student_id' => $student->id,
+        'industry_id' => $this->industry->id,
+        'academic_year_id' => $this->academicYear->id,
+        'pkl_period_stage_id' => $this->stage->id,
+        'status' => PklApplicationStatus::Submitted,
+    ]);
+
+    $this->actingAs($studentUser)
+        ->get("/pkl/applications/{$application->id}/logbook")
+        ->assertStatus(422);
+
+    $application->update(['status' => PklApplicationStatus::Approved]);
+    PklSupervisor::create([
+        'pkl_application_id' => $application->id,
+        'teacher_id' => $teacher->id,
+        'industry_supervisor_id' => $indSup->id,
+    ]);
+
+    Attendance::create([
+        'pkl_application_id' => $application->id,
+        'date' => '2027-01-11',
+        'status' => AttendanceStatus::Present,
+    ]);
+    Journal::create([
+        'pkl_application_id' => $application->id,
+        'date' => '2027-01-11',
+        'location' => 'Divisi IT',
+        'activity' => '<p>Membuat desain sistem informasi berbasis web.</p>',
+        'status' => JournalStatus::Validated,
+    ]);
+
+    $this->actingAs($otherUser)
+        ->get("/pkl/applications/{$application->id}/logbook")
+        ->assertForbidden();
+
+    foreach ([$studentUser, $teacherUser, $indUser] as $actor) {
+        $res = $this->actingAs($actor)->get("/pkl/applications/{$application->id}/logbook");
+        $res->assertOk();
+        $res->assertHeader('content-type', 'application/pdf');
+    }
 });

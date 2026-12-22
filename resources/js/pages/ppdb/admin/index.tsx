@@ -269,13 +269,26 @@ export default function PpdbAdminIndex({ applicants, waves, stats, filters }: Pr
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4 text-right whitespace-nowrap">
-                                                    <Link
-                                                        href={`/ppdb/admin/${a.id}`}
-                                                        className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background hover:bg-muted px-3 py-1.5 text-xs font-bold text-foreground transition-colors"
-                                                    >
-                                                        <FontAwesomeIcon icon={faEye} className="size-3.5" />
-                                                        <span>Detail</span>
-                                                    </Link>
+                                                    <div className="inline-flex items-center gap-2">
+                                                        {a.status === 'accepted' && !a.student && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => router.post(`/ppdb/admin/${a.id}/register-student`)}
+                                                                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 px-3 py-1.5 text-xs font-bold text-white transition-colors cursor-pointer"
+                                                                title="Konversi pendaftar menjadi siswa aktif"
+                                                            >
+                                                                <FontAwesomeIcon icon={faUserGraduate} className="size-3.5" />
+                                                                <span>Aktifkan Siswa</span>
+                                                            </button>
+                                                        )}
+                                                        <Link
+                                                            href={`/ppdb/admin/${a.id}`}
+                                                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background hover:bg-muted px-3 py-1.5 text-xs font-bold text-foreground transition-colors"
+                                                        >
+                                                            <FontAwesomeIcon icon={faEye} className="size-3.5" />
+                                                            <span>Detail</span>
+                                                        </Link>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         );

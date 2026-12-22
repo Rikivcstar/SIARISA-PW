@@ -29,6 +29,10 @@ class PklApplicationPolicy
             return $application->supervisor?->teacher?->user_id === $user->id;
         }
 
+        if ($user->hasRole('industry_supervisor')) {
+            return $application->supervisor?->industrySupervisor?->user_id === $user->id;
+        }
+
         return false;
     }
 
@@ -89,6 +93,10 @@ class PklApplicationPolicy
 
         if ($user->hasRole('teacher')) {
             return $application->supervisor?->teacher?->user_id === $user->id;
+        }
+
+        if ($user->hasRole('industry_supervisor')) {
+            return $application->supervisor?->industrySupervisor?->user_id === $user->id;
         }
 
         return false;

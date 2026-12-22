@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\Ppdb\AdminSetResultRequest;
 use App\Http\Requests\Ppdb\AdminVerifyDocumentRequest;
+use App\Models\Classroom;
 use App\Models\PpdbApplicant;
 use App\Models\PpdbDocument;
 use App\Models\PpdbWave;
@@ -65,8 +66,15 @@ class PpdbAdminController extends Controller
 
         $applicant->load(['user', 'wave', 'majorChoice1', 'majorChoice2', 'documents.verifier', 'student']);
 
+        $classrooms = Classroom::query()
+            ->whereHas('academicYear', fn ($q) => $q->where('is_active', true))
+            ->when($applicant->major_choice_1_id, fn ($q) => $q->where('major_id', $applicant->major_choice_1_id))
+            ->orderBy('name')
+            ->get(['id', 'name', 'major_id']);
+
         return Inertia::render('ppdb/admin/show', [
             'applicant' => $applicant,
+            'classrooms' => $classrooms,
         ]);
     }
 
