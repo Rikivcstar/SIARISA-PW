@@ -7,9 +7,11 @@ namespace App\Http\Controllers\Master;
 use App\Actions\Master\CreateStudentAction;
 use App\Actions\Master\DeleteStudentAction;
 use App\Actions\Master\UpdateStudentAction;
+use App\Exports\StudentsTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\StoreStudentRequest;
 use App\Http\Requests\Master\UpdateStudentRequest;
+use App\Imports\StudentsImport;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
 use App\Models\Major;
@@ -19,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
 
 class StudentController extends Controller
 {
@@ -103,5 +106,40 @@ class StudentController extends Controller
 
         return redirect()->route('master.students.index')
             ->with('success', 'Data siswa dan akun login berhasil dihapus.');
+    }
+
+    public function importTemplate(Request $request)
+    {
+        Gate::authorize('create', Student::class);
+
+        return Excel::download(new StudentsTemplateExport, 'Template-Import-Siswa.xlsx');
+    }
+
+    public function import(Request $request, CreateStudentAction $action): RedirectResponse
+    {
+        Gate::authorize('create', Student::class);
+
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ], [
+            'file.required' => 'File Excel/CSV wajib dipilih.',
+            'file.mimes' => 'Format file harus .xlsx, .xls, atau .csv.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $import = new StudentsImport($action);
+        Excel::import($import, $request->file('file'));
+
+        $skippedCount = count($import->skippedRows);
+        if ($import->importedCount === 0 && $skippedCount > 0) {
+            return back()->with('error', 'Import gagal: '.$import->skippedRows[0]);
+        }
+
+        $message = "{$import->importedCount} data siswa berhasil diimport.";
+        if ($skippedCount > 0) {
+            $message .= " ({$skippedCount} baris dilewati: {$import->skippedRows[0]})";
+        }
+
+        return redirect()->route('master.students.index')->with('success', $message);
     }
 }

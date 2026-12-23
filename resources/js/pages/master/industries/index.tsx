@@ -9,6 +9,7 @@ import {
     faPlus,
     faTrash,
     faUser,
+    faUserTie,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React, { useEffect, useState } from 'react';
@@ -23,6 +24,19 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
+interface SupervisorItem {
+    id: number;
+    user_id: number;
+    industry_id: number;
+    position: string | null;
+    phone: string | null;
+    user: {
+        id: number;
+        name: string;
+        email: string;
+    };
+}
+
 interface IndustryItem {
     id: number;
     name: string;
@@ -37,6 +51,8 @@ interface IndustryItem {
     contact_phone: string | null;
     is_active: boolean;
     pkl_applications_count?: number;
+    supervisors_count?: number;
+    supervisors?: SupervisorItem[];
 }
 
 interface PaginationLink {
@@ -75,6 +91,84 @@ export default function MasterIndustries({ industries, filters }: Props) {
     const [searchQuery, setSearchQuery] = useState(filters.search || '');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingIndustry, setEditingIndustry] = useState<IndustryItem | null>(null);
+    const [supervisorIndustryId, setSupervisorIndustryId] = useState<number | null>(null);
+    const [editingSupervisor, setEditingSupervisor] = useState<SupervisorItem | null>(null);
+
+    const activeSupervisorIndustry =
+        industries.data.find((ind) => ind.id === supervisorIndustryId) ?? null;
+
+    const supervisorForm = useForm({
+        name: '',
+        email: '',
+        password: '',
+        position: '',
+        phone: '',
+    });
+
+    const openSupervisorModal = (industry: IndustryItem) => {
+        setSupervisorIndustryId(industry.id);
+        setEditingSupervisor(null);
+        supervisorForm.clearErrors();
+        supervisorForm.setData({
+            name: '',
+            email: '',
+            password: '',
+            position: '',
+            phone: '',
+        });
+    };
+
+    const startEditSupervisor = (sup: SupervisorItem) => {
+        setEditingSupervisor(sup);
+        supervisorForm.clearErrors();
+        supervisorForm.setData({
+            name: sup.user.name,
+            email: sup.user.email,
+            password: '',
+            position: sup.position || '',
+            phone: sup.phone || '',
+        });
+    };
+
+    const cancelEditSupervisor = () => {
+        setEditingSupervisor(null);
+        supervisorForm.clearErrors();
+        supervisorForm.reset();
+    };
+
+    const handleSupervisorSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!activeSupervisorIndustry) return;
+
+        if (editingSupervisor) {
+            supervisorForm.put(`/master/industry-supervisors/${editingSupervisor.id}`, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setEditingSupervisor(null);
+                    supervisorForm.reset();
+                },
+            });
+        } else {
+            supervisorForm.post(`/master/industries/${activeSupervisorIndustry.id}/supervisors`, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    supervisorForm.reset();
+                },
+            });
+        }
+    };
+
+    const handleDeleteSupervisor = (sup: SupervisorItem) => {
+        alert.deleteConfirm(
+            'Hapus Akun Pembimbing DUDI?',
+            `Apakah Anda yakin ingin menghapus akun "${sup.user.name}"?`,
+            () => {
+                router.delete(`/master/industry-supervisors/${sup.id}`, {
+                    preserveScroll: true,
+                });
+            },
+        );
+    };
 
     const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
@@ -201,7 +295,7 @@ export default function MasterIndustries({ industries, filters }: Props) {
         <>
             <Head title="Master DUDI / Industri Mitra - SIARISA" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full bg-background min-h-screen">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full bg-background min-h-screen">
                 {/* Flash messages are shown via SiarisaAlert in useEffect */}
 
                 {/* Header Row */}
@@ -379,6 +473,15 @@ export default function MasterIndustries({ industries, filters }: Props) {
                                             {isAdmin && (
                                                 <td className="px-6 py-4 text-right whitespace-nowrap">
                                                     <div className="inline-flex items-center gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openSupervisorModal(item)}
+                                                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5 text-[11px] font-bold text-foreground hover:bg-[#181A20] hover:text-[#D2F442] transition-colors cursor-pointer"
+                                                            title="Kelola Akun Pembimbing DUDI"
+                                                        >
+                                                            <FontAwesomeIcon icon={faUserTie} className="size-3" />
+                                                            <span>Pembimbing ({item.supervisors_count ?? 0})</span>
+                                                        </button>
                                                         <button
                                                             onClick={() => openEditModal(item)}
                                                             className="flex size-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-background hover:text-foreground transition-colors cursor-pointer"
@@ -636,6 +739,190 @@ export default function MasterIndustries({ industries, filters }: Props) {
                             </button>
                         </DialogFooter>
                     </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* MODAL KELOLA AKUN PEMBIMBING DUDI */}
+            <Dialog
+                open={supervisorIndustryId !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setSupervisorIndustryId(null);
+                        setEditingSupervisor(null);
+                        supervisorForm.reset();
+                    }
+                }}
+            >
+                <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-card p-6 border border-border shadow-2xl">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-black text-foreground">
+                            Kelola Akun Pembimbing DUDI
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                            {activeSupervisorIndustry?.name} — Buat atau kelola akun login untuk pembimbing lapangan industri.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-5 mt-2">
+                        {/* Daftar Akun Pembimbing */}
+                        <div className="space-y-2">
+                            <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+                                Daftar Pembimbing Terdaftar ({activeSupervisorIndustry?.supervisors?.length ?? 0})
+                            </h3>
+                            {!activeSupervisorIndustry?.supervisors || activeSupervisorIndustry.supervisors.length === 0 ? (
+                                <div className="rounded-2xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                                    Belum ada akun pembimbing DUDI untuk industri ini.
+                                </div>
+                            ) : (
+                                <div className="divide-y divide-border rounded-2xl border border-border bg-background overflow-hidden">
+                                    {activeSupervisorIndustry.supervisors.map((sup) => (
+                                        <div key={sup.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                            <div className="text-xs">
+                                                <div className="font-extrabold text-foreground">
+                                                    {sup.user.name}
+                                                    {sup.position && (
+                                                        <span className="ml-2 font-semibold text-muted-foreground">({sup.position})</span>
+                                                    )}
+                                                </div>
+                                                <div className="text-[11px] text-muted-foreground mt-0.5">
+                                                    {sup.user.email} {sup.phone ? `• ${sup.phone}` : ''}
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-1.5 shrink-0">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => startEditSupervisor(sup)}
+                                                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-[11px] font-bold text-foreground hover:bg-muted cursor-pointer"
+                                                >
+                                                    <FontAwesomeIcon icon={faPenToSquare} className="size-3" />
+                                                    <span>Edit</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteSupervisor(sup)}
+                                                    className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 px-2.5 py-1 text-[11px] font-bold text-rose-500 hover:bg-rose-500 hover:text-white cursor-pointer"
+                                                >
+                                                    <FontAwesomeIcon icon={faTrash} className="size-3" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Form Tambah / Edit Pembimbing */}
+                        <form onSubmit={handleSupervisorSubmit} className="rounded-2xl border border-border bg-muted/30 p-4 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
+                                    {editingSupervisor ? `Edit Akun: ${editingSupervisor.user.name}` : 'Tambah Akun Pembimbing Baru'}
+                                </h3>
+                                {editingSupervisor && (
+                                    <button
+                                        type="button"
+                                        onClick={cancelEditSupervisor}
+                                        className="text-[11px] font-bold text-muted-foreground hover:text-foreground cursor-pointer"
+                                    >
+                                        Batal Edit
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <Label htmlFor="sup_name" className="text-xs font-bold text-foreground">
+                                        Nama Lengkap <span className="text-[#FF6B4A]">*</span>
+                                    </Label>
+                                    <Input
+                                        id="sup_name"
+                                        value={supervisorForm.data.name}
+                                        onChange={(e) => supervisorForm.setData('name', e.target.value)}
+                                        placeholder="Contoh: Hendra Wijaya"
+                                        className="mt-1 rounded-xl border-border bg-background text-xs font-semibold"
+                                        required
+                                    />
+                                    {supervisorForm.errors.name && (
+                                        <p className="mt-1 text-[11px] font-bold text-[#FF6B4A]">{supervisorForm.errors.name}</p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <Label htmlFor="sup_email" className="text-xs font-bold text-foreground">
+                                        Email Login <span className="text-[#FF6B4A]">*</span>
+                                    </Label>
+                                    <Input
+                                        id="sup_email"
+                                        type="email"
+                                        value={supervisorForm.data.email}
+                                        onChange={(e) => supervisorForm.setData('email', e.target.value)}
+                                        placeholder="pembimbing@perusahaan.com"
+                                        className="mt-1 rounded-xl border-border bg-background text-xs font-semibold"
+                                        required
+                                    />
+                                    {supervisorForm.errors.email && (
+                                        <p className="mt-1 text-[11px] font-bold text-[#FF6B4A]">{supervisorForm.errors.email}</p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <Label htmlFor="sup_position" className="text-xs font-bold text-foreground">
+                                        Jabatan / Divisi
+                                    </Label>
+                                    <Input
+                                        id="sup_position"
+                                        value={supervisorForm.data.position}
+                                        onChange={(e) => supervisorForm.setData('position', e.target.value)}
+                                        placeholder="Contoh: HRD / Lead Engineer"
+                                        className="mt-1 rounded-xl border-border bg-background text-xs font-semibold"
+                                    />
+                                </div>
+
+                                <div>
+                                    <Label htmlFor="sup_phone" className="text-xs font-bold text-foreground">
+                                        No. Telepon / WA
+                                    </Label>
+                                    <Input
+                                        id="sup_phone"
+                                        value={supervisorForm.data.phone}
+                                        onChange={(e) => supervisorForm.setData('phone', e.target.value)}
+                                        placeholder="0812..."
+                                        className="mt-1 rounded-xl border-border bg-background text-xs font-semibold"
+                                    />
+                                </div>
+
+                                <div className="sm:col-span-2">
+                                    <Label htmlFor="sup_password" className="text-xs font-bold text-foreground">
+                                        Password {editingSupervisor ? '(Kosongkan jika tidak diubah)' : '(Opsional, default: password)'}
+                                    </Label>
+                                    <Input
+                                        id="sup_password"
+                                        type="password"
+                                        value={supervisorForm.data.password}
+                                        onChange={(e) => supervisorForm.setData('password', e.target.value)}
+                                        placeholder="Minimal 8 karakter"
+                                        className="mt-1 rounded-xl border-border bg-background text-xs font-semibold"
+                                    />
+                                    {supervisorForm.errors.password && (
+                                        <p className="mt-1 text-[11px] font-bold text-[#FF6B4A]">{supervisorForm.errors.password}</p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="flex justify-end pt-1">
+                                <button
+                                    type="submit"
+                                    disabled={supervisorForm.processing}
+                                    className="rounded-xl bg-[#181A20] px-4 py-2 text-xs font-extrabold text-[#D2F442] hover:bg-[#202229] transition-colors cursor-pointer disabled:opacity-50"
+                                >
+                                    {supervisorForm.processing
+                                        ? 'Menyimpan...'
+                                        : editingSupervisor
+                                            ? 'Simpan Perubahan Akun'
+                                            : 'Buat Akun Pembimbing'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </DialogContent>
             </Dialog>
         </>

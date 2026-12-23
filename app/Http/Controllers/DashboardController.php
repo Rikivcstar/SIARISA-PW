@@ -16,6 +16,7 @@ use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,13 +40,17 @@ class DashboardController extends Controller
             $endMonth = Carbon::now()->startOfMonth();
             $startMonth = $endMonth->copy()->subMonths(5);
             $months = collect(range(0, 5))->map(fn (int $offset) => $startMonth->copy()->addMonths($offset));
+            $monthExpr = DB::connection()->getDriverName() === 'sqlite'
+                ? "strftime('%Y-%m', created_at)"
+                : "DATE_FORMAT(created_at, '%Y-%m')";
             $monthlyCounts = PklApplication::query()
                 ->whereBetween('created_at', [$startMonth, $endMonth->copy()->endOfMonth()])
-                ->get(['id', 'created_at'])
-                ->groupBy(fn (PklApplication $app) => $app->created_at?->format('Y-m') ?? '');
+                ->selectRaw("{$monthExpr} as ym, COUNT(*) as total")
+                ->groupBy('ym')
+                ->pluck('total', 'ym');
             $applicationTrend = [
                 'labels' => $months->map(fn (Carbon $month) => $month->translatedFormat('M'))->all(),
-                'values' => $months->map(fn (Carbon $month) => $monthlyCounts->get($month->format('Y-m'))?->count() ?? 0)->all(),
+                'values' => $months->map(fn (Carbon $month) => (int) ($monthlyCounts->get($month->format('Y-m')) ?? 0))->all(),
             ];
 
             $statusCounts = PklApplication::query()
@@ -59,16 +64,27 @@ class DashboardController extends Controller
                 (int) ($statusCounts->get(PklApplicationStatus::Rejected->value) ?? 0),
             ];
 
+            $globalPklCounts = PklApplication::query()
+                ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as active_pkl, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending_pkl', [
+                    PklApplicationStatus::Approved->value,
+                    PklApplicationStatus::Submitted->value,
+                ])
+                ->first();
+
+            $ppdbCounts = PpdbApplicant::query()
+                ->selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'accepted' THEN 1 ELSE 0 END) as accepted, SUM(CASE WHEN status = 're_registered' THEN 1 ELSE 0 END) as re_registered")
+                ->first();
+
             $stats = [
                 'total_students' => Student::count(),
                 'total_industries' => Industry::where('is_active', true)->count(),
                 'total_teachers' => Teacher::count(),
-                'active_pkl' => PklApplication::where('status', PklApplicationStatus::Approved)->count(),
-                'pending_pkl' => PklApplication::where('status', PklApplicationStatus::Submitted)->count(),
+                'active_pkl' => (int) ($globalPklCounts->active_pkl ?? 0),
+                'pending_pkl' => (int) ($globalPklCounts->pending_pkl ?? 0),
                 'pending_journals' => Journal::where('status', JournalStatus::Pending)->count(),
-                'ppdb_total' => PpdbApplicant::count(),
-                'ppdb_accepted' => PpdbApplicant::where('status', 'accepted')->count(),
-                'ppdb_re_registered' => PpdbApplicant::where('status', 're_registered')->count(),
+                'ppdb_total' => (int) ($ppdbCounts->total ?? 0),
+                'ppdb_accepted' => (int) ($ppdbCounts->accepted ?? 0),
+                'ppdb_re_registered' => (int) ($ppdbCounts->re_registered ?? 0),
             ];
 
             $recentApplications = PklApplication::with(['student.user', 'student.major', 'industry'])

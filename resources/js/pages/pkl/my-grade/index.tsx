@@ -17,6 +17,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React from 'react';
+import { PanelBanner } from '@/components/panel-banner';
 import { RichTextContent } from '@/components/rich-text-content';
 import { formatDateIndo } from '@/lib/utils';
 
@@ -111,37 +112,31 @@ export default function MyGradeIndex({ student, application, grade, activeYear }
 
             <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Banner Siswa */}
-                <div className="relative overflow-hidden rounded-3xl bg-[#181A20] text-white p-6 md:p-8 shadow-sm border border-[#232730]">
-                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#D2F442]/20 text-[#D2F442] border border-[#D2F442]/30 mb-3">
-                                Tahun Ajaran {activeYear?.name || '2026/2027'}
+                <PanelBanner>
+                    <div>
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#D2F442] mb-3">
+                            Tahun Ajaran {activeYear?.name || '2026/2027'}
+                        </span>
+                        <h1 className="text-2xl md:text-3xl font-black tracking-tight">
+                            Transkrip Nilai & Sertifikat PKL
+                        </h1>
+                        <p className="mt-1 text-xs md:text-sm text-white/80 font-medium">
+                            SMK Islam Terpadu Ar-Risalah Cariu &bull; Evaluasi Capaian Praktik Kerja Lapangan
+                        </p>
+
+                        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                            <span className="font-extrabold text-[#D2F442]">
+                                {student?.user?.name}
                             </span>
-                            <h1 className="text-2xl md:text-3xl font-black tracking-tight">
-                                Transkrip Nilai & Sertifikat PKL
-                            </h1>
-                            <p className="mt-1 text-xs md:text-sm text-white/70 font-medium">
-                                SMK Islam Terpadu Ar-Risalah Cariu &bull; Evaluasi Capaian Praktik Kerja Lapangan
-                            </p>
-
-                            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                                <span className="font-extrabold text-[#D2F442]">
-                                    {student?.user?.name}
-                                </span>
-                                <span className="text-white/40">&bull;</span>
-                                <span className="text-white/80">NIS: {student?.nis}</span>
-                                <span className="text-white/40">&bull;</span>
-                                <span className="px-2 py-0.5 rounded bg-white/10 text-white font-bold">
-                                    {student?.major?.code} - {student?.classroom?.name}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="hidden sm:flex size-16 items-center justify-center rounded-2xl bg-[#D2F442] text-[#181A20] font-black shadow-lg">
-                            <FontAwesomeIcon icon={faAward} className="size-8" />
+                            <span className="text-white/50">&bull;</span>
+                            <span className="text-white/90">NIS: {student?.nis}</span>
+                            <span className="text-white/50">&bull;</span>
+                            <span className="px-2 py-0.5 rounded bg-white/15 text-white font-bold backdrop-blur-xs">
+                                {student?.major?.code} - {student?.classroom?.name}
+                            </span>
                         </div>
                     </div>
-                </div>
+                </PanelBanner>
 
                 {!application ? (
                     <div className="bg-card rounded-3xl p-8 border border-border shadow-xs text-center space-y-3">

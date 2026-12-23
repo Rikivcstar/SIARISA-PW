@@ -5,6 +5,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Master\AcademicYearController;
 use App\Http\Controllers\Master\ActivityLogController;
 use App\Http\Controllers\Master\IndustryController;
+use App\Http\Controllers\Master\IndustrySupervisorController;
 use App\Http\Controllers\Master\SettingController;
 use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\TeacherController;
@@ -57,6 +58,12 @@ Route::middleware(['auth'])->group(function () {
     // Master Data Routes
     Route::prefix('master')->name('master.')->group(function () {
         Route::resource('industries', IndustryController::class)->except(['create', 'edit', 'show']);
+        Route::post('industries/{industry}/supervisors', [IndustrySupervisorController::class, 'store'])
+            ->name('industries.supervisors.store');
+        Route::put('industry-supervisors/{industrySupervisor}', [IndustrySupervisorController::class, 'update'])
+            ->name('industry-supervisors.update');
+        Route::delete('industry-supervisors/{industrySupervisor}', [IndustrySupervisorController::class, 'destroy'])
+            ->name('industry-supervisors.destroy');
 
         // Academic Years & Classrooms
         Route::resource('academic-years', AcademicYearController::class)->except(['create', 'edit', 'show']);
@@ -70,7 +77,11 @@ Route::middleware(['auth'])->group(function () {
             ->name('classrooms.destroy');
 
         // Teachers & Students
+        Route::get('teachers/template', [TeacherController::class, 'importTemplate'])->name('teachers.template');
+        Route::post('teachers/import', [TeacherController::class, 'import'])->name('teachers.import');
         Route::resource('teachers', TeacherController::class)->except(['create', 'edit', 'show']);
+        Route::get('students/template', [StudentController::class, 'importTemplate'])->name('students.template');
+        Route::post('students/import', [StudentController::class, 'import'])->name('students.import');
         Route::resource('students', StudentController::class)->except(['create', 'edit', 'show']);
 
         // Account roles (admin only)

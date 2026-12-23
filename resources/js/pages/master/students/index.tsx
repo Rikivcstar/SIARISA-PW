@@ -3,7 +3,9 @@ import {
     faCheck,
     faCheckCircle,
     faCircleExclamation,
+    faDownload,
     faEnvelope,
+    faFileExcel,
     faFilter,
     faGraduationCap,
     faIdCard,
@@ -122,9 +124,25 @@ export default function MasterStudents({
     const [selectedStatus, setSelectedStatus] = useState(filters.status || "");
 
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [editingStudent, setEditingStudent] = useState<StudentItem | null>(
         null,
     );
+
+    const importForm = useForm<{ file: File | null }>({
+        file: null,
+    });
+
+    const handleImportSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        importForm.post("/master/students/import", {
+            forceFormData: true,
+            onSuccess: () => {
+                setIsImportModalOpen(false);
+                importForm.reset();
+            },
+        });
+    };
 
     const { data, setData, post, put, processing, errors, reset, clearErrors } =
         useForm({
@@ -244,7 +262,7 @@ export default function MasterStudents({
         <>
             <Head title="Master Data Siswa - SIARISA" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 max-w-7xl mx-auto w-full bg-background min-h-screen">
+            <div className="flex flex-col gap-6 p-4 md:p-6 w-full bg-background min-h-screen">
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
@@ -266,17 +284,34 @@ export default function MasterStudents({
                     </div>
 
                     {isAdmin && (
-                        <button
-                            type="button"
-                            onClick={openCreateModal}
-                            className="inline-flex items-center gap-2 rounded-2xl bg-[#181A20] px-4 py-2.5 text-xs md:text-sm font-extrabold text-[#D2F442] hover:bg-[#202229] transition-all shadow-xs cursor-pointer"
-                        >
-                            <FontAwesomeIcon
-                                icon={faPlus}
-                                className="size-3.5"
-                            />
-                            <span>Tambah Siswa</span>
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    importForm.clearErrors();
+                                    importForm.reset();
+                                    setIsImportModalOpen(true);
+                                }}
+                                className="inline-flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 text-xs md:text-sm font-extrabold text-foreground hover:bg-muted transition-colors shadow-xs cursor-pointer"
+                            >
+                                <FontAwesomeIcon
+                                    icon={faFileExcel}
+                                    className="size-3.5 text-emerald-500"
+                                />
+                                <span>Import Excel</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={openCreateModal}
+                                className="inline-flex items-center gap-2 rounded-2xl bg-[#181A20] px-4 py-2.5 text-xs md:text-sm font-extrabold text-[#D2F442] hover:bg-[#202229] transition-all shadow-xs cursor-pointer"
+                            >
+                                <FontAwesomeIcon
+                                    icon={faPlus}
+                                    className="size-3.5"
+                                />
+                                <span>Tambah Siswa</span>
+                            </button>
+                        </div>
                     )}
                 </div>
 
@@ -913,6 +948,70 @@ export default function MasterStudents({
                                 {processing
                                     ? "Menyimpan..."
                                     : "Simpan Data Siswa"}
+                            </button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* MODAL IMPORT EXCEL SISWA */}
+            <Dialog open={isImportModalOpen} onOpenChange={setIsImportModalOpen}>
+                <DialogContent className="sm:max-w-md rounded-3xl bg-card p-6 border border-border shadow-2xl">
+                    <DialogHeader>
+                        <DialogTitle className="text-lg font-black text-foreground">
+                            Import Data Siswa (Excel / CSV)
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                            Unggah file sesuai template untuk membuat akun siswa secara massal.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleImportSubmit} className="space-y-4 mt-2">
+                        <div className="rounded-2xl border border-border bg-muted/40 p-3.5 flex items-center justify-between gap-3">
+                            <div className="text-xs">
+                                <p className="font-bold text-foreground">Template Import Siswa</p>
+                                <p className="text-[11px] text-muted-foreground">Format kolom: nama, email, nis, kode_jurusan, dll.</p>
+                            </div>
+                            <a
+                                href="/master/students/template"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted transition-colors shrink-0"
+                            >
+                                <FontAwesomeIcon icon={faDownload} className="size-3 text-emerald-500" />
+                                <span>Template</span>
+                            </a>
+                        </div>
+
+                        <div>
+                            <Label htmlFor="import_students_file" className="text-xs font-bold text-foreground">
+                                Pilih File (.xlsx, .xls, .csv)
+                            </Label>
+                            <Input
+                                id="import_students_file"
+                                type="file"
+                                accept=".xlsx,.xls,.csv"
+                                onChange={(e) => importForm.setData("file", e.target.files?.[0] ?? null)}
+                                className="mt-1.5 rounded-xl border-border bg-background text-xs font-semibold cursor-pointer"
+                                required
+                            />
+                            {importForm.errors.file && (
+                                <p className="mt-1 text-xs font-bold text-[#FF6B4A]">{importForm.errors.file}</p>
+                            )}
+                        </div>
+
+                        <DialogFooter className="pt-2 gap-2 sm:gap-0">
+                            <button
+                                type="button"
+                                onClick={() => setIsImportModalOpen(false)}
+                                className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-muted-foreground hover:bg-background transition-colors cursor-pointer"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={importForm.processing || !importForm.data.file}
+                                className="rounded-xl bg-[#181A20] px-4 py-2 text-xs font-extrabold text-[#D2F442] hover:bg-[#202229] transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                                {importForm.processing ? "Mengimport..." : "Mulai Import"}
                             </button>
                         </DialogFooter>
                     </form>

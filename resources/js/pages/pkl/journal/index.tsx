@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PanelBanner } from '@/components/panel-banner';
 import { RichTextContent } from '@/components/rich-text-content';
 import { RichTextEditor } from '@/components/rich-text-editor';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
@@ -180,39 +181,33 @@ export default function PklJournalIndex({
 
             <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Banner Siswa */}
-                <div className="relative overflow-hidden rounded-3xl bg-[#181A20] text-white p-6 md:p-8 shadow-sm border border-[#232730]">
-                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#D2F442]/20 text-[#D2F442] border border-[#D2F442]/30 mb-3">
-                                Tahun Ajaran {activeYear?.name || '2026/2027'}
-                            </span>
-                            <h1 className="text-2xl md:text-3xl font-black tracking-tight">
-                                Jurnal Kegiatan PKL
-                            </h1>
-                            <p className="mt-1 text-xs md:text-sm text-white/70 font-medium">
-                                Dokumentasikan seluruh tugas dan aktivitas pekerjaan praktik yang Anda kerjakan di tempat industri.
-                            </p>
+                <PanelBanner>
+                    <div>
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#D2F442] mb-3">
+                            Tahun Ajaran {activeYear?.name || '2026/2027'}
+                        </span>
+                        <h1 className="text-2xl md:text-3xl font-black tracking-tight">
+                            Jurnal Kegiatan PKL
+                        </h1>
+                        <p className="mt-1 text-xs md:text-sm text-white/80 font-medium">
+                            Dokumentasikan seluruh tugas dan aktivitas pekerjaan praktik yang Anda kerjakan di tempat industri.
+                        </p>
 
-                            {application?.industry && (
-                                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                                    <span className="font-extrabold text-[#D2F442]">
-                                        {application.industry.name}
-                                    </span>
-                                    <span className="text-white/40">•</span>
-                                    <span className="text-white/80">{application.industry.city || 'Mitra DUDI'}</span>
-                                    <span className="text-white/40">•</span>
-                                    <span className="px-2 py-0.5 rounded bg-white/10 text-white font-bold">
-                                        Guru: {application.supervisor?.teacher?.user.name || 'Sedang Ditugaskan'}
-                                    </span>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="hidden sm:flex size-16 items-center justify-center rounded-2xl bg-[#D2F442] text-[#181A20] font-black shadow-lg">
-                            <FontAwesomeIcon icon={faBookOpenReader} className="size-8" />
-                        </div>
+                        {application?.industry && (
+                            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                                <span className="font-extrabold text-[#D2F442]">
+                                    {application.industry.name}
+                                </span>
+                                <span className="text-white/50">•</span>
+                                <span className="text-white/90">{application.industry.city || 'Mitra DUDI'}</span>
+                                <span className="text-white/50">•</span>
+                                <span className="px-2 py-0.5 rounded bg-white/15 text-white font-bold backdrop-blur-xs">
+                                    Guru: {application.supervisor?.teacher?.user.name || 'Sedang Ditugaskan'}
+                                </span>
+                            </div>
+                        )}
                     </div>
-                </div>
+                </PanelBanner>
 
                 {/* JIKA BELUM ADA TEMPAT PKL APPROVED */}
                 {!application && (
@@ -235,10 +230,10 @@ export default function PklJournalIndex({
                     <>
                         {/* KPI STATISTIK JURNAL */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-slate-500/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-muted-foreground">Total Jurnal</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                    <div className="text-[11px] font-black uppercase text-slate-600 dark:text-slate-400">Total Jurnal</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-600/15 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300">
                                         <FontAwesomeIcon icon={faBookOpenReader} className="size-3.5" />
                                     </div>
                                 </div>
@@ -246,39 +241,36 @@ export default function PklJournalIndex({
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Kegiatan tercatat</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-emerald-600/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-emerald-600 dark:text-[#D2F442]">Tervalidasi</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#D2F442]/20 text-foreground dark:text-[#D2F442]">
+                                    <div className="text-[11px] font-black uppercase text-emerald-700 dark:text-emerald-400">Tervalidasi</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
                                         <FontAwesomeIcon icon={faCircleCheck} className="size-3.5" />
                                     </div>
                                 </div>
-                                <div className="text-2xl font-black text-foreground mt-1.5 flex items-center gap-2">
-                                    <span>{stats.validated}</span>
-                                    <span className="size-2 rounded-full bg-[#D2F442]" />
-                                </div>
+                                <div className="text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-1.5">{stats.validated}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Disetujui pembimbing</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-amber-500/40 transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-amber-600/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Menunggu Validasi</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                    <div className="text-[11px] font-black uppercase text-amber-700 dark:text-amber-400">Menunggu Validasi</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-600/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">
                                         <FontAwesomeIcon icon={faClock} className="size-3.5" />
                                     </div>
                                 </div>
-                                <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1.5">{stats.pending}</div>
+                                <div className="text-2xl font-black text-amber-700 dark:text-amber-400 mt-1.5">{stats.pending}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Dalam antrean guru/DUDI</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-rose-500/40 transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-red-600/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-rose-600 dark:text-rose-400">Perlu Revisi</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                                    <div className="text-[11px] font-black uppercase text-red-700 dark:text-red-400">Perlu Revisi</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-red-600/15 text-red-700 dark:bg-red-500/20 dark:text-red-400">
                                         <FontAwesomeIcon icon={faCircleXmark} className="size-3.5" />
                                     </div>
                                 </div>
-                                <div className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1.5">{stats.rejected}</div>
+                                <div className="text-2xl font-black text-red-700 dark:text-red-400 mt-1.5">{stats.rejected}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Ditolak dengan catatan</div>
                             </div>
                         </div>
@@ -379,19 +371,19 @@ export default function PklJournalIndex({
                                                     <td className="px-5 py-4">
                                                         <div className="space-y-1.5">
                                                             {jnl.status === 'validated' && (
-                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-[#D2F442]/20 text-[#181A20] dark:text-[#D2F442]">
-                                                                    <FontAwesomeIcon icon={faCircleCheck} className="size-3 text-emerald-600 dark:text-[#D2F442]" />
+                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-emerald-600/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                                                    <FontAwesomeIcon icon={faCircleCheck} className="size-3 text-emerald-700 dark:text-emerald-400" />
                                                                     <span>TERVALIDASI</span>
                                                                 </span>
                                                             )}
                                                             {jnl.status === 'pending' && (
-                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-amber-600/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
                                                                     <FontAwesomeIcon icon={faClock} className="size-3" />
                                                                     <span>MENUNGGU</span>
                                                                 </span>
                                                             )}
                                                             {jnl.status === 'rejected' && (
-                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                                                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-red-600/15 text-red-800 dark:bg-red-500/20 dark:text-red-300">
                                                                     <FontAwesomeIcon icon={faCircleXmark} className="size-3" />
                                                                     <span>PERLU REVISI</span>
                                                                 </span>
@@ -453,8 +445,8 @@ export default function PklJournalIndex({
                                             onClick={() => link.url && router.visit(link.url)}
                                             disabled={!link.url}
                                             className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${link.active
-                                                    ? 'bg-[#181A20] text-[#D2F442]'
-                                                    : 'hover:bg-muted/40 text-muted-foreground'
+                                                ? 'bg-[#181A20] text-[#D2F442]'
+                                                : 'hover:bg-muted/40 text-muted-foreground'
                                                 } ${!link.url ? 'opacity-40 cursor-not-allowed' : ''}`}
                                             dangerouslySetInnerHTML={{ __html: link.label }}
                                         />

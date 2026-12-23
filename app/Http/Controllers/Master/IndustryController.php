@@ -39,7 +39,8 @@ class IndustryController extends Controller
             })
             ->when($status === 'active', fn ($q) => $q->where('is_active', true))
             ->when($status === 'inactive', fn ($q) => $q->where('is_active', false))
-            ->withCount('pklApplications')
+            ->with(['supervisors.user'])
+            ->withCount(['pklApplications', 'supervisors'])
             ->latest()
             ->paginate(10)
             ->withQueryString();

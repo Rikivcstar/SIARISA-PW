@@ -16,6 +16,7 @@ use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -72,20 +73,43 @@ class HandleInertiaRequests extends Middleware
                 'short_name' => Setting::getValue('school_short_name', 'SMK IT Ar-Risalah'),
                 'system_name' => Setting::getValue('system_name', 'SIARISA'),
             ],
-            'counts' => [
-                'industries' => Industry::where('is_active', true)->count(),
-                'students' => Student::count(),
-                'teachers' => Teacher::count(),
-                'pending_pkl' => PklApplication::where('status', PklApplicationStatus::Submitted)->count(),
-                'pending_journals' => Journal::where('status', JournalStatus::Pending)->count(),
-                'pending_ppdb' => $user?->hasRole('admin')
-                    ? PpdbApplicant::where('status', PpdbApplicantStatus::Verified)->count()
-                    : null,
-                'unassigned_accounts' => $user?->hasRole('admin')
-                    ? User::doesntHave('roles')->count()
-                    : null,
-            ],
+            'counts' => $this->resolveSidebarCounts($user),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * @return array<string, int|null>
+     */
+    private function resolveSidebarCounts(?User $user): array
+    {
+        if (! $user || ! $user->hasAnyRole(['admin', 'headmaster', 'teacher', 'industry_supervisor'])) {
+            return [
+                'industries' => null,
+                'students' => null,
+                'teachers' => null,
+                'pending_pkl' => null,
+                'pending_journals' => null,
+                'pending_ppdb' => null,
+                'unassigned_accounts' => null,
+            ];
+        }
+
+        $isAdmin = $user->hasRole('admin');
+        $cacheKey = 'sidebar_counts_'.($isAdmin ? 'admin' : 'staff');
+
+        return Cache::remember($cacheKey, now()->addSeconds(30), fn (): array => [
+            'industries' => Industry::where('is_active', true)->count(),
+            'students' => Student::count(),
+            'teachers' => Teacher::count(),
+            'pending_pkl' => PklApplication::where('status', PklApplicationStatus::Submitted)->count(),
+            'pending_journals' => Journal::where('status', JournalStatus::Pending)->count(),
+            'pending_ppdb' => $isAdmin
+                ? PpdbApplicant::where('status', PpdbApplicantStatus::Verified)->count()
+                : null,
+            'unassigned_accounts' => $isAdmin
+                ? User::doesntHave('roles')->count()
+                : null,
+        ]);
     }
 }

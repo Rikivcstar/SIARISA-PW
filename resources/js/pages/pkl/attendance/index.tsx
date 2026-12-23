@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PanelBanner } from '@/components/panel-banner';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
 import { formatDateIndo } from '@/lib/utils';
 
@@ -349,39 +350,33 @@ export default function PklAttendanceIndex({
 
             <div className="flex flex-col gap-6 p-4 md:p-6 w-full">
                 {/* Header Banner Siswa */}
-                <div className="relative overflow-hidden rounded-3xl bg-[#181A20] text-white p-6 md:p-8 shadow-sm border border-[#232730]">
-                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#D2F442]/20 text-[#D2F442] border border-[#D2F442]/30 mb-3">
-                                Tahun Ajaran {activeYear?.name || '2026/2027'}
-                            </span>
-                            <h1 className="text-2xl md:text-3xl font-black tracking-tight">
-                                Absensi Harian PKL
-                            </h1>
-                            <p className="mt-1 text-xs md:text-sm text-white/70 font-medium">
-                                Catat waktu kedatangan dan kepulangan Anda di tempat praktik industri setiap hari kerja.
-                            </p>
+                <PanelBanner>
+                    <div>
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#D2F442] mb-3">
+                            Tahun Ajaran {activeYear?.name || '2026/2027'}
+                        </span>
+                        <h1 className="text-2xl md:text-3xl font-black tracking-tight">
+                            Absensi Harian PKL
+                        </h1>
+                        <p className="mt-1 text-xs md:text-sm text-white/80 font-medium">
+                            Catat waktu kedatangan dan kepulangan Anda di tempat praktik industri setiap hari kerja.
+                        </p>
 
-                            {application?.industry && (
-                                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                                    <span className="font-extrabold text-[#D2F442]">
-                                        {application.industry.name}
-                                    </span>
-                                    <span className="text-white/40">•</span>
-                                    <span className="text-white/80">{application.industry.city || 'Mitra DUDI'}</span>
-                                    <span className="text-white/40">•</span>
-                                    <span className="px-2 py-0.5 rounded bg-white/10 text-white font-bold">
-                                        {formatDateIndo(application.start_date)} s/d {formatDateIndo(application.end_date)}
-                                    </span>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="hidden sm:flex size-16 items-center justify-center rounded-2xl bg-[#D2F442] text-[#181A20] font-black shadow-lg">
-                            <FontAwesomeIcon icon={faCalendarCheck} className="size-8" />
-                        </div>
+                        {application?.industry && (
+                            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                                <span className="font-extrabold text-[#D2F442]">
+                                    {application.industry.name}
+                                </span>
+                                <span className="text-white/50">•</span>
+                                <span className="text-white/90">{application.industry.city || 'Mitra DUDI'}</span>
+                                <span className="text-white/50">•</span>
+                                <span className="px-2 py-0.5 rounded bg-white/15 text-white font-bold backdrop-blur-xs">
+                                    {formatDateIndo(application.start_date)} s/d {formatDateIndo(application.end_date)}
+                                </span>
+                            </div>
+                        )}
                     </div>
-                </div>
+                </PanelBanner>
 
                 {/* JIKA BELUM ADA TEMPAT PKL APPROVED */}
                 {!application && (
@@ -464,26 +459,26 @@ export default function PklAttendanceIndex({
                                         <div className="flex flex-wrap items-center gap-3">
                                             {/* Badge Status */}
                                             {todayAttendance.status === 'present' && (
-                                                <div className="px-4 py-2 rounded-2xl bg-[#D2F442]/20 border border-[#D2F442]/40 text-[#181A20] dark:text-[#D2F442] font-black text-xs flex items-center gap-2">
-                                                    <FontAwesomeIcon icon={faCircleCheck} className="size-4 text-emerald-600 dark:text-[#D2F442]" />
+                                                <div className="px-4 py-2 rounded-2xl bg-emerald-600/15 border border-emerald-700/30 text-emerald-800 dark:bg-emerald-500/20 dark:border-emerald-500/30 dark:text-emerald-300 font-black text-xs flex items-center gap-2">
+                                                    <FontAwesomeIcon icon={faCircleCheck} className="size-4 text-emerald-700 dark:text-emerald-400" />
                                                     <span>HADIR HARI INI</span>
                                                 </div>
                                             )}
                                             {todayAttendance.status === 'permission' && (
-                                                <div className="px-4 py-2 rounded-2xl bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 font-black text-xs flex items-center gap-2">
-                                                    <FontAwesomeIcon icon={faCalendarDays} className="size-4" />
+                                                <div className="px-4 py-2 rounded-2xl bg-slate-600/15 border border-slate-700/30 text-slate-800 dark:bg-slate-500/20 dark:border-slate-500/30 dark:text-slate-200 font-black text-xs flex items-center gap-2">
+                                                    <FontAwesomeIcon icon={faCalendarDays} className="size-4 text-slate-700 dark:text-slate-300" />
                                                     <span>IZIN</span>
                                                 </div>
                                             )}
                                             {todayAttendance.status === 'sick' && (
-                                                <div className="px-4 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-black text-xs flex items-center gap-2">
-                                                    <FontAwesomeIcon icon={faCircleExclamation} className="size-4" />
+                                                <div className="px-4 py-2 rounded-2xl bg-amber-600/15 border border-amber-700/30 text-amber-800 dark:bg-amber-500/20 dark:border-amber-500/30 dark:text-amber-300 font-black text-xs flex items-center gap-2">
+                                                    <FontAwesomeIcon icon={faCircleExclamation} className="size-4 text-amber-700 dark:text-amber-400" />
                                                     <span>SAKIT</span>
                                                 </div>
                                             )}
                                             {todayAttendance.status === 'absent' && (
-                                                <div className="px-4 py-2 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-black text-xs flex items-center gap-2">
-                                                    <FontAwesomeIcon icon={faCircleXmark} className="size-4" />
+                                                <div className="px-4 py-2 rounded-2xl bg-red-600/15 border border-red-700/30 text-red-800 dark:bg-red-500/20 dark:border-red-500/30 dark:text-red-300 font-black text-xs flex items-center gap-2">
+                                                    <FontAwesomeIcon icon={faCircleXmark} className="size-4 text-red-700 dark:text-red-400" />
                                                     <span>ALPA</span>
                                                 </div>
                                             )}
@@ -500,8 +495,8 @@ export default function PklAttendanceIndex({
                                                             : `Check-Out baru dapat dilakukan mulai pukul ${checkOutStartTime} WIB`
                                                     }
                                                     className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-xs transition-all shadow-xs ${isCheckOutAllowed
-                                                            ? 'bg-[#181A20] text-[#D2F442] hover:bg-[#202229] cursor-pointer'
-                                                            : 'bg-muted text-muted-foreground border border-border opacity-70 cursor-not-allowed'
+                                                        ? 'bg-[#181A20] text-[#D2F442] hover:bg-[#202229] cursor-pointer'
+                                                        : 'bg-muted text-muted-foreground border border-border opacity-70 cursor-not-allowed'
                                                         }`}
                                                 >
                                                     <FontAwesomeIcon icon={faRightFromBracket} className="size-3.5" />
@@ -552,10 +547,10 @@ export default function PklAttendanceIndex({
 
                         {/* STATISTIK KEHADIRAN BULANAN (KPI) */}
                         <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-slate-500/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-muted-foreground">Total Presensi</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                    <div className="text-[11px] font-black uppercase text-slate-600 dark:text-slate-400">Total Presensi</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-600/15 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300">
                                         <FontAwesomeIcon icon={faCalendarDays} className="size-3.5" />
                                     </div>
                                 </div>
@@ -563,57 +558,54 @@ export default function PklAttendanceIndex({
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Hari terekam</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-emerald-600/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-emerald-600 dark:text-[#D2F442]">Hadir</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#D2F442]/20 text-foreground dark:text-[#D2F442]">
+                                    <div className="text-[11px] font-black uppercase text-emerald-700 dark:text-emerald-400">Hadir</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400">
                                         <FontAwesomeIcon icon={faCircleCheck} className="size-3.5" />
                                     </div>
                                 </div>
-                                <div className="text-2xl font-black text-foreground mt-1.5 flex items-center gap-2">
-                                    <span>{stats.present}</span>
-                                    <span className="size-2 rounded-full bg-[#D2F442]" />
-                                </div>
+                                <div className="text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-1.5">{stats.present}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Hari kerja</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-blue-500/40 transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-slate-500/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-blue-600 dark:text-blue-400">Izin</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                                    <div className="text-[11px] font-black uppercase text-slate-700 dark:text-slate-300">Izin</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-600/15 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300">
                                         <FontAwesomeIcon icon={faClock} className="size-3.5" />
                                     </div>
                                 </div>
-                                <div className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1.5">{stats.permission}</div>
+                                <div className="text-2xl font-black text-slate-700 dark:text-slate-200 mt-1.5">{stats.permission}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Hari izin</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-amber-500/40 transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-amber-600/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-amber-600 dark:text-amber-400">Sakit</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                    <div className="text-[11px] font-black uppercase text-amber-700 dark:text-amber-400">Sakit</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-600/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">
                                         <FontAwesomeIcon icon={faCircleExclamation} className="size-3.5" />
                                     </div>
                                 </div>
-                                <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1.5">{stats.sick}</div>
+                                <div className="text-2xl font-black text-amber-700 dark:text-amber-400 mt-1.5">{stats.sick}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Dengan bukti</div>
                             </div>
 
-                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-rose-500/40 transition-colors">
+                            <div className="bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-red-600/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-rose-600 dark:text-rose-400">Alpa</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                                    <div className="text-[11px] font-black uppercase text-red-700 dark:text-red-400">Alpa</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-red-600/15 text-red-700 dark:bg-red-500/20 dark:text-red-400">
                                         <FontAwesomeIcon icon={faCircleXmark} className="size-3.5" />
                                     </div>
                                 </div>
-                                <div className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1.5">{stats.absent}</div>
+                                <div className="text-2xl font-black text-red-700 dark:text-red-400 mt-1.5">{stats.absent}</div>
                                 <div className="text-[10px] text-muted-foreground mt-0.5">Tanpa kabar</div>
                             </div>
 
-                            <div className="col-span-2 lg:col-span-1 bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-[#D2F442] transition-colors">
+                            <div className="col-span-2 lg:col-span-1 bg-card rounded-2xl p-4 border border-border shadow-xs hover:border-slate-500/50 transition-colors">
                                 <div className="flex items-center justify-between gap-2">
-                                    <div className="text-[11px] font-black uppercase text-muted-foreground">% Kehadiran</div>
-                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground">
+                                    <div className="text-[11px] font-black uppercase text-slate-600 dark:text-slate-400">% Kehadiran</div>
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-600/15 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300">
                                         <FontAwesomeIcon icon={faCalendarCheck} className="size-3.5" />
                                     </div>
                                 </div>
@@ -663,23 +655,23 @@ export default function PklAttendanceIndex({
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         {att.status === 'present' && (
-                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-[#D2F442]/20 text-[#181A20] dark:text-[#D2F442]">
+                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-emerald-600/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                                                                 <FontAwesomeIcon icon={faCheck} className="size-3" />
                                                                 Hadir
                                                             </span>
                                                         )}
                                                         {att.status === 'permission' && (
-                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-blue-500/15 text-blue-600 dark:text-blue-400">
+                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-slate-600/15 text-slate-800 dark:bg-slate-500/20 dark:text-slate-200">
                                                                 Izin
                                                             </span>
                                                         )}
                                                         {att.status === 'sick' && (
-                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-amber-600/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
                                                                 Sakit
                                                             </span>
                                                         )}
                                                         {att.status === 'absent' && (
-                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black bg-red-600/15 text-red-800 dark:bg-red-500/20 dark:text-red-300">
                                                                 Alpa
                                                             </span>
                                                         )}
@@ -765,8 +757,8 @@ export default function PklAttendanceIndex({
                                                 onClick={() => link.url && router.visit(link.url)}
                                                 disabled={!link.url}
                                                 className={`px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${link.active
-                                                        ? 'bg-[#181A20] text-[#D2F442]'
-                                                        : 'hover:bg-muted/40 text-muted-foreground'
+                                                    ? 'bg-[#181A20] text-[#D2F442]'
+                                                    : 'hover:bg-muted/40 text-muted-foreground'
                                                     } ${!link.url ? 'opacity-40 cursor-not-allowed' : ''}`}
                                                 dangerouslySetInnerHTML={{ __html: link.label }}
                                             />
