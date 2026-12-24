@@ -1,4 +1,5 @@
-import { Head, Link, usePage } from "@inertiajs/react";
+﻿import { Head, Link, usePage } from "@inertiajs/react";
+import { Award, BriefcaseBusiness, GraduationCap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Swiper as SwiperInstance } from "swiper";
 import { A11y, EffectFade, Pagination } from "swiper/modules";
@@ -37,6 +38,8 @@ import {
 import { dashboard, login, register } from "@/routes";
 import { apply } from "@/routes/ppdb";
 import { LayoutGrid, type LayoutGridCard } from "@/components/ui/layout-grid";
+import { FeatureSteps, type FeatureStep } from "@/components/ui/feature-section";
+import { Feature108, type Feature108Tab } from "@/components/ui/shadcnblocks-com-feature108";
 import DoodleCrewFooter, {
     type CrewMember,
 } from "@/components/ui/doodle-crew-footer";
@@ -172,30 +175,85 @@ const ppdbGuideCards: LayoutGridCard[] = [
     },
 ];
 
-const features = [
+const featureTabs: Feature108Tab[] = [
     {
-        number: "01",
-        icon: faGraduationCap,
-        title: "PPDB Online Terintegrasi",
-        description:
-            "Pendaftaran calon siswa baru, unggah berkas persyaratan, pengumuman hasil seleksi, dan konversi otomatis menjadi data siswa aktif.",
-        tone: "bg-[#e8f276]",
+        value: "ppdb",
+        icon: <GraduationCap className="h-auto w-4 shrink-0" />,
+        label: "PPDB Online Terintegrasi",
+        content: {
+            badge: "Layanan 01 · PPDB",
+            title: "Pendaftaran calon siswa baru dalam satu portal.",
+            description:
+                "Pendaftaran calon siswa baru, unggah berkas persyaratan, pengumuman hasil seleksi, hingga konversi otomatis menjadi data siswa aktif tanpa input ulang.",
+            buttonText: "Daftar PPDB Sekarang",
+            buttonHref: "/register",
+            imageSrc:
+                "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80",
+            imageAlt: "Siswa mendaftar melalui portal PPDB SIARISA",
+        },
     },
     {
-        number: "02",
-        icon: faBriefcase,
-        title: "Monitoring & Jurnal PKL",
-        description:
-            "Pengajuan penempatan industri mitra, presensi harian siswa, logbook kegiatan, serta validasi langsung oleh Guru dan Pembimbing DUDI.",
-        tone: "bg-[#d6e9f6]",
+        value: "pkl",
+        icon: <BriefcaseBusiness className="h-auto w-4 shrink-0" />,
+        label: "Monitoring & Jurnal PKL",
+        content: {
+            badge: "Layanan 02 · PKL",
+            title: "Pantau presensi dan logbook kegiatan harian.",
+            description:
+                "Pengajuan penempatan industri mitra, absensi harian dengan foto & lokasi, jurnal kegiatan terstruktur, serta validasi langsung oleh Guru dan Pembimbing DUDI.",
+            buttonText: "Masuk Portal PKL",
+            buttonHref: "/login",
+            imageSrc:
+                "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80",
+            imageAlt: "Kegiatan praktik kerja lapangan di industri mitra",
+        },
     },
     {
-        number: "03",
-        icon: faAward,
-        title: "Asesmen & Sertifikat",
-        description:
-            "Penilaian gabungan pembimbing industri dan guru, lengkap dengan sertifikat PKL serta transkrip nilai resmi.",
-        tone: "bg-[#f5dfcc]",
+        value: "sertifikat",
+        icon: <Award className="h-auto w-4 shrink-0" />,
+        label: "Asesmen & Sertifikat",
+        content: {
+            badge: "Layanan 03 · Evaluasi",
+            title: "Penilaian transparan hingga sertifikat resmi.",
+            description:
+                "Penilaian gabungan pembimbing industri dan guru pembimbing sekolah, lengkap dengan rekapitulasi nilai, buku logbook, dan sertifikat PKL resmi.",
+            buttonText: "Cek Portal Siswa",
+            buttonHref: "/login",
+            imageSrc:
+                "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80",
+            imageAlt: "Evaluasi capaian PKL dan sertifikat resmi",
+        },
+    },
+];
+
+const pklJourneySteps: FeatureStep[] = [
+    {
+        step: "Langkah 01",
+        title: "Ajukan tempat PKL",
+        content:
+            "Siswa mengirim permohonan penempatan industri mitra dan memantau proses verifikasi berjenjang dari sekolah.",
+        image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=80",
+    },
+    {
+        step: "Langkah 02",
+        title: "Catat kegiatan harian",
+        content:
+            "Presensi harian dengan foto & lokasi serta jurnal kegiatan terstruktur tersimpan dalam satu portal selama masa praktik.",
+        image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1000&q=80",
+    },
+    {
+        step: "Langkah 03",
+        title: "Dapatkan bimbingan",
+        content:
+            "Guru pembimbing dan pembimbing industri dapat meninjau jurnal serta memantau perkembangan siswa secara berkala.",
+        image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=80",
+    },
+    {
+        step: "Langkah 04",
+        title: "Lihat hasil & sertifikat PKL",
+        content:
+            "Penilaian industri dan sekolah dirangkum otomatis sebagai nilai akhir, buku logbook, dan sertifikat resmi PKL.",
+        image: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=1000&q=80",
     },
 ];
 
@@ -233,7 +291,7 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title={`SIARISA â€” ${schoolName}`} />
+            <Head title={`SIARISA" ${schoolName}`} />
             <div className="landing-page min-h-screen bg-[#f5f5f1] text-[#171a20]">
                 <header
                     className={`fixed inset-x-0 top-0 z-30 border-b transition-all duration-300 ${hasScrolled ? "border-black/5 bg-[#f5f5f1]/85 text-[#171a20] shadow-sm backdrop-blur-xl" : "border-transparent bg-transparent text-white"}`}
@@ -243,15 +301,12 @@ export default function Welcome() {
                             href="#home"
                             className="flex min-w-0 items-center gap-3"
                         >
-                            <span
-                                className={`flex size-10 shrink-0 items-center justify-center rounded-2xl p-1 ${hasScrolled ? "bg-white shadow-xs ring-1 ring-black/10" : "bg-white/95 shadow-sm"}`}
-                            >
-                                <img
-                                    src="/images/logo-ar-risalah.png"
-                                    alt="Logo SMK IT Ar-Risalah Cariu"
-                                    className="size-8 object-contain"
-                                />
-                            </span>
+
+                            <img
+                                src="/images/logo-ar-risalah.png"
+                                alt="Logo SMK IT Ar-Risalah Cariu"
+                                className="w-11 object-contain"
+                            />
                             <span className="min-w-0">
                                 <span className="block text-sm font-black tracking-[0.16em]">
                                     SIARISA
@@ -669,130 +724,21 @@ export default function Welcome() {
                         <LayoutGrid cards={ppdbGuideCards} />
                     </section>
 
-                    <section
+                    <Feature108
                         id="layanan"
-                        className="mx-auto grid w-full max-w-7xl gap-10 px-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-end sm:px-8"
-                    >
-                        <div>
-                            <span className="landing-mono mb-4 inline-flex items-center gap-2 text-xs tracking-[0.14em] text-[#5d7422]">
-                                <span className="size-2 rounded-full bg-[#a9c82e]" />{" "}
-                                LAYANAN TERPADU Â· 01â€”03
-                            </span>
-                            <h2 className="landing-display max-w-xl text-5xl leading-[0.95] tracking-[-0.04em] sm:text-7xl">
-                                SATU LANGKAH,{" "}
-                                <span className="text-[#9a9ea4]">
-                                    LEBIH TERARAH.
-                                </span>
-                            </h2>
-                        </div>
-                        <p className="max-w-xl pb-1 text-sm leading-7 text-[#696d72] sm:text-base">
-                            Proses pendidikan dan administrasi sekolah terhubung
-                            dalam satu tempat yang mudah diakses siswa, guru,
-                            dan mitra industri.
-                        </p>
-                    </section>
+                        badge="Layanan Terpadu · 01 — 03"
+                        heading="Satu Langkah, Lebih Terarah."
+                        description="Proses pendidikan dan administrasi sekolah terhubung dalam satu tempat yang mudah diakses siswa, guru, dan mitra industri."
+                        tabs={featureTabs}
+                    />
 
-                    <section className="mx-auto grid w-full max-w-7xl gap-4 px-5 md:grid-cols-3 sm:px-8">
-                        {features.map((feature) => (
-                            <article
-                                key={feature.number}
-                                className="group flex min-h-[290px] flex-col rounded-[1.75rem] border border-black/[0.06] bg-white p-7 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/[0.06] sm:p-8"
-                            >
-                                <div className="flex items-start justify-between">
-                                    <span
-                                        className={`flex size-12 items-center justify-center rounded-2xl ${feature.tone} text-[#171a20]`}
-                                    >
-                                        <FontAwesomeIcon
-                                            icon={feature.icon}
-                                            className="size-5"
-                                        />
-                                    </span>
-                                    <span className="landing-mono text-sm text-[#a0a3a7]">
-                                        {feature.number} / 03
-                                    </span>
-                                </div>
-                                <h3 className="landing-display mt-10 text-3xl leading-tight tracking-[-0.025em]">
-                                    {feature.title}
-                                </h3>
-                                <p className="mt-3 text-sm leading-6 text-[#74777c]">
-                                    {feature.description}
-                                </p>
-                                <span className="mt-auto pt-6 text-xs font-bold uppercase tracking-[0.12em] text-[#697b31]">
-                                    Terhubung dalam SIARISA{" "}
-                                    <FontAwesomeIcon
-                                        icon={faArrowRight}
-                                        className="ml-1 size-3 transition-transform group-hover:translate-x-1"
-                                    />
-                                </span>
-                            </article>
-                        ))}
-                    </section>
-
-                    <section
+                    <FeatureSteps
                         id="layanan-pkl"
-                        className="mx-auto w-full max-w-7xl scroll-mt-24 px-5 sm:px-8"
-                    >
-                        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-                            <div>
-                                <span className="landing-mono mb-4 inline-flex items-center gap-2 text-xs tracking-[0.14em] text-[#5d7422]">
-                                    PRAKTIK KERJA LAPANGAN
-                                </span>
-                                <h2 className="landing-display max-w-2xl text-4xl leading-[0.98] tracking-[-0.035em] sm:text-6xl">
-                                    PENGALAMAN PKL, TERCATAT DARI HARI PERTAMA.
-                                </h2>
-                            </div>
-                            <p className="max-w-xl pb-1 text-sm leading-7 text-[#696d72] sm:text-base">
-                                SIARISA menyatukan pengajuan tempat praktik,
-                                kegiatan harian, pendampingan, hingga hasil PKL
-                                dalam alur yang bisa dipantau oleh siswa dan
-                                sekolah.
-                            </p>
-                        </div>
-
-                        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                            {[
-                                {
-                                    number: "01",
-                                    title: "Ajukan tempat PKL",
-                                    description:
-                                        "Siswa mengirim permohonan penempatan dan memantau proses verifikasi dari sekolah.",
-                                },
-                                {
-                                    number: "02",
-                                    title: "Catat kegiatan harian",
-                                    description:
-                                        "Presensi dan jurnal kegiatan tersimpan dalam satu portal selama masa praktik.",
-                                },
-                                {
-                                    number: "03",
-                                    title: "Dapatkan bimbingan",
-                                    description:
-                                        "Guru dan pembimbing industri dapat meninjau jurnal serta memantau perkembangan siswa.",
-                                },
-                                {
-                                    number: "04",
-                                    title: "Lihat hasil PKL",
-                                    description:
-                                        "Penilaian dirangkum sebagai nilai akhir dan sertifikat setelah proses asesmen selesai.",
-                                },
-                            ].map((step) => (
-                                <article
-                                    key={step.number}
-                                    className="flex min-h-[230px] flex-col rounded-[1.5rem] border border-black/[0.07] bg-white p-6 sm:p-7"
-                                >
-                                    <span className="landing-mono text-xs font-semibold tracking-[0.14em] text-[#819b24]">
-                                        LANGKAH {step.number}
-                                    </span>
-                                    <h3 className="mt-8 text-lg font-bold tracking-[-0.02em] text-[#171a20]">
-                                        {step.title}
-                                    </h3>
-                                    <p className="mt-3 text-sm leading-6 text-[#74777c]">
-                                        {step.description}
-                                    </p>
-                                </article>
-                            ))}
-                        </div>
-                    </section>
+                        features={pklJourneySteps}
+                        title="Pengalaman PKL, Tercatat dari Hari Pertama."
+                        subtitle="SIARISA menyatukan pengajuan tempat praktik, kegiatan harian, pendampingan, hingga hasil PKL dalam alur yang mudah dipantau."
+                        autoPlayInterval={4000}
+                    />
 
                     <section className="relative overflow-hidden bg-[#e9eee2]">
                         <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:items-center">
