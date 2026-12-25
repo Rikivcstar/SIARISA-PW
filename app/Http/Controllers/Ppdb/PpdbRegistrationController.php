@@ -14,23 +14,18 @@ use Illuminate\Support\Facades\Gate;
 class PpdbRegistrationController extends Controller
 {
     /**
-     * IN-01 / IN-02: Convert accepted applicant to student (daftar ulang).
+     * IN-01 / IN-02: Accepted applicant performs self-service daftar ulang.
      */
-    public function store(Request $request, PpdbApplicant $applicant, RegisterStudentFromApplicantAction $action): RedirectResponse
+    public function store(Request $request, RegisterStudentFromApplicantAction $action): RedirectResponse
     {
+        $applicant = PpdbApplicant::where('user_id', $request->user()->id)->firstOrFail();
+
         Gate::authorize('registerStudent', $applicant);
 
-        $validated = $request->validate([
-            'classroom_id' => ['nullable', 'integer', 'exists:classrooms,id'],
-            'nis' => ['nullable', 'string', 'max:30', 'unique:students,nis'],
-        ], [
-            'nis.unique' => 'NIS sudah digunakan oleh siswa lain.',
-        ]);
-
-        $student = $action->execute($applicant, $validated);
+        $student = $action->execute($applicant);
 
         return redirect()
-            ->route('ppdb.admin.index')
-            ->with('success', "Calon siswa {$applicant->full_name} berhasil didaftarkan ulang sebagai siswa (NIS: {$student->nis}).");
+            ->route('dashboard')
+            ->with('success', "Daftar ulang berhasil. Anda kini terdaftar sebagai siswa aktif dengan NIS: {$student->nis}.");
     }
 }

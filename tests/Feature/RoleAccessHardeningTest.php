@@ -65,4 +65,42 @@ test('headmaster can access monitoring routes in read-only capacity', function (
     $this->actingAs($headmaster)->get('/pkl/grades')->assertStatus(200);
     $this->actingAs($headmaster)->get('/ppdb/admin')->assertStatus(200);
     $this->actingAs($headmaster)->get('/ppdb/results')->assertStatus(200);
+    $this->actingAs($headmaster)->get('/ppdb/waves')->assertStatus(200);
+    $this->actingAs($headmaster)->get('/pkl/supervisor/grades')->assertStatus(200);
+    $this->actingAs($headmaster)->get('/pkl/industry/grades')->assertStatus(200);
+});
+
+test('non-management roles cannot access pkl reports or grade recaps', function (): void {
+    foreach (['teacher', 'student', 'industry_supervisor', 'applicant'] as $role) {
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        $this->actingAs($user)->get('/pkl/monitoring')->assertForbidden();
+        $this->actingAs($user)->get('/pkl/grades')->assertForbidden();
+    }
+});
+
+test('grading portals are isolated to their intended roles', function (): void {
+    $teacher = User::factory()->create();
+    $teacher->assignRole('teacher');
+
+    $industrySupervisor = User::factory()->create();
+    $industrySupervisor->assignRole('industry_supervisor');
+
+    $student = User::factory()->create();
+    $student->assignRole('student');
+
+    $applicant = User::factory()->create();
+    $applicant->assignRole('applicant');
+
+    $this->actingAs($teacher)->get('/pkl/supervisor/grades')->assertOk();
+    $this->actingAs($teacher)->get('/pkl/industry/grades')->assertForbidden();
+
+    $this->actingAs($industrySupervisor)->get('/pkl/industry/grades')->assertOk();
+    $this->actingAs($industrySupervisor)->get('/pkl/supervisor/grades')->assertForbidden();
+
+    $this->actingAs($student)->get('/pkl/supervisor/grades')->assertForbidden();
+    $this->actingAs($student)->get('/pkl/industry/grades')->assertForbidden();
+    $this->actingAs($applicant)->get('/pkl/supervisor/grades')->assertForbidden();
+    $this->actingAs($applicant)->get('/pkl/industry/grades')->assertForbidden();
 });

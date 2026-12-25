@@ -12,12 +12,12 @@ class PpdbApplicantPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'headmaster', 'teacher']);
+        return $user->hasAnyRole(['admin', 'headmaster']);
     }
 
     public function view(User $user, PpdbApplicant $applicant): bool
     {
-        if ($user->hasAnyRole(['admin', 'headmaster', 'teacher'])) {
+        if ($user->hasAnyRole(['admin', 'headmaster'])) {
             return true;
         }
 
@@ -56,6 +56,8 @@ class PpdbApplicantPolicy
 
     public function registerStudent(User $user, PpdbApplicant $applicant): bool
     {
-        return $user->hasRole('admin') && $applicant->isAccepted();
+        return $user->hasRole('applicant')
+            && $applicant->user_id === $user->id
+            && $applicant->isEligibleToRegister();
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,9 +26,11 @@ use Illuminate\Support\Carbon;
  * @property string|null $address
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read User $user
  */
 class Student extends Model
 {
+    /** @use HasFactory<Factory<Model>> */
     use HasFactory;
 
     protected $fillable = [
@@ -41,26 +45,41 @@ class Student extends Model
         'address',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Classroom, $this>
+     */
     public function classroom(): BelongsTo
     {
         return $this->belongsTo(Classroom::class);
     }
 
+    /**
+     * @return BelongsTo<Major, $this>
+     */
     public function major(): BelongsTo
     {
         return $this->belongsTo(Major::class);
     }
 
+    /**
+     * @return HasMany<PklApplication, $this>
+     */
     public function pklApplications(): HasMany
     {
         return $this->hasMany(PklApplication::class);
     }
 
+    /**
+     * @return HasOne<PklApplication, $this>
+     */
     public function activePklApplication(): HasOne
     {
         return $this->hasOne(PklApplication::class)->latestOfMany();
@@ -68,8 +87,10 @@ class Student extends Model
 
     /**
      * Scope to filter by status.
+     *
+     * @param  Builder<self>  $query
      */
-    public function scopeActive($query): void
+    public function scopeActive(Builder $query): void
     {
         $query->where('status', 'active');
     }

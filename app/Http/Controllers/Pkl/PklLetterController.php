@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\PklApplication;
 use App\Models\Setting;
+use App\Models\Teacher;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -170,7 +171,11 @@ class PklLetterController extends Controller
      */
     public function exportPdf(Request $request): Response
     {
-        abort_unless($request->user()?->hasAnyRole(['admin', 'headmaster', 'teacher']), 403);
+        $user = $request->user();
+        abort_unless($user?->hasAnyRole(['admin', 'headmaster', 'teacher']), 403);
+
+        $isTeacher = $user->hasRole('teacher');
+        $teacherId = $isTeacher ? Teacher::where('user_id', $user->id)->value('id') : null;
 
         $activeYear = AcademicYear::where('is_active', true)->first();
         $search = $request->string('search')->trim()->toString();
@@ -187,6 +192,15 @@ class PklLetterController extends Controller
                 'periodStage',
                 'supervisor.teacher.user',
             ])
+            ->when($isTeacher, function ($q) use ($teacherId): void {
+                if ($teacherId === null) {
+                    $q->whereRaw('1 = 0');
+
+                    return;
+                }
+
+                $q->whereHas('supervisor', fn ($supervisor) => $supervisor->where('teacher_id', $teacherId));
+            })
             ->when($activeYear, fn ($q) => $q->where('academic_year_id', $activeYear->id))
             ->when($status !== '', fn ($q) => $q->where('status', $status))
             ->when($industryId > 0, fn ($q) => $q->where('industry_id', $industryId))

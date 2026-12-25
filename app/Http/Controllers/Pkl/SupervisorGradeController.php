@@ -24,6 +24,8 @@ class SupervisorGradeController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
+        abort_unless($user?->hasAnyRole(['admin', 'headmaster', 'teacher']), 403);
+
         $teacher = Teacher::where('user_id', $user->id)->first();
         $activeYear = AcademicYear::where('is_active', true)->first();
 
@@ -38,8 +40,12 @@ class SupervisorGradeController extends Controller
                 'grade',
             ]);
 
-        if ($user->hasRole('teacher') && $teacher) {
-            $query->whereHas('supervisor', fn ($q) => $q->where('teacher_id', $teacher->id));
+        if ($user->hasRole('teacher')) {
+            if ($teacher) {
+                $query->whereHas('supervisor', fn ($q) => $q->where('teacher_id', $teacher->id));
+            } else {
+                $query->whereRaw('1 = 0');
+            }
         }
 
         if ($activeYear) {

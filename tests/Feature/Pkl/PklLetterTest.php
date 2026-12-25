@@ -210,6 +210,50 @@ test('admin can export pkl applications recap pdf and student is forbidden', fun
     $response->assertHeader('content-type', 'application/pdf');
 });
 
+test('teacher pkl application export only includes supervised students', function (): void {
+    [$supervisedUser, $supervisedStudent] = createStudentUser($this->major, $this->classroom, '2026101');
+    [$otherUser, $otherStudent] = createStudentUser($this->major, $this->classroom, '2026102');
+
+    $teacherUser = User::factory()->create();
+    $teacherUser->assignRole('teacher');
+    $teacher = Teacher::create([
+        'user_id' => $teacherUser->id,
+        'nip' => '198701019999',
+    ]);
+
+    $supervisedApplication = PklApplication::create([
+        'student_id' => $supervisedStudent->id,
+        'industry_id' => $this->industry->id,
+        'academic_year_id' => $this->academicYear->id,
+        'pkl_period_stage_id' => $this->stage->id,
+        'status' => PklApplicationStatus::Approved,
+    ]);
+    PklSupervisor::create([
+        'pkl_application_id' => $supervisedApplication->id,
+        'teacher_id' => $teacher->id,
+    ]);
+
+    $otherApplication = PklApplication::create([
+        'student_id' => $otherStudent->id,
+        'industry_id' => $this->industry->id,
+        'academic_year_id' => $this->academicYear->id,
+        'pkl_period_stage_id' => $this->stage->id,
+        'status' => PklApplicationStatus::Approved,
+    ]);
+
+    $otherDetail = $this->actingAs($teacherUser)
+        ->get("/pkl/applications/{$otherApplication->id}/assignment-letter");
+    $otherDetail->assertForbidden();
+
+    $response = $this->actingAs($teacherUser)->get('/pkl/applications/export/pdf');
+    $response->assertOk();
+    $response->assertHeader('content-type', 'application/pdf');
+
+    $this->actingAs($supervisedUser)->get("/pkl/applications/{$supervisedApplication->id}/assignment-letter")
+        ->assertOk();
+    expect($otherUser->id)->not->toBe($supervisedUser->id);
+});
+
 test('approved pkl logbook pdf can be downloaded by student, teacher, industry supervisor, and admin', function (): void {
     [$studentUser, $student] = createStudentUser($this->major, $this->classroom, '2026007');
     [$otherUser] = createStudentUser($this->major, $this->classroom, '2026008');

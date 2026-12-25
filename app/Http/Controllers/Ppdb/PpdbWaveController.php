@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Ppdb;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Ppdb\StorePpdbWaveRequest;
-use App\Models\PpdbApplicant;
 use App\Models\PpdbWave;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +16,7 @@ class PpdbWaveController extends Controller
 {
     public function index(): Response
     {
-        Gate::authorize('viewAny', \App\Models\PpdbApplicant::class);
+        Gate::authorize('viewAny', PpdbWave::class);
 
         $waves = PpdbWave::withCount('applicants')
             ->latest()
@@ -30,7 +29,7 @@ class PpdbWaveController extends Controller
 
     public function store(StorePpdbWaveRequest $request): RedirectResponse
     {
-        Gate::authorize('viewAny', \App\Models\PpdbApplicant::class);
+        Gate::authorize('create', PpdbWave::class);
 
         PpdbWave::create($request->validated());
 
@@ -39,7 +38,7 @@ class PpdbWaveController extends Controller
 
     public function update(StorePpdbWaveRequest $request, PpdbWave $wave): RedirectResponse
     {
-        Gate::authorize('viewAny', \App\Models\PpdbApplicant::class);
+        Gate::authorize('update', $wave);
 
         $wave->update($request->validated());
 
@@ -48,7 +47,7 @@ class PpdbWaveController extends Controller
 
     public function destroy(PpdbWave $wave): RedirectResponse
     {
-        Gate::authorize('viewAny', \App\Models\PpdbApplicant::class);
+        Gate::authorize('delete', $wave);
 
         $wave->delete();
 
@@ -57,7 +56,7 @@ class PpdbWaveController extends Controller
 
     public function toggleActive(PpdbWave $wave): RedirectResponse
     {
-        Gate::authorize('viewAny', \App\Models\PpdbApplicant::class);
+        Gate::authorize('update', $wave);
 
         // Deactivate all, then toggle this one
         if (! $wave->is_active) {

@@ -9,22 +9,24 @@ use App\Enums\JournalStatus;
 use App\Enums\PklApplicationStatus;
 use App\Exports\PklMonitoringExport;
 use App\Http\Controllers\Controller;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Models\AcademicYear;
+use App\Models\Attendance;
 use App\Models\Classroom;
 use App\Models\Industry;
+use App\Models\Journal;
 use App\Models\Major;
 use App\Models\PklApplication;
-use App\Models\Attendance;
-use App\Models\Journal;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PklMonitoringController extends Controller
 {
     public function index(Request $request): Response
     {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'headmaster']), 403);
+
         $activeYear = AcademicYear::where('is_active', true)->first();
 
         $search = $request->input('search');

@@ -6,6 +6,9 @@ namespace App\Models;
 
 use App\Enums\PklApplicationStatus;
 use App\Enums\PklPlacementStage;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,9 +31,14 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $rejection_reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Student $student
+ * @property-read PklSupervisor|null $supervisor
+ * @property-read PklReport|null $report
+ * @property-read Collection<int, Visit> $visits
  */
 class PklApplication extends Model
 {
+    /** @use HasFactory<Factory<Model>> */
     use HasFactory, LogsActivity;
 
     public function getActivitylogOptions(): LogOptions
@@ -66,52 +74,98 @@ class PklApplication extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Student, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /**
+     * @return BelongsTo<Industry, $this>
+     */
     public function industry(): BelongsTo
     {
         return $this->belongsTo(Industry::class);
     }
 
+    /**
+     * @return BelongsTo<AcademicYear, $this>
+     */
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
     }
 
+    /**
+     * @return BelongsTo<PklPeriodStage, $this>
+     */
     public function periodStage(): BelongsTo
     {
         return $this->belongsTo(PklPeriodStage::class, 'pkl_period_stage_id');
     }
 
+    /**
+     * @return HasOne<PklSupervisor, $this>
+     */
     public function supervisor(): HasOne
     {
         return $this->hasOne(PklSupervisor::class);
     }
 
+    /**
+     * @return HasMany<Journal, $this>
+     */
     public function journals(): HasMany
     {
         return $this->hasMany(Journal::class);
     }
 
+    /**
+     * @return HasMany<Attendance, $this>
+     */
     public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);
     }
 
+    /**
+     * @return HasOne<PklGrade, $this>
+     */
     public function grade(): HasOne
     {
         return $this->hasOne(PklGrade::class);
     }
 
+    /**
+     * @return HasOne<PklReport, $this>
+     */
+    public function report(): HasOne
+    {
+        return $this->hasOne(PklReport::class);
+    }
+
+    /**
+     * @return HasMany<Visit, $this>
+     */
+    public function visits(): HasMany
+    {
+        return $this->hasMany(Visit::class);
+    }
+
+    /**
+     * @return HasMany<PklPlacementApproval, $this>
+     */
     public function placementApprovals(): HasMany
     {
         return $this->hasMany(PklPlacementApproval::class)->with('approver')->orderBy('id');
     }
 
-    public function scopeApproved($query): void
+    /**
+     * @param  Builder<self>  $query
+     */
+    public function scopeApproved(Builder $query): void
     {
         $query->where('status', PklApplicationStatus::Approved);
     }

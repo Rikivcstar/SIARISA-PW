@@ -14,6 +14,7 @@ import {
     faClockRotateLeft,
     faGaugeHigh,
     faGear,
+    faGraduationCap,
     faLayerGroup,
     faSchool,
     faUserCheck,
@@ -105,6 +106,11 @@ export function AppSidebar() {
             badge: counts?.industries ?? 0,
         },
         {
+            title: 'Data Jurusan',
+            href: '/master/majors',
+            icon: faGraduationCap,
+        },
+        {
             title: 'Tahun Ajaran & Kelas',
             href: '/master/academic-years',
             icon: faSchool,
@@ -134,18 +140,34 @@ export function AppSidebar() {
             title: 'Pengajuan & Penempatan',
             href: '/pkl/applications',
             icon: faBriefcase,
-            badge: counts?.pending_pkl && counts.pending_pkl > 0 ? counts.pending_pkl : null,
+            badge:
+                counts?.pending_pkl && counts.pending_pkl > 0
+                    ? counts.pending_pkl
+                    : null,
         },
         {
             title: 'Rekap Presensi & Jurnal',
             href: '/pkl/monitoring',
             icon: faBookOpenReader,
-            badge: counts?.pending_journals && counts.pending_journals > 0 ? counts.pending_journals : null,
+            badge:
+                counts?.pending_journals && counts.pending_journals > 0
+                    ? counts.pending_journals
+                    : null,
         },
         {
             title: 'Rekap Nilai PKL',
             href: '/pkl/grades',
             icon: faAward,
+        },
+        {
+            title: 'Laporan Akhir PKL',
+            href: '/pkl/reports',
+            icon: faClipboardList,
+        },
+        {
+            title: 'Kunjungan Monitoring',
+            href: '/pkl/supervisor/visits',
+            icon: faUserCheck,
         },
     ];
 
@@ -165,6 +187,11 @@ export function AppSidebar() {
             title: 'Jurnal Kegiatan',
             href: '/pkl/journal',
             icon: faBookOpenReader,
+        },
+        {
+            title: 'Laporan Akhir PKL',
+            href: '/pkl/reports',
+            icon: faClipboardList,
         },
         {
             title: 'Nilai & Sertifikat',
@@ -194,6 +221,16 @@ export function AppSidebar() {
             title: 'Penilaian Pembimbing',
             href: '/pkl/supervisor/grades',
             icon: faAward,
+        },
+        {
+            title: 'Kunjungan Monitoring',
+            href: '/pkl/supervisor/visits',
+            icon: faUserCheck,
+        },
+        {
+            title: 'Laporan Akhir PKL',
+            href: '/pkl/reports',
+            icon: faClipboardList,
         },
     ];
 
@@ -232,7 +269,10 @@ export function AppSidebar() {
             title: 'Daftar Pendaftar',
             href: '/ppdb/admin',
             icon: faClipboardList,
-            badge: counts?.pending_ppdb && counts.pending_ppdb > 0 ? counts.pending_ppdb : null,
+            badge:
+                counts?.pending_ppdb && counts.pending_ppdb > 0
+                    ? counts.pending_ppdb
+                    : null,
         },
         {
             title: 'Pengumuman Hasil',
@@ -267,29 +307,38 @@ export function AppSidebar() {
                             asChild
                             isActive={active}
                             tooltip={{ children: item.title }}
-                            className="data-[active=true]:bg-[#D2F442] data-[active=true]:text-[#16181D] data-[active=true]:font-bold data-[active=true]:shadow-xs hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-sidebar-foreground/80 font-medium transition-colors"
+                            className="font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-[#D2F442] data-[active=true]:font-bold data-[active=true]:text-[#16181D] data-[active=true]:shadow-xs"
                         >
-                            <Link href={item.href} prefetch title={item.title} className="flex w-full min-w-0 items-center gap-2">
+                            <Link
+                                href={item.href}
+                                prefetch
+                                title={item.title}
+                                className="flex w-full min-w-0 items-center gap-2"
+                            >
                                 <FontAwesomeIcon
                                     icon={item.icon}
-                                    className={`size-4 shrink-0 transition-colors ${active
-                                        ? 'text-[#16181D]'
-                                        : 'text-sidebar-foreground/70 group-hover/menu-button:text-sidebar-accent-foreground'
-                                        }`}
+                                    className={`size-4 shrink-0 transition-colors ${
+                                        active
+                                            ? 'text-[#16181D]'
+                                            : 'text-sidebar-foreground/70 group-hover/menu-button:text-sidebar-accent-foreground'
+                                    }`}
                                 />
-                                <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                                {item.badge !== undefined && item.badge !== null && (
-                                    <span
-                                        aria-label={`${item.title}: ${item.badge}`}
-                                        className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-extrabold tabular-nums text-[#16181D] shadow-sm transition-colors group-data-[collapsible=icon]:hidden ${
-                                            active
-                                                ? 'border border-[#16181D]/10 bg-[#B9D930]'
-                                                : 'bg-[#D2F442] dark:bg-[#D2F442]'
-                                        }`}
-                                    >
-                                        {item.badge}
-                                    </span>
-                                )}
+                                <span className="min-w-0 flex-1 truncate">
+                                    {item.title}
+                                </span>
+                                {item.badge !== undefined &&
+                                    item.badge !== null && (
+                                        <span
+                                            aria-label={`${item.title}: ${item.badge}`}
+                                            className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-extrabold text-[#16181D] tabular-nums shadow-sm transition-colors group-data-[collapsible=icon]:hidden ${
+                                                active
+                                                    ? 'border border-[#16181D]/10 bg-[#B9D930]'
+                                                    : 'bg-[#D2F442] dark:bg-[#D2F442]'
+                                            }`}
+                                        >
+                                            {item.badge}
+                                        </span>
+                                    )}
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -302,7 +351,7 @@ export function AppSidebar() {
     const renderGroup = (
         sectionKey: string,
         label: string,
-        items: NavItemWithBadge[]
+        items: NavItemWithBadge[],
     ) => {
         if (items.length === 0) return null;
         const isOpen = openSections[sectionKey] ?? true;
@@ -313,10 +362,10 @@ export function AppSidebar() {
                     <button
                         type="button"
                         onClick={() => toggleSection(sectionKey)}
-                        className="flex w-full items-center justify-between px-2 py-1 text-xs font-bold uppercase tracking-wider text-sidebar-foreground/60 hover:text-sidebar-foreground transition-colors cursor-pointer group-data-[collapsible=icon]:hidden group/header"
+                        className="group/header flex w-full cursor-pointer items-center justify-between px-2 py-1 text-xs font-bold tracking-wider text-sidebar-foreground/60 uppercase transition-colors group-data-[collapsible=icon]:hidden hover:text-sidebar-foreground"
                     >
                         <span>{label}</span>
-                        <span className="flex size-5 items-center justify-center rounded-md text-sidebar-foreground/40 group-hover/header:text-sidebar-foreground group-hover/header:bg-sidebar-accent transition-colors">
+                        <span className="flex size-5 items-center justify-center rounded-md text-sidebar-foreground/40 transition-colors group-hover/header:bg-sidebar-accent group-hover/header:text-sidebar-foreground">
                             <FontAwesomeIcon
                                 icon={isOpen ? faChevronUp : faChevronDown}
                                 className="size-2.5 transition-transform duration-200"
@@ -325,11 +374,7 @@ export function AppSidebar() {
                     </button>
                 </SidebarGroupLabel>
 
-                {isOpen && (
-                    <div className="mt-1">
-                        {renderNavItems(items)}
-                    </div>
-                )}
+                {isOpen && <div className="mt-1">{renderNavItems(items)}</div>}
             </SidebarGroup>
         );
     };
@@ -344,7 +389,11 @@ export function AppSidebar() {
             <SidebarHeader className="border-b border-sidebar-border/40">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="hover:bg-transparent"
+                        >
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>
@@ -357,25 +406,36 @@ export function AppSidebar() {
             <SidebarContent className="gap-1 py-2">
                 {/* Menu Utama */}
                 <SidebarGroup className="px-2 py-1">
-                    <SidebarGroupLabel className="text-sidebar-foreground/60 font-bold text-xs uppercase tracking-wider px-2">
+                    <SidebarGroupLabel className="px-2 text-xs font-bold tracking-wider text-sidebar-foreground/60 uppercase">
                         Utama
                     </SidebarGroupLabel>
-                    <div className="mt-1">
-                        {renderNavItems(mainItems)}
-                    </div>
+                    <div className="mt-1">{renderNavItems(mainItems)}</div>
                 </SidebarGroup>
 
                 {/* Master Data (Collapsible) */}
                 {isAdmin && renderGroup('master', 'Master Data', masterItems)}
 
                 {/* Manajemen PKL (Collapsible) */}
-                {(isAdmin || isHeadmaster) && renderGroup('pkl-admin', 'Manajemen PKL', pklAdminItems)}
-                {isStudent && renderGroup('pkl-student', 'Kegiatan PKL', pklStudentItems)}
-                {isTeacher && renderGroup('pkl-teacher', 'Bimbingan PKL', pklTeacherItems)}
-                {isIndustry && renderGroup('pkl-industry', 'Evaluasi PKL', pklIndustryItems)}
+                {(isAdmin || isHeadmaster) &&
+                    renderGroup('pkl-admin', 'Manajemen PKL', pklAdminItems)}
+                {isStudent &&
+                    renderGroup('pkl-student', 'Kegiatan PKL', pklStudentItems)}
+                {isTeacher &&
+                    renderGroup(
+                        'pkl-teacher',
+                        'Bimbingan PKL',
+                        pklTeacherItems,
+                    )}
+                {isIndustry &&
+                    renderGroup(
+                        'pkl-industry',
+                        'Evaluasi PKL',
+                        pklIndustryItems,
+                    )}
 
                 {/* PPDB (Collapsible) */}
-                {isAdmin && renderGroup('ppdb', 'Manajemen PPDB', ppdbAdminItems)}
+                {isAdmin &&
+                    renderGroup('ppdb', 'Manajemen PPDB', ppdbAdminItems)}
                 {isHeadmaster &&
                     renderGroup('ppdb', 'Monitoring PPDB', [
                         {
@@ -389,7 +449,8 @@ export function AppSidebar() {
                             icon: faBullhorn,
                         },
                     ])}
-                {isApplicant && renderGroup('ppdb', 'Portal PPDB', ppdbApplicantItems)}
+                {isApplicant &&
+                    renderGroup('ppdb', 'Portal PPDB', ppdbApplicantItems)}
 
                 {/* Sistem & Pengaturan (Collapsible) */}
                 {(isAdmin || isHeadmaster) &&
@@ -400,7 +461,11 @@ export function AppSidebar() {
                                       title: 'Akun & Role',
                                       href: '/master/users',
                                       icon: faUsers,
-                                      badge: counts?.unassigned_accounts && counts.unassigned_accounts > 0 ? counts.unassigned_accounts : null,
+                                      badge:
+                                          counts?.unassigned_accounts &&
+                                          counts.unassigned_accounts > 0
+                                              ? counts.unassigned_accounts
+                                              : null,
                                   },
                                   {
                                       title: 'Pengaturan Sekolah',

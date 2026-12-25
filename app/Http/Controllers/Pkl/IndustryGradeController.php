@@ -24,6 +24,8 @@ class IndustryGradeController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
+        abort_unless($user?->hasAnyRole(['admin', 'headmaster', 'industry_supervisor']), 403);
+
         $industrySupervisor = IndustrySupervisor::where('user_id', $user->id)->first();
         $activeYear = AcademicYear::where('is_active', true)->first();
 
@@ -38,11 +40,15 @@ class IndustryGradeController extends Controller
                 'grade',
             ]);
 
-        if ($user->hasRole('industry_supervisor') && $industrySupervisor) {
-            $query->where(function ($q) use ($industrySupervisor) {
-                $q->where('industry_id', $industrySupervisor->industry_id)
-                    ->orWhereHas('supervisor', fn ($sub) => $sub->where('industry_supervisor_id', $industrySupervisor->id));
-            });
+        if ($user->hasRole('industry_supervisor')) {
+            if ($industrySupervisor) {
+                $query->where(function ($q) use ($industrySupervisor) {
+                    $q->where('industry_id', $industrySupervisor->industry_id)
+                        ->orWhereHas('supervisor', fn ($sub) => $sub->where('industry_supervisor_id', $industrySupervisor->id));
+                });
+            } else {
+                $query->whereRaw('1 = 0');
+            }
         }
 
         if ($activeYear) {

@@ -14,10 +14,11 @@ use App\Models\Student;
 use App\Models\User;
 use Database\Seeders\MajorSeeder;
 use Database\Seeders\RoleAndPermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->seed(RoleAndPermissionSeeder::class);
@@ -26,13 +27,13 @@ beforeEach(function (): void {
     Storage::fake('local');
 
     $this->wave = PpdbWave::create([
-        'name'       => 'Gelombang Test',
-        'quota_dkv'  => 10,
+        'name' => 'Gelombang Test',
+        'quota_dkv' => 10,
         'quota_mplb' => 10,
-        'quota_lps'  => 10,
-        'open_at'    => now()->subDay(),
-        'close_at'   => now()->addMonth(),
-        'is_active'  => true,
+        'quota_lps' => 10,
+        'open_at' => now()->subDay(),
+        'close_at' => now()->addMonth(),
+        'is_active' => true,
     ]);
 
     $this->admin = User::factory()->create();
@@ -55,12 +56,12 @@ test('admin can view ppdb waves index', function (): void {
 
 test('admin can create a ppdb wave', function (): void {
     $this->actingAs($this->admin)->post('/ppdb/waves', [
-        'name'       => 'Gelombang Baru',
-        'quota_dkv'  => 36,
+        'name' => 'Gelombang Baru',
+        'quota_dkv' => 36,
         'quota_mplb' => 36,
-        'quota_lps'  => 36,
-        'open_at'    => now()->addDays(5)->toDateTimeLocalString(),
-        'close_at'   => now()->addMonths(2)->toDateTimeLocalString(),
+        'quota_lps' => 36,
+        'open_at' => now()->addDays(5)->toDateTimeLocalString(),
+        'close_at' => now()->addMonths(2)->toDateTimeLocalString(),
     ])->assertRedirect();
 
     $this->assertDatabaseHas('ppdb_waves', ['name' => 'Gelombang Baru']);
@@ -95,23 +96,23 @@ test('applicant can view their portal page', function (): void {
 
 test('applicant can save biodata', function (): void {
     $this->actingAs($this->applicantUser)->post('/ppdb/apply', [
-        'full_name'          => 'Ahmad Fauzi',
-        'nisn'               => '1234567890',
-        'birth_place'        => 'Bogor',
-        'birth_date'         => '2008-05-10',
-        'gender'             => 'male',
-        'religion'           => 'Islam',
-        'address'            => 'Jl. Merdeka No. 1',
-        'phone'              => '081234567890',
-        'parent_name'        => 'Fauzi Senior',
-        'parent_phone'       => '081234567891',
-        'origin_school'      => 'SMP N 1 Test',
-        'graduation_year'    => 2024,
-        'major_choice_1_id'  => $this->major->id,
+        'full_name' => 'Ahmad Fauzi',
+        'nisn' => '1234567890',
+        'birth_place' => 'Bogor',
+        'birth_date' => '2008-05-10',
+        'gender' => 'male',
+        'religion' => 'Islam',
+        'address' => 'Jl. Merdeka No. 1',
+        'phone' => '081234567890',
+        'parent_name' => 'Fauzi Senior',
+        'parent_phone' => '081234567891',
+        'origin_school' => 'SMP N 1 Test',
+        'graduation_year' => 2024,
+        'major_choice_1_id' => $this->major->id,
     ])->assertRedirect();
 
     $this->assertDatabaseHas('ppdb_applicants', [
-        'user_id'   => $this->applicantUser->id,
+        'user_id' => $this->applicantUser->id,
         'full_name' => 'Ahmad Fauzi',
     ]);
 });
@@ -139,7 +140,7 @@ test('applicant can upload a document even before saving biodata', function (): 
 
     $this->assertDatabaseHas('ppdb_documents', [
         'ppdb_applicant_id' => $applicant->id,
-        'type'              => 'kk',
+        'type' => 'kk',
     ]);
 });
 
@@ -175,11 +176,11 @@ test('document upload rejects files over 2MB', function (): void {
 
 test('applicant cannot submit without required documents', function (): void {
     $applicant = PpdbApplicant::create([
-        'user_id'            => $this->applicantUser->id,
-        'ppdb_wave_id'       => $this->wave->id,
-        'full_name'          => 'Ahmad',
-        'birth_date'         => '2008-01-01',
-        'major_choice_1_id'  => $this->major->id,
+        'user_id' => $this->applicantUser->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Ahmad',
+        'birth_date' => '2008-01-01',
+        'major_choice_1_id' => $this->major->id,
     ]);
 
     // No documents uploaded → submit should fail with validation error
@@ -189,27 +190,27 @@ test('applicant cannot submit without required documents', function (): void {
 
 test('applicant can submit when all required documents are uploaded', function (): void {
     $applicant = PpdbApplicant::create([
-        'user_id'           => $this->applicantUser->id,
-        'ppdb_wave_id'      => $this->wave->id,
-        'full_name'         => 'Ahmad',
-        'birth_date'        => '2008-01-01',
+        'user_id' => $this->applicantUser->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Ahmad',
+        'birth_date' => '2008-01-01',
         'major_choice_1_id' => $this->major->id,
     ]);
 
     foreach (['kk', 'akta', 'ijazah_skl', 'foto'] as $type) {
         PpdbDocument::create([
             'ppdb_applicant_id' => $applicant->id,
-            'type'              => $type,
-            'file_path'         => "ppdb/{$applicant->id}/{$type}.pdf",
-            'original_name'     => "{$type}.pdf",
-            'status'            => PpdbDocumentStatus::Pending,
+            'type' => $type,
+            'file_path' => "ppdb/{$applicant->id}/{$type}.pdf",
+            'original_name' => "{$type}.pdf",
+            'status' => PpdbDocumentStatus::Pending,
         ]);
     }
 
     $this->actingAs($this->applicantUser)->post('/ppdb/apply/submit')->assertRedirect();
 
     $this->assertDatabaseHas('ppdb_applicants', [
-        'id'     => $applicant->id,
+        'id' => $applicant->id,
         'status' => PpdbApplicantStatus::Verified->value,
     ]);
 });
@@ -237,10 +238,10 @@ test('admin can verify a document', function (): void {
 
     $doc = PpdbDocument::create([
         'ppdb_applicant_id' => $applicant->id,
-        'type'              => 'kk',
-        'file_path'         => 'ppdb/test/kk.pdf',
-        'original_name'     => 'kk.pdf',
-        'status'            => PpdbDocumentStatus::Pending,
+        'type' => 'kk',
+        'file_path' => 'ppdb/test/kk.pdf',
+        'original_name' => 'kk.pdf',
+        'status' => PpdbDocumentStatus::Pending,
     ]);
 
     $this->actingAs($this->admin)
@@ -248,7 +249,7 @@ test('admin can verify a document', function (): void {
         ->assertRedirect();
 
     $this->assertDatabaseHas('ppdb_documents', [
-        'id'     => $doc->id,
+        'id' => $doc->id,
         'status' => PpdbDocumentStatus::Accepted->value,
     ]);
 });
@@ -266,14 +267,14 @@ test('admin can reject a document with notes', function (): void {
 
     $this->actingAs($this->admin)
         ->put("/ppdb/admin/documents/{$doc->id}/verify", [
-            'status'          => 'rejected',
+            'status' => 'rejected',
             'rejection_notes' => 'Dokumen buram, harap kirim ulang.',
         ])
         ->assertRedirect();
 
     $this->assertDatabaseHas('ppdb_documents', [
-        'id'              => $doc->id,
-        'status'          => PpdbDocumentStatus::Rejected->value,
+        'id' => $doc->id,
+        'status' => PpdbDocumentStatus::Rejected->value,
         'rejection_notes' => 'Dokumen buram, harap kirim ulang.',
     ]);
 });
@@ -318,21 +319,22 @@ test('admin can reject an applicant with notes', function (): void {
 // IN-01 / IN-02: Daftar Ulang → Konversi ke Siswa
 // ═══════════════════════════════════════════════════════════════════════
 
-test('IN-01: accepted applicant can be converted to student record', function (): void {
+test('IN-01: accepted applicant can self-register as student', function (): void {
     $applicant = PpdbApplicant::create([
-        'user_id'           => $this->applicantUser->id,
-        'ppdb_wave_id'      => $this->wave->id,
-        'full_name'         => 'Budi Santoso',
-        'nisn'              => '9876543210',
-        'phone'             => '0812345',
-        'address'           => 'Jl. Test',
+        'user_id' => $this->applicantUser->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Budi Santoso',
+        'nisn' => '9876543210',
+        'phone' => '0812345',
+        'address' => 'Jl. Test',
         'major_choice_1_id' => $this->major->id,
-        'status'            => PpdbApplicantStatus::Accepted,
+        'status' => PpdbApplicantStatus::Accepted,
     ]);
 
-    $this->actingAs($this->admin)
-        ->post("/ppdb/admin/{$applicant->id}/register-student")
-        ->assertRedirect('/ppdb/admin');
+    $this->actingAs($this->applicantUser)
+        ->post('/ppdb/apply/register')
+        ->assertRedirect('/dashboard')
+        ->assertSessionHas('success');
 
     // Applicant status becomes re_registered
     $this->assertDatabaseHas('ppdb_applicants', [
@@ -341,7 +343,7 @@ test('IN-01: accepted applicant can be converted to student record', function ()
 
     // Student record created with ppdb_applicant_id link
     $this->assertDatabaseHas('students', [
-        'user_id'           => $this->applicantUser->id,
+        'user_id' => $this->applicantUser->id,
         'ppdb_applicant_id' => $applicant->id,
     ]);
 
@@ -349,35 +351,62 @@ test('IN-01: accepted applicant can be converted to student record', function ()
     $this->applicantUser->refresh();
     expect($this->applicantUser->hasRole('student'))->toBeTrue();
     expect($this->applicantUser->hasRole('applicant'))->toBeFalse();
+
+    // Converted student can still print the registration proof
+    $this->actingAs($this->applicantUser)->get('/ppdb/apply/proof')->assertOk();
 });
 
-test('IN-02: converted student has ppdb_applicant_id populated', function (): void {
+test('IN-02: self-registered student has ppdb_applicant_id populated', function (): void {
     $applicant = PpdbApplicant::create([
-        'user_id'           => $this->applicantUser->id,
-        'ppdb_wave_id'      => $this->wave->id,
-        'full_name'         => 'Citra Dewi',
+        'user_id' => $this->applicantUser->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Citra Dewi',
         'major_choice_1_id' => $this->major->id,
-        'status'            => PpdbApplicantStatus::Accepted,
+        'status' => PpdbApplicantStatus::Accepted,
     ]);
 
-    $this->actingAs($this->admin)->post("/ppdb/admin/{$applicant->id}/register-student");
+    $this->actingAs($this->applicantUser)->post('/ppdb/apply/register');
 
     $student = Student::where('user_id', $this->applicantUser->id)->first();
     expect($student)->not->toBeNull();
     expect($student->ppdb_applicant_id)->toBe($applicant->id);
+    expect($student->classroom_id)->toBeNull();
 });
 
-test('admin cannot register student from non-accepted applicant', function (): void {
+test('applicant cannot self-register when not accepted', function (): void {
     $applicant = PpdbApplicant::create([
-        'user_id'      => $this->applicantUser->id,
+        'user_id' => $this->applicantUser->id,
         'ppdb_wave_id' => $this->wave->id,
-        'full_name'    => 'Denied',
-        'status'       => PpdbApplicantStatus::Verified,   // not accepted
+        'full_name' => 'Denied',
+        'status' => PpdbApplicantStatus::Verified,   // not accepted
+    ]);
+
+    $this->actingAs($this->applicantUser)
+        ->post('/ppdb/apply/register')
+        ->assertStatus(403);
+
+    $this->assertDatabaseMissing('students', [
+        'user_id' => $this->applicantUser->id,
+    ]);
+    expect($applicant->fresh()->status)->toBe(PpdbApplicantStatus::Verified);
+});
+
+test('admin conversion route is removed', function (): void {
+    $applicant = PpdbApplicant::create([
+        'user_id' => $this->applicantUser->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Admin Tidak Boleh',
+        'major_choice_1_id' => $this->major->id,
+        'status' => PpdbApplicantStatus::Accepted,
     ]);
 
     $this->actingAs($this->admin)
         ->post("/ppdb/admin/{$applicant->id}/register-student")
-        ->assertStatus(403);
+        ->assertNotFound();
+
+    $this->assertDatabaseMissing('students', [
+        'ppdb_applicant_id' => $applicant->id,
+    ]);
 });
 
 test('non-admin cannot access admin ppdb routes', function (): void {
@@ -386,6 +415,35 @@ test('non-admin cannot access admin ppdb routes', function (): void {
 
 test('non-admin cannot access ppdb waves management', function (): void {
     $this->actingAs($this->applicantUser)->get('/ppdb/waves')->assertStatus(403);
+});
+
+test('teacher cannot access ppdb applicant data or mutate waves', function (): void {
+    $teacher = User::factory()->create();
+    $teacher->assignRole('teacher');
+
+    $this->actingAs($teacher)->get('/ppdb/admin')->assertForbidden();
+    $this->actingAs($teacher)->get('/ppdb/waves')->assertForbidden();
+    $this->actingAs($teacher)->post('/ppdb/waves', [
+        'name' => 'Gelombang Tidak Sah',
+        'quota_dkv' => 10,
+        'quota_mplb' => 10,
+        'quota_lps' => 10,
+        'open_at' => now()->addDay()->toDateTimeLocalString(),
+        'close_at' => now()->addMonth()->toDateTimeLocalString(),
+    ])->assertForbidden();
+    $this->actingAs($teacher)->put("/ppdb/waves/{$this->wave->id}", [
+        'name' => 'Gelombang Diubah',
+        'quota_dkv' => 10,
+        'quota_mplb' => 10,
+        'quota_lps' => 10,
+        'open_at' => now()->subDay()->toDateTimeLocalString(),
+        'close_at' => now()->addMonth()->toDateTimeLocalString(),
+    ])->assertForbidden();
+    $this->actingAs($teacher)->post("/ppdb/waves/{$this->wave->id}/toggle-active")->assertForbidden();
+    $this->actingAs($teacher)->delete("/ppdb/waves/{$this->wave->id}")->assertForbidden();
+
+    $this->assertDatabaseMissing('ppdb_waves', ['name' => 'Gelombang Tidak Sah']);
+    $this->assertDatabaseHas('ppdb_waves', ['id' => $this->wave->id, 'name' => 'Gelombang Test', 'is_active' => true]);
 });
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -400,19 +458,19 @@ test('admin cannot accept applicant when major quota is full', function (): void
     $user1 = User::factory()->create();
     $user1->assignRole('applicant');
     PpdbApplicant::create([
-        'user_id'           => $user1->id,
-        'ppdb_wave_id'      => $this->wave->id,
-        'full_name'         => 'Pendaftar Pertama',
+        'user_id' => $user1->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Pendaftar Pertama',
         'major_choice_1_id' => $this->major->id,
-        'status'            => PpdbApplicantStatus::Accepted,
+        'status' => PpdbApplicantStatus::Accepted,
     ]);
 
     $applicant2 = PpdbApplicant::create([
-        'user_id'           => $this->applicantUser->id,
-        'ppdb_wave_id'      => $this->wave->id,
-        'full_name'         => 'Pendaftar Kedua',
+        'user_id' => $this->applicantUser->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Pendaftar Kedua',
         'major_choice_1_id' => $this->major->id,
-        'status'            => PpdbApplicantStatus::Verified,
+        'status' => PpdbApplicantStatus::Verified,
     ]);
 
     $this->actingAs($this->admin)
@@ -422,11 +480,11 @@ test('admin cannot accept applicant when major quota is full', function (): void
 
 test('applicant can download registration proof pdf', function (): void {
     PpdbApplicant::create([
-        'user_id'           => $this->applicantUser->id,
-        'ppdb_wave_id'      => $this->wave->id,
-        'full_name'         => 'Ahmad Fauzi',
+        'user_id' => $this->applicantUser->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Ahmad Fauzi',
         'major_choice_1_id' => $this->major->id,
-        'status'            => PpdbApplicantStatus::Verified,
+        'status' => PpdbApplicantStatus::Verified,
     ]);
 
     $response = $this->actingAs($this->applicantUser)->get('/ppdb/apply/proof');
@@ -448,59 +506,71 @@ test('guest can view dedicated ppdb login page', function (): void {
 
 test('applicant logging in via ppdb portal redirects to ppdb apply', function (): void {
     $user = User::factory()->create([
-        'email'    => 'ppdb-login-test@example.com',
+        'email' => 'ppdb-login-test@example.com',
         'password' => bcrypt('password123'),
     ]);
     $user->assignRole('applicant');
 
     $response = $this->post('/login', [
-        'email'    => 'ppdb-login-test@example.com',
+        'email' => 'ppdb-login-test@example.com',
         'password' => 'password123',
-        'portal'   => 'ppdb',
+        'portal' => 'ppdb',
     ]);
 
     $response->assertRedirect('/ppdb/apply');
 });
 
-test('admin can convert accepted ppdb applicant to active student with classroom and notification', function (): void {
+test('applicant cannot log in via pkl login portal', function (): void {
+    $user = User::factory()->create([
+        'email' => 'applicant-pkl-login@example.com',
+        'password' => bcrypt('password123'),
+    ]);
+    $user->assignRole('applicant');
+
+    $response = $this->post('/login', [
+        'email' => 'applicant-pkl-login@example.com',
+        'password' => 'password123',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+    $this->assertGuest();
+});
+
+test('self-registration assigns active student classroom and sends notification', function (): void {
     $year = AcademicYear::create([
-        'name'       => '2026/2027',
+        'name' => '2026/2027',
         'start_date' => '2026-07-01',
-        'end_date'   => '2027-06-30',
-        'is_active'  => true,
+        'end_date' => '2027-06-30',
+        'is_active' => true,
     ]);
     $classroom = Classroom::create([
-        'name'             => 'X DKV 1',
-        'major_id'         => $this->major->id,
+        'name' => 'X DKV 1',
+        'major_id' => $this->major->id,
         'academic_year_id' => $year->id,
     ]);
 
     $applicant = PpdbApplicant::create([
-        'user_id'           => $this->applicantUser->id,
-        'ppdb_wave_id'      => $this->wave->id,
-        'full_name'         => 'Calon Siswa Diterima',
-        'nisn'              => '0099887766',
+        'user_id' => $this->applicantUser->id,
+        'ppdb_wave_id' => $this->wave->id,
+        'full_name' => 'Calon Siswa Diterima',
+        'nisn' => '0099887766',
         'major_choice_1_id' => $this->major->id,
-        'status'            => PpdbApplicantStatus::Accepted,
+        'status' => PpdbApplicantStatus::Accepted,
     ]);
 
-    $this->actingAs($this->admin)
-        ->post("/ppdb/admin/{$applicant->id}/register-student", [
-            'classroom_id' => $classroom->id,
-            'nis'          => '20261001',
-        ])
-        ->assertRedirect(route('ppdb.admin.index'));
+    $this->actingAs($this->applicantUser)
+        ->post('/ppdb/apply/register')
+        ->assertRedirect('/dashboard');
 
     $applicant->refresh();
     expect($applicant->status)->toBe(PpdbApplicantStatus::ReRegistered);
 
     $this->assertDatabaseHas('students', [
-        'user_id'           => $this->applicantUser->id,
-        'nis'               => '20261001',
-        'classroom_id'      => $classroom->id,
-        'major_id'          => $this->major->id,
+        'user_id' => $this->applicantUser->id,
+        'classroom_id' => $classroom->id,
+        'major_id' => $this->major->id,
         'ppdb_applicant_id' => $applicant->id,
-        'status'            => 'active',
+        'status' => 'active',
     ]);
 
     $this->applicantUser->refresh();

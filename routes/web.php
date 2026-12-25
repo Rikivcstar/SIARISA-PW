@@ -1,15 +1,16 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Master\AcademicYearController;
 use App\Http\Controllers\Master\ActivityLogController;
 use App\Http\Controllers\Master\IndustryController;
 use App\Http\Controllers\Master\IndustrySupervisorController;
+use App\Http\Controllers\Master\MajorController;
 use App\Http\Controllers\Master\SettingController;
 use App\Http\Controllers\Master\StudentController;
 use App\Http\Controllers\Master\TeacherController;
 use App\Http\Controllers\Master\UserRoleController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Pkl\AttendanceController;
 use App\Http\Controllers\Pkl\IndustryGradeController;
 use App\Http\Controllers\Pkl\JournalController;
@@ -18,11 +19,13 @@ use App\Http\Controllers\Pkl\PklGradeController;
 use App\Http\Controllers\Pkl\PklLetterController;
 use App\Http\Controllers\Pkl\PklMonitoringController;
 use App\Http\Controllers\Pkl\PklPeriodController;
+use App\Http\Controllers\Pkl\ReportController;
 use App\Http\Controllers\Pkl\StudentCertificateController;
 use App\Http\Controllers\Pkl\SupervisorAttendanceController;
 use App\Http\Controllers\Pkl\SupervisorGradeController;
 use App\Http\Controllers\Pkl\SupervisorJournalController;
 use App\Http\Controllers\Pkl\SupervisorStudentController;
+use App\Http\Controllers\Pkl\VisitController;
 use App\Http\Controllers\Ppdb\PpdbAdminController;
 use App\Http\Controllers\Ppdb\PpdbApplicationController;
 use App\Http\Controllers\Ppdb\PpdbDocumentController;
@@ -58,6 +61,7 @@ Route::middleware(['auth'])->group(function () {
     // Master Data Routes
     Route::prefix('master')->name('master.')->group(function () {
         Route::resource('industries', IndustryController::class)->except(['create', 'edit', 'show']);
+        Route::resource('majors', MajorController::class)->except(['create', 'edit', 'show']);
         Route::post('industries/{industry}/supervisors', [IndustrySupervisorController::class, 'store'])
             ->name('industries.supervisors.store');
         Route::put('industry-supervisors/{industrySupervisor}', [IndustrySupervisorController::class, 'update'])
@@ -141,6 +145,18 @@ Route::middleware(['auth'])->group(function () {
         Route::put('supervisor/journals/{journal}/validate', [SupervisorJournalController::class, 'validateJournal'])->name('supervisor.journals.validate');
         Route::get('industry/journals', fn () => redirect()->route('pkl.supervisor.journals.index'))->name('industry.journals.index');
 
+        // Catatan Kunjungan Monitoring Guru
+        Route::get('supervisor/visits', [VisitController::class, 'index'])->name('supervisor.visits.index');
+        Route::post('supervisor/visits', [VisitController::class, 'store'])->name('supervisor.visits.store');
+        Route::put('supervisor/visits/{visit}', [VisitController::class, 'update'])->name('supervisor.visits.update');
+        Route::delete('supervisor/visits/{visit}', [VisitController::class, 'destroy'])->name('supervisor.visits.destroy');
+
+        // Laporan Akhir PKL
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::post('reports', [ReportController::class, 'store'])->name('reports.store');
+        Route::put('reports/{report}/review', [ReportController::class, 'review'])->name('reports.review');
+        Route::get('reports/{report}/download', [ReportController::class, 'download'])->name('reports.download');
+
         // Rekap Monitoring PKL (Admin & Koordinator)
         Route::get('monitoring', [PklMonitoringController::class, 'index'])->name('monitoring.index');
         Route::get('monitoring/export/excel', [PklMonitoringController::class, 'exportExcel'])->name('monitoring.export.excel');
@@ -182,12 +198,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('admin/{applicant}/proof', [PpdbAdminController::class, 'downloadProof'])->name('admin.proof');
         Route::put('admin/{applicant}/result', [PpdbAdminController::class, 'setResult'])->name('admin.set-result');
         Route::put('admin/documents/{document}/verify', [PpdbAdminController::class, 'verifyDocument'])->name('admin.verify-document');
-        Route::post('admin/{applicant}/register-student', [PpdbRegistrationController::class, 'store'])->name('admin.register-student');
 
         // Portal Calon Siswa (applicant role)
         Route::get('apply', [PpdbApplicationController::class, 'show'])->name('apply');
         Route::post('apply', [PpdbApplicationController::class, 'store'])->name('apply.store');
         Route::post('apply/submit', [PpdbApplicationController::class, 'submit'])->name('apply.submit');
+        Route::post('apply/register', [PpdbRegistrationController::class, 'store'])->name('apply.register');
         Route::get('apply/proof', [PpdbApplicationController::class, 'downloadProof'])->name('apply.proof');
         Route::post('apply/documents', [PpdbDocumentController::class, 'store'])->name('documents.store');
         Route::delete('apply/documents/{document}', [PpdbDocumentController::class, 'destroy'])->name('documents.destroy');

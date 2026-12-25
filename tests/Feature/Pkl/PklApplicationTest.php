@@ -170,6 +170,62 @@ test('admin can view all applications list and kpis', function (): void {
     $response->assertOk();
 });
 
+test('teacher only sees applications of supervised students', function (): void {
+    $teacherUser = User::factory()->create();
+    $teacherUser->assignRole('teacher');
+    $teacher = Teacher::create([
+        'user_id' => $teacherUser->id,
+        'nip' => '198001019999',
+    ]);
+
+    $supervisedUser = User::factory()->create();
+    $supervisedUser->assignRole('student');
+    $supervisedStudent = Student::create([
+        'user_id' => $supervisedUser->id,
+        'nis' => '90001',
+        'major_id' => $this->major->id,
+        'status' => 'active',
+    ]);
+
+    $otherUser = User::factory()->create();
+    $otherUser->assignRole('student');
+    $otherStudent = Student::create([
+        'user_id' => $otherUser->id,
+        'nis' => '90002',
+        'major_id' => $this->major->id,
+        'status' => 'active',
+    ]);
+
+    $supervisedApplication = PklApplication::create([
+        'student_id' => $supervisedStudent->id,
+        'industry_id' => $this->industry->id,
+        'academic_year_id' => $this->academicYear->id,
+        'pkl_period_stage_id' => $this->stage->id,
+        'status' => PklApplicationStatus::Submitted,
+    ]);
+
+    $otherApplication = PklApplication::create([
+        'student_id' => $otherStudent->id,
+        'industry_id' => $this->industry->id,
+        'academic_year_id' => $this->academicYear->id,
+        'pkl_period_stage_id' => $this->stage->id,
+        'status' => PklApplicationStatus::Submitted,
+    ]);
+
+    $supervisedApplication->supervisor()->create(['teacher_id' => $teacher->id]);
+
+    $this->actingAs($teacherUser)->get('/pkl/applications')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('pkl/applications/index')
+            ->where('applications.total', 1)
+            ->where('applications.data.0.id', $supervisedApplication->id)
+            ->where('kpi.total', 1)
+            ->where('students', []));
+
+    expect($otherApplication->id)->not->toBe($supervisedApplication->id);
+});
+
 test('admin verification sends a student application to headmaster approval', function (): void {
     $admin = User::factory()->create();
     $admin->assignRole('admin');

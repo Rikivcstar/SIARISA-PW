@@ -27,6 +27,7 @@ use App\Models\PklPeriod;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -113,6 +114,22 @@ class PklApplicationController extends Controller
         }
 
         // JIKA ADMIN / GURU / KEPSEK: Tampilkan Manajemen Penempatan PKL
+        $isTeacher = $user->hasRole('teacher');
+        $teacherId = $isTeacher ? Teacher::where('user_id', $user->id)->value('id') : null;
+        $scopeToSupervised = function (Builder $query) use ($isTeacher, $teacherId): void {
+            if (! $isTeacher) {
+                return;
+            }
+
+            if ($teacherId === null) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+
+            $query->whereHas('supervisor', fn ($supervisor) => $supervisor->where('teacher_id', $teacherId));
+        };
+
         $search = $request->string('search')->trim()->toString();
         $status = $request->string('status')->trim()->toString();
         $majorId = $request->integer('major_id');
@@ -143,9 +160,13 @@ class PklApplicationController extends Controller
                 })->orWhereHas('industry', fn ($ind) => $ind->where('name', 'like', "%{$search}%"));
             });
 
+        $scopeToSupervised($query);
+
         // Hitung metrik KPI
         $kpiBase = PklApplication::query()
             ->when($activeYear, fn ($q) => $q->where('academic_year_id', $activeYear->id));
+
+        $scopeToSupervised($kpiBase);
 
         $kpi = [
             'total' => (clone $kpiBase)->count(),
@@ -160,12 +181,15 @@ class PklApplicationController extends Controller
 
         $majors = Major::orderBy('code')->get(['id', 'name', 'code']);
         $industries = Industry::where('is_active', true)->orderBy('name')->get(['id', 'name', 'city']);
-        $teachers = Teacher::with('user')->get();
-        $industrySupervisors = IndustrySupervisor::with(['user', 'industry'])->get();
-        $students = Student::query()->where('status', 'active')
-            ->when($activeYear, fn ($query) => $query->whereDoesntHave('pklApplications', fn ($applications) => $applications
-                ->where('academic_year_id', $activeYear->id)->whereIn('status', ['submitted', 'approved'])))
-            ->with(['user', 'major'])->orderBy('nis')->get();
+        $canManagePlacement = $user->hasAnyRole(['admin', 'headmaster']);
+        $teachers = $canManagePlacement ? Teacher::with('user')->get() : collect();
+        $industrySupervisors = $canManagePlacement ? IndustrySupervisor::with(['user', 'industry'])->get() : collect();
+        $students = $canManagePlacement
+            ? Student::query()->where('status', 'active')
+                ->when($activeYear, fn ($query) => $query->whereDoesntHave('pklApplications', fn ($applications) => $applications
+                    ->where('academic_year_id', $activeYear->id)->whereIn('status', ['submitted', 'approved'])))
+                ->with(['user', 'major'])->orderBy('nis')->get()
+            : collect();
         $activePklPeriod = $activeYear
             ? PklPeriod::query()->where('academic_year_id', $activeYear->id)->where('status', PklPeriodStatus::Open)->with([
                 'stages' => fn ($stages) => $stages->whereDate('ends_on', '>=', today())->with([

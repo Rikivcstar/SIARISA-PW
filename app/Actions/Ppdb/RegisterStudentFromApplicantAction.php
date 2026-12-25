@@ -27,7 +27,7 @@ class RegisterStudentFromApplicantAction
     {
         return DB::transaction(function () use ($applicant, $options): Student {
             if ($applicant->student()->exists()) {
-                return $applicant->student;
+                return $applicant->student()->firstOrFail();
             }
 
             $user = $applicant->user;
@@ -37,8 +37,7 @@ class RegisterStudentFromApplicantAction
             $user->assignRole('student');
 
             // Determine the jurusan from first choice
-            $major = $applicant->majorChoice1;
-            $majorId = $major?->id ?? Major::first()->id;
+            $majorId = $applicant->major_choice_1_id ?? Major::firstOrFail()->id;
 
             $classroomId = $options['classroom_id'] ?? null;
             if (! $classroomId) {
@@ -54,19 +53,19 @@ class RegisterStudentFromApplicantAction
                 : 'PPDB-'.now()->format('Y').'-'.str_pad((string) $applicant->id, 4, '0', STR_PAD_LEFT);
 
             $student = Student::create([
-                'user_id'            => $user->id,
-                'nis'                => $nis,
-                'nisn'               => $applicant->nisn,
-                'major_id'           => $majorId,
-                'classroom_id'       => $classroomId,
-                'ppdb_applicant_id'  => $applicant->id,
-                'phone'              => $applicant->phone,
-                'address'            => $applicant->address,
-                'status'             => 'active',
+                'user_id' => $user->id,
+                'nis' => $nis,
+                'nisn' => $applicant->nisn,
+                'major_id' => $majorId,
+                'classroom_id' => $classroomId,
+                'ppdb_applicant_id' => $applicant->id,
+                'phone' => $applicant->phone,
+                'address' => $applicant->address,
+                'status' => 'active',
             ]);
 
             $applicant->update([
-                'status'        => PpdbApplicantStatus::ReRegistered,
+                'status' => PpdbApplicantStatus::ReRegistered,
                 'registered_at' => now(),
             ]);
 

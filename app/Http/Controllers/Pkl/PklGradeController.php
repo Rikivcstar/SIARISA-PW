@@ -29,6 +29,8 @@ class PklGradeController extends Controller
      */
     public function index(Request $request): Response
     {
+        abort_unless($request->user()?->hasAnyRole(['admin', 'headmaster']), 403);
+
         $activeYear = AcademicYear::where('is_active', true)->first();
 
         $search = $request->input('search');
@@ -207,9 +209,9 @@ class PklGradeController extends Controller
         ))->query()->get();
 
         $pdf = Pdf::loadView('pdf.pkl_grades_report', [
-            'applications'  => $applications,
-            'activeYear'    => $activeYear,
-            'schoolName'    => Setting::getValue('school_name', 'SMK Islam Terpadu Ar-Risalah Cariu'),
+            'applications' => $applications,
+            'activeYear' => $activeYear,
+            'schoolName' => Setting::getValue('school_name', 'SMK Islam Terpadu Ar-Risalah Cariu'),
             'schoolAddress' => Setting::getValue('school_address', 'Cariu, Kab. Bogor, Jawa Barat'),
         ])->setPaper('a4', 'landscape');
 

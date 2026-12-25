@@ -148,6 +148,54 @@ test('pembimbing industri dapat menginput nilai 60 persen untuk siswa di perusah
     ]);
 });
 
+test('pembimbing industri tidak dapat menginput nilai guru pembimbing', function () {
+    $studentUser = User::factory()->create();
+    $studentUser->assignRole('student');
+    $student = Student::create([
+        'user_id' => $studentUser->id,
+        'major_id' => $this->major->id,
+        'classroom_id' => $this->classroom->id,
+        'nis' => '2627099',
+    ]);
+
+    $teacherUser = User::factory()->create();
+    $teacherUser->assignRole('teacher');
+    $teacher = Teacher::create([
+        'user_id' => $teacherUser->id,
+        'nip' => '198501012010019999',
+    ]);
+
+    $indUser = User::factory()->create();
+    $indUser->assignRole('industry_supervisor');
+    $indSup = IndustrySupervisor::create([
+        'user_id' => $indUser->id,
+        'industry_id' => $this->industry->id,
+        'position' => 'Supervisor',
+    ]);
+
+    $application = PklApplication::create([
+        'student_id' => $student->id,
+        'academic_year_id' => $this->academicYear->id,
+        'industry_id' => $this->industry->id,
+        'start_date' => '2026-08-01',
+        'end_date' => '2026-11-30',
+        'status' => PklApplicationStatus::Approved,
+    ]);
+
+    PklSupervisor::create([
+        'pkl_application_id' => $application->id,
+        'teacher_id' => $teacher->id,
+        'industry_supervisor_id' => $indSup->id,
+    ]);
+
+    $this->actingAs($indUser)->post(route('pkl.supervisor.grades.store', $application), [
+        'grade' => 80,
+        'notes' => 'Mencoba mengisi nilai sekolah.',
+    ])->assertForbidden();
+
+    $this->assertDatabaseMissing('pkl_grades', ['pkl_application_id' => $application->id]);
+});
+
 test('perhitungan otomatis nilai akhir dengan bobot 60 persen industri dan 40 persen sekolah menghasilkan predikat A', function () {
     $studentUser = User::factory()->create();
     $studentUser->assignRole('student');
@@ -167,10 +215,10 @@ test('perhitungan otomatis nilai akhir dengan bobot 60 persen industri dan 40 pe
         'status' => PklApplicationStatus::Approved,
     ]);
 
-    $indAction = new SubmitIndustryGradeAction();
+    $indAction = new SubmitIndustryGradeAction;
     $indAction->execute($application, 90.0);
 
-    $teacherAction = new SubmitTeacherGradeAction();
+    $teacherAction = new SubmitTeacherGradeAction;
     $grade = $teacherAction->execute($application, 85.0);
 
     // (90 * 0.6) + (85 * 0.4) = 54 + 34 = 88.0 -> Predikat A
@@ -207,9 +255,9 @@ test('siswa dapat mengakses halaman nilai saya dan mengunduh sertifikat ketika s
     $responseBlocked->assertStatus(403);
 
     // Lengkapi nilai
-    $indAction = new SubmitIndustryGradeAction();
+    $indAction = new SubmitIndustryGradeAction;
     $indAction->execute($application, 85.0);
-    $teacherAction = new SubmitTeacherGradeAction();
+    $teacherAction = new SubmitTeacherGradeAction;
     $teacherAction->execute($application, 80.0);
 
     // Download sekarang berhasil

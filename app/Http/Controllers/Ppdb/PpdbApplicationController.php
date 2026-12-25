@@ -13,6 +13,7 @@ use App\Models\PpdbApplicant;
 use App\Models\PpdbWave;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,18 +25,20 @@ class PpdbApplicationController extends Controller
      */
     public function show(Request $request): Response
     {
-        $user       = $request->user();
-        $applicant  = PpdbApplicant::with(['wave', 'documents', 'majorChoice1', 'majorChoice2'])
+        Gate::authorize('create', PpdbApplicant::class);
+
+        $user = $request->user();
+        $applicant = PpdbApplicant::with(['wave', 'documents', 'majorChoice1', 'majorChoice2', 'student'])
             ->where('user_id', $user->id)
             ->first();
 
         $activeWave = PpdbWave::where('is_active', true)->first();
-        $majors     = Major::orderBy('name')->get(['id', 'name', 'code']);
+        $majors = Major::orderBy('name')->get(['id', 'name', 'code']);
 
         return Inertia::render('ppdb/apply/index', [
-            'applicant'  => $applicant,
+            'applicant' => $applicant,
             'activeWave' => $activeWave,
-            'majors'     => $majors,
+            'majors' => $majors,
         ]);
     }
 
@@ -44,7 +47,9 @@ class PpdbApplicationController extends Controller
      */
     public function store(StoreApplicantBiodataRequest $request): RedirectResponse
     {
-        $user       = $request->user();
+        Gate::authorize('create', PpdbApplicant::class);
+
+        $user = $request->user();
         $activeWave = PpdbWave::where('is_active', true)->firstOrFail();
 
         $applicant = PpdbApplicant::updateOrCreate(
@@ -74,7 +79,7 @@ class PpdbApplicationController extends Controller
     /**
      * Download PPDB registration proof PDF for the authenticated applicant.
      */
-    public function downloadProof(Request $request, GeneratePpdbProofPdfAction $action)
+    public function downloadProof(Request $request, GeneratePpdbProofPdfAction $action): HttpResponse
     {
         $applicant = PpdbApplicant::where('user_id', $request->user()->id)->firstOrFail();
 
