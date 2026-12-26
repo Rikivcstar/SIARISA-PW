@@ -75,7 +75,7 @@ export function FeatureSteps({
                                 onClick={() => handleSelectStep(index)}
                                 className="flex w-full cursor-pointer items-start gap-5 text-left md:gap-6"
                                 initial={{ opacity: 0.4 }}
-                                animate={{ opacity: index === currentFeature ? 1 : 0.4 }}
+                                animate={{ opacity: index === currentFeature ? 1 : 0.68 }}
                                 transition={{ duration: 0.45 }}
                             >
                                 <motion.div

@@ -1,5 +1,16 @@
-﻿import { Head, Link, usePage } from "@inertiajs/react";
-import { Award, BriefcaseBusiness, GraduationCap } from "lucide-react";
+import { Head, Link, usePage } from "@inertiajs/react";
+import {
+    Award,
+    BellRing,
+    BriefcaseBusiness,
+    Building2,
+    CheckCircle2,
+    Database,
+    FileSpreadsheet,
+    GraduationCap,
+    ShieldCheck,
+    Users,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Swiper as SwiperInstance } from "swiper";
 import { A11y, EffectFade, Pagination } from "swiper/modules";
@@ -15,18 +26,12 @@ import {
     faChevronDown,
     faClipboardList,
     faGraduationCap,
-    faPlay,
     faRightToBracket,
     faSchool,
     faUserPlus,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-    StepAccountIllustration,
-    StepBiodataIllustration,
-    StepDocumentsIllustration,
-    StepTrackIllustration,
-} from "@/components/landing/ppdb-illustrations";
+import GeometricBackground from "@/components/geometric-background";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -135,7 +140,7 @@ const ppdbGuideCards: LayoutGridCard[] = [
         id: 1,
         alt: "Buat akun calon siswa",
         className: "md:col-span-2 md:row-span-2",
-        illustration: <StepAccountIllustration />,
+        thumbnail: "/images/ppdb-step-1.jpg",
         content: (
             <p>
                 Daftarkan akun dengan nama dan alamat email aktif. Akun ini
@@ -147,7 +152,7 @@ const ppdbGuideCards: LayoutGridCard[] = [
         id: 2,
         alt: "Lengkapi biodata",
         className: "md:col-span-1",
-        illustration: <StepBiodataIllustration />,
+        thumbnail: "/images/ppdb-step-2.jpg",
         content: (
             <p>
                 Isi biodata calon siswa dengan teliti dan pilih program keahlian
@@ -158,8 +163,8 @@ const ppdbGuideCards: LayoutGridCard[] = [
     {
         id: 3,
         alt: "Unggah dokumen persyaratan",
-        className: "md:col-span-1",
-        illustration: <StepDocumentsIllustration />,
+        className: "md:col-span-1 md:row-span-2",
+        thumbnail: "/images/ppdb-step-3.jpg",
         content: (
             <p>
                 Unggah dokumen yang diminta melalui tab Dokumen di portal.
@@ -171,7 +176,7 @@ const ppdbGuideCards: LayoutGridCard[] = [
         id: 4,
         alt: "Kirim dan pantau pendaftaran",
         className: "md:col-span-2",
-        illustration: <StepTrackIllustration />,
+        thumbnail: "/images/ppdb-step-4.jpg",
         content: (
             <p>
                 Simpan biodata, kirim formulir untuk verifikasi, lalu pantau
@@ -271,7 +276,6 @@ export default function Welcome() {
     };
 
     const schoolName = school?.name || "SMK Islam Terpadu Ar-Risalah Cariu";
-    const introductionVideoUrl: string | null = null;
 
     useEffect(() => {
         const reducedMotion = window.matchMedia(
@@ -290,11 +294,8 @@ export default function Welcome() {
     return (
         <>
             <Head title={`SIARISA · ${schoolName}`} />
-            <div className="landing-page min-h-screen bg-[#eef1eb] text-[#171a20]">
-                <main
-                    id="home"
-                    className="flex flex-col gap-20 pb-16 pt-0 lg:gap-28"
-                >
+            <div className="landing-page min-h-screen bg-[#f5f7f0] text-[#171a20]">
+                <main id="home" className="flex flex-col pt-0">
                     <section
                         id="welcome-hero"
                         className="relative isolate h-screen h-[100svh] w-full overflow-hidden bg-[#dce9ee]"
@@ -634,179 +635,330 @@ export default function Welcome() {
                     <section
                         id="video-siarisa"
                         aria-labelledby="video-siarisa-title"
-                        className="w-full px-4 pt-8 sm:px-8 sm:pt-12 lg:px-12"
+                        className="w-full bg-[#f5f7f0] px-4 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
                     >
                         <div className="mx-auto w-full max-w-[1600px]">
                             <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
                                 <span className="landing-mono inline-flex items-center gap-2 text-xs tracking-[0.14em] text-[#5d7422]">
-                                    KENALI SIARISA
+                                    VIDEO PENDIDIKAN VOKASI
                                 </span>
                                 <h2
                                     id="video-siarisa-title"
                                     className="landing-display mt-3 text-3xl leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-6xl"
                                 >
-                                    Satu portal untuk belajar dan berkarya.
+                                    Belajar hari ini, siap berkarya esok hari.
                                 </h2>
                                 <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-[#696d72] sm:text-base sm:leading-7">
-                                    Kenali cara SIARISA mendampingi perjalanan
-                                    PPDB dan PKL dalam satu layanan yang
-                                    terhubung.
+                                    Video contoh profil pendidikan SMK sambil
+                                    menyiapkan video pengenalan khusus SIARISA.
                                 </p>
                             </div>
 
                             <div className="relative aspect-video w-full overflow-hidden rounded-[1.5rem] bg-[#10233c] shadow-[0_24px_70px_rgba(16,35,49,0.16)] sm:rounded-[2rem]">
-                                {introductionVideoUrl ? (
-                                    <video
-                                        className="absolute inset-0 size-full object-cover"
-                                        controls
-                                        playsInline
-                                        preload="metadata"
-                                        poster="/images/slider1.png"
-                                    >
-                                        <source
-                                            src={introductionVideoUrl}
-                                            type="video/mp4"
-                                        />
-                                        Browser Anda tidak mendukung pemutar
-                                        video.
-                                    </video>
-                                ) : (
-                                    <>
-                                        <img
-                                            src="/images/slider1.png"
-                                            alt="Ilustrasi siswa SIARISA di lingkungan sekolah"
-                                            className="absolute inset-0 size-full object-cover"
-                                            loading="lazy"
-                                        />
-                                        <div
-                                            aria-hidden="true"
-                                            className="absolute inset-0 bg-gradient-to-t from-[#10233c]/80 via-[#10233c]/15 to-[#10233c]/20"
-                                        />
-                                        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-white">
-                                            <span className="flex size-16 items-center justify-center rounded-full border border-white/50 bg-white/15 text-white shadow-lg backdrop-blur-md sm:size-20">
-                                                <FontAwesomeIcon
-                                                    icon={faPlay}
-                                                    className="ml-1 size-5 sm:size-6"
-                                                />
-                                            </span>
-                                            <p className="mt-5 text-sm font-bold sm:text-base">
-                                                Video pengenalan SIARISA
-                                            </p>
-                                            <p className="mt-1 text-xs text-white/80 sm:text-sm">
-                                                Video akan ditampilkan di sini.
-                                            </p>
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-                    </section>
-
-                    <section
-                        id="panduan-ppdb"
-                        className="mx-auto w-full max-w-7xl px-5 sm:px-8"
-                    >
-                        <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:flex-row sm:items-end">
-                            <div>
-                                <span className="landing-mono mb-4 inline-flex items-center gap-2 text-xs tracking-[0.14em] text-[#5d7422]">
-                                    PANDUAN PENDAFTARAN
-                                </span>
-                                <h2 className="landing-display max-w-2xl text-4xl leading-[0.98] tracking-[-0.035em] sm:text-6xl">
-                                    MULAI PPDB DENGAN MUDAH.
-                                </h2>
-                                <p className="mt-4 max-w-xl text-sm leading-6 text-[#696d72]">
-                                    Ikuti empat langkah berikut untuk mengirim
-                                    pendaftaran calon siswa.
-                                </p>
-                            </div>
-                            <Link
-                                href={auth?.user ? apply() : register()}
-                                className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#d2f442] px-5 py-3 text-sm font-extrabold text-[#171a20] transition hover:bg-[#c6e533] sm:self-auto"
-                            >
-                                Mulai Pendaftaran{" "}
-                                <FontAwesomeIcon
-                                    icon={faArrowRight}
-                                    className="size-3"
+                                <iframe
+                                    className="absolute inset-0 size-full"
+                                    src="https://www.youtube-nocookie.com/embed/nKDBL7Vau-s?rel=0"
+                                    title="Video profil Direktorat Pembinaan SMK — video contoh SIARISA"
+                                    loading="lazy"
+                                    referrerPolicy="strict-origin-when-cross-origin"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowFullScreen
                                 />
-                            </Link>
+                            </div>
+                            <p className="mt-3 text-center text-xs text-[#727a81]">
+                                Video sementara dari Direktorat Pembinaan SMK;
+                                dapat diganti dengan video SIARISA kapan saja.
+                            </p>
                         </div>
-                        <LayoutGrid cards={ppdbGuideCards} />
                     </section>
 
-                    <Feature108
-                        id="layanan"
-                        badge="Layanan Terpadu · 01 — 03"
-                        heading="Satu Langkah, Lebih Terarah."
-                        description="Proses pendidikan dan administrasi sekolah terhubung dalam satu tempat yang mudah diakses siswa, guru, dan mitra industri."
-                        tabs={featureTabs}
-                    />
-
-                    <FeatureSteps
-                        id="layanan-pkl"
-                        features={pklJourneySteps}
-                        title="Pengalaman PKL, Tercatat dari Hari Pertama."
-                        subtitle="SIARISA menyatukan pengajuan tempat praktik, kegiatan harian, pendampingan, hingga hasil PKL dalam alur yang mudah dipantau."
-                        autoPlayInterval={4000}
-                    />
-
-                    <section className="relative overflow-hidden bg-[#e9eee2]">
-                        <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:items-center">
-                            <div>
-                                <span className="landing-mono mb-4 inline-flex items-center gap-2 text-xs tracking-[0.14em] text-[#5d7422]">
-                                    SATU PORTAL, BANYAK PERAN
-                                </span>
-                                <h2 className="landing-display max-w-lg text-4xl leading-[0.98] tracking-[-0.035em] sm:text-6xl">
-                                    SEMUA PIHAK TETAP TERHUBUNG.
-                                </h2>
-                                <p className="mt-5 max-w-md text-sm leading-7 text-[#696d72] sm:text-base">
-                                    Informasi dan catatan PKL dapat diakses
-                                    sesuai peran masing-masing, sehingga
-                                    perkembangan praktik lebih mudah diikx`uti.
-                                </p>
-                                <Link
-                                    href={login()}
-                                    className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#171a20] px-5 py-3 text-sm font-bold text-white transition hover:bg-black"
-                                >
-                                    Masuk ke Portal PKL{" "}
-                                    <FontAwesomeIcon
-                                        icon={faArrowRight}
-                                        className="size-3 text-[#d2f442]"
-                                    />
-                                </Link>
+                    <div className="flex w-full flex-col">
+                        <section
+                            id="panduan-ppdb"
+                            className="relative w-full overflow-hidden border-y border-black/[0.05] bg-white py-16 sm:py-20 lg:py-24"
+                        >
+                            <GeometricBackground />
+                            <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
+                                <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:flex-row sm:items-end">
+                                    <div>
+                                        <span className="landing-mono mb-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[#5d7422]">
+                                            <span className="size-2 rounded-full bg-[#a9c82e]" />
+                                            PANDUAN PENDAFTARAN
+                                        </span>
+                                        <h2 className="landing-display max-w-2xl text-4xl leading-[0.98] tracking-[-0.035em] sm:text-6xl">
+                                            MULAI PPDB DENGAN MUDAH.
+                                        </h2>
+                                        <p className="mt-4 max-w-xl text-sm leading-6 text-[#696d72]">
+                                            Ikuti empat langkah berikut untuk
+                                            mengirim pendaftaran calon siswa.
+                                        </p>
+                                    </div>
+                                    <Link
+                                        href={auth?.user ? apply() : register()}
+                                        className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#17212b] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#27394a] sm:self-auto"
+                                    >
+                                        Mulai Pendaftaran{" "}
+                                        <FontAwesomeIcon
+                                            icon={faArrowRight}
+                                            className="size-3 text-[#d2f442]"
+                                        />
+                                    </Link>
+                                </div>
+                                <LayoutGrid cards={ppdbGuideCards} />
                             </div>
-                            <div className="grid gap-3 sm:grid-cols-3">
+                        </section>
+
+                        <div className="w-full bg-[#f5f7f0]">
+                            <Feature108
+                                id="layanan"
+                                badge="Layanan Terpadu · 01 — 03"
+                                heading="Satu Langkah, Lebih Terarah."
+                                description="Proses pendidikan dan administrasi sekolah terhubung dalam satu tempat yang mudah diakses siswa, guru, dan mitra industri."
+                                tabs={featureTabs}
+                            />
+                        </div>
+
+                        <div className="relative w-full overflow-hidden border-y border-black/[0.05] bg-white py-6 sm:py-10">
+                            <GeometricBackground />
+                            <div className="relative z-10">
+                                <FeatureSteps
+                                    id="layanan-pkl"
+                                    features={pklJourneySteps}
+                                    title="Pengalaman PKL, Tercatat dari Hari Pertama."
+                                    subtitle="SIARISA menyatukan pengajuan tempat praktik, kegiatan harian, pendampingan, hingga hasil PKL dalam alur yang mudah dipantau."
+                                    autoPlayInterval={4000}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <section className="relative overflow-hidden bg-[#f5f7f0]">
+                        <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+                            {/* Header Row */}
+                            <div className="mb-10 flex flex-col justify-between gap-6 lg:mb-12 lg:flex-row lg:items-end">
+                                <div>
+                                    <span className="landing-mono mb-4 inline-flex items-center gap-2 rounded-full border border-[#a9c82e]/40 bg-[#d2f442]/20 px-3.5 py-1 text-xs font-bold tracking-[0.14em] text-[#455717]">
+                                        <span className="size-1.5 rounded-full bg-[#6d8a1a]" />
+                                        SATU PORTAL, BANYAK PERAN
+                                    </span>
+                                    <h2 className="landing-display max-w-2xl text-4xl leading-[0.98] tracking-[-0.035em] text-[#171a20] sm:text-5xl lg:text-6xl">
+                                        SEMUA PIHAK TETAP{" "}
+                                        <span className="text-[#697b31]">
+                                            TERHUBUNG.
+                                        </span>
+                                    </h2>
+                                </div>
+                                <div className="max-w-md space-y-4">
+                                    <p className="text-sm leading-7 text-[#696d72] sm:text-base">
+                                        Setiap peran mendapatkan ruang kerja
+                                        khusus yang saling terintegrasi,
+                                        sehingga pemantauan PKL dan PPDB jadi
+                                        lebih cepat dan transparan.
+                                    </p>
+                                    <Link
+                                        href={login()}
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#171a20] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-black hover:shadow-md"
+                                    >
+                                        Masuk ke Portal PKL{" "}
+                                        <FontAwesomeIcon
+                                            icon={faArrowRight}
+                                            className="size-3 text-[#d2f442]"
+                                        />
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {/* 3 Elevated Role Cards */}
+                            <div className="grid gap-5 md:grid-cols-3">
                                 {[
                                     {
-                                        title: "Siswa",
+                                        number: "01",
+                                        badge: "Portal Siswa",
+                                        title: "Siswa PKL",
                                         description:
-                                            "Kelola pengajuan, presensi, jurnal harian, dan pantau nilai serta sertifikat PKL.",
+                                            "Kelola seluruh aktivitas praktik dari pengajuan tempat hingga cetak sertifikat.",
+                                        icon: GraduationCap,
+                                        featured: false,
+                                        items: [
+                                            "Pengajuan tempat & cetak surat pengantar",
+                                            "Presensi harian selfie + lokasi GPS",
+                                            "Jurnal kegiatan WYSIWYG & laporan akhir",
+                                        ],
                                     },
                                     {
-                                        title: "Guru",
+                                        number: "02",
+                                        badge: "Pembimbing Sekolah",
+                                        title: "Guru Pembimbing",
                                         description:
-                                            "Pantau siswa bimbingan, tinjau jurnal, dan berikan penilaian dari sekolah.",
+                                            "Pantau progres siswa bimbingan di industri tanpa perlu rekap manual berulang.",
+                                        icon: Users,
+                                        featured: true,
+                                        items: [
+                                            "Validasi jurnal & tinjau presensi siswa",
+                                            "Catat kunjungan monitoring lapangan",
+                                            "Input nilai pembimbing & cetak logbook",
+                                        ],
                                     },
                                     {
-                                        title: "Mitra industri",
+                                        number: "03",
+                                        badge: "Mitra DUDI",
+                                        title: "Pembimbing Industri",
                                         description:
-                                            "Lihat siswa yang ditempatkan, validasi kegiatan, dan isi penilaian pembimbing.",
+                                            "Kolaborasi langsung bersama sekolah dalam membimbing dan menilai peserta PKL.",
+                                        icon: Building2,
+                                        featured: false,
+                                        items: [
+                                            "Daftar siswa PKL aktif di perusahaan",
+                                            "Validasi aktivitas harian & kehadiran",
+                                            "Pengisian nilai kinerja industri",
+                                        ],
                                     },
-                                ].map((audience, index) => (
-                                    <article
-                                        key={audience.title}
-                                        className="rounded-[1.5rem] bg-white/80 p-6 sm:min-h-[235px] sm:p-7"
-                                    >
-                                        <span className="landing-mono text-xs font-semibold text-[#819b24]">
-                                            0{index + 1} / PERAN
-                                        </span>
-                                        <h3 className="mt-7 text-xl font-bold tracking-[-0.02em] text-[#171a20]">
-                                            {audience.title}
-                                        </h3>
-                                        <p className="mt-3 text-sm leading-6 text-[#74777c]">
-                                            {audience.description}
-                                        </p>
-                                    </article>
-                                ))}
+                                ].map((role) => {
+                                    const Icon = role.icon;
+                                    const isFeatured = role.featured;
+                                    return (
+                                        <article
+                                            key={role.title}
+                                            className={`group relative flex flex-col overflow-hidden rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1.5 ${
+                                                isFeatured
+                                                    ? "bg-[#14201a] text-white shadow-xl shadow-black/15 ring-1 ring-[#d2f442]/30"
+                                                    : "border border-black/[0.07] bg-white text-[#171a20] shadow-sm hover:border-[#a9c82e]/60 hover:shadow-xl hover:shadow-black/[0.06]"
+                                            }`}
+                                        >
+                                            {isFeatured && (
+                                                <div
+                                                    aria-hidden="true"
+                                                    className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-[#d2f442]/15 blur-3xl"
+                                                />
+                                            )}
+
+                                            <div className="relative z-10 flex items-center justify-between">
+                                                <span
+                                                    className={`flex size-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 ${
+                                                        isFeatured
+                                                            ? "bg-[#d2f442] text-[#171a20]"
+                                                            : "bg-[#f0f4e6] text-[#455717]"
+                                                    }`}
+                                                >
+                                                    <Icon className="size-6" />
+                                                </span>
+                                                <span
+                                                    className={`landing-mono rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.12em] uppercase ${
+                                                        isFeatured
+                                                            ? "bg-white/10 text-[#d2f442]"
+                                                            : "bg-[#f5f7f0] text-[#5d7422]"
+                                                    }`}
+                                                >
+                                                    {role.number} · {role.badge}
+                                                </span>
+                                            </div>
+
+                                            <h3
+                                                className={`relative z-10 mt-6 text-2xl font-extrabold tracking-[-0.02em] ${
+                                                    isFeatured
+                                                        ? "text-white"
+                                                        : "text-[#171a20]"
+                                                }`}
+                                            >
+                                                {role.title}
+                                            </h3>
+                                            <p
+                                                className={`relative z-10 mt-2 text-sm leading-6 ${
+                                                    isFeatured
+                                                        ? "text-emerald-50/75"
+                                                        : "text-[#696d72]"
+                                                }`}
+                                            >
+                                                {role.description}
+                                            </p>
+
+                                            <ul className="relative z-10 mt-6 space-y-2.5 border-t border-current/10 pt-5 text-sm">
+                                                {role.items.map((item) => (
+                                                    <li
+                                                        key={item}
+                                                        className={`flex items-start gap-2.5 ${
+                                                            isFeatured
+                                                                ? "text-emerald-50/90"
+                                                                : "text-[#3f444a]"
+                                                        }`}
+                                                    >
+                                                        <CheckCircle2
+                                                            className={`mt-0.5 size-4 shrink-0 ${
+                                                                isFeatured
+                                                                    ? "text-[#d2f442]"
+                                                                    : "text-[#6d8a1a]"
+                                                            }`}
+                                                        />
+                                                        <span>{item}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+
+                                            <div className="relative z-10 mt-auto pt-6">
+                                                <Link
+                                                    href={login()}
+                                                    className={`inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] transition ${
+                                                        isFeatured
+                                                            ? "text-[#d2f442] hover:text-white"
+                                                            : "text-[#171a20] hover:text-[#5d7422]"
+                                                    }`}
+                                                >
+                                                    <span>Masuk Portal</span>
+                                                    <FontAwesomeIcon
+                                                        icon={faArrowRight}
+                                                        className="size-3 transition-transform group-hover:translate-x-1"
+                                                    />
+                                                </Link>
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Compact Integration Highlights Strip */}
+                            <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                                {[
+                                    {
+                                        icon: Database,
+                                        label: "1 Basis Data Terpadu",
+                                        desc: "PPDB langsung ke data siswa",
+                                    },
+                                    {
+                                        icon: ShieldCheck,
+                                        label: "Akses Berbasis Role",
+                                        desc: "Data aman per pengguna",
+                                    },
+                                    {
+                                        icon: FileSpreadsheet,
+                                        label: "Ekspor PDF & Excel",
+                                        desc: "Surat, logbook, & rekap",
+                                    },
+                                    {
+                                        icon: BellRing,
+                                        label: "Notifikasi Real-Time",
+                                        desc: "Info pengajuan & validasi",
+                                    },
+                                ].map((item) => {
+                                    const Icon = item.icon;
+                                    return (
+                                        <div
+                                            key={item.label}
+                                            className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white px-4 py-3.5 shadow-xs"
+                                        >
+                                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#eff6d6] text-[#455717]">
+                                                <Icon className="size-4" />
+                                            </span>
+                                            <div className="min-w-0">
+                                                <p className="truncate text-xs font-extrabold text-[#171a20]">
+                                                    {item.label}
+                                                </p>
+                                                <p className="truncate text-[11px] text-[#74777c]">
+                                                    {item.desc}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </div>
                     </section>
@@ -872,7 +1024,7 @@ export default function Welcome() {
                     crew={footerCrew}
                     preset="paper"
                     palette={{
-                        background: "#f5f5f1",
+                        background: "#d2f442",
                         ink: "#171a20",
                         accent: "#a9c82e",
                     }}
