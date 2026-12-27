@@ -63,18 +63,22 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+.landing-page {
+    font-family: 'Viga', ui-sans-serif, system-ui, sans-serif;
+}
+
 .landing-page .landing-display {
-    font-family: var(--font-bitcount);
-    font-weight: 500;
+    font-family: 'Viga', ui-sans-serif, system-ui, sans-serif;
+    font-weight: 700;
 }
 
 .landing-page .landing-mono {
-    font-family: var(--font-display);
+    font-family: 'Viga', ui-sans-serif, system-ui, sans-serif;
     font-weight: 400;
 }
 
 .landing-page .landing-wordmark {
-    font-family: 'Viga', 'Poppins', ui-sans-serif, sans-serif;
+    font-family: 'Viga', ui-sans-serif, system-ui, sans-serif;
     font-weight: 400;
     letter-spacing: -0.065em;
 }

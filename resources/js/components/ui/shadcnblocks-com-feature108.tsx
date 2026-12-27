@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@radix-ui/react-tabs';
 import { Layout, Pointer, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Badge } from '@/components/ui/badge';
+import { TextReveal } from '@/components/animations/TextReveal';
 import { Button } from '@/components/ui/button';
 
 export interface Feature108TabContent {
@@ -89,15 +89,11 @@ const Feature108 = ({
         <section id={id} className="mx-auto w-full max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8 lg:py-20">
             <div className="mx-auto">
                 <div className="flex flex-col items-center gap-4 text-center">
-                    <Badge
-                        variant="outline"
-                        className="border-[#a9c82e]/50 bg-[#d2f442]/20 px-3.5 py-1 text-xs font-bold tracking-[0.12em] text-[#455717] uppercase"
-                    >
-                        {badge}
-                    </Badge>
-                    <h2 className="landing-display max-w-2xl text-4xl leading-[1.02] font-semibold tracking-[-0.03em] text-[#171a20] sm:text-5xl">
-                        {heading}
-                    </h2>
+                    <TextReveal
+                        as="h2"
+                        text={heading}
+                        className="landing-display max-w-2xl text-4xl leading-[1.02] font-bold tracking-[-0.03em] text-[#171a20] sm:text-5xl"
+                    />
                     <p className="max-w-2xl text-sm leading-7 text-[#696d72] sm:text-base">
                         {description}
                     </p>
@@ -108,13 +104,17 @@ const Feature108 = ({
                             <TabsTrigger
                                 key={tab.value}
                                 value={tab.value}
-                                className="flex cursor-pointer items-center gap-2 rounded-xl border border-transparent px-4 py-3 text-sm font-semibold text-[#696d72] transition-all hover:text-[#171a20] data-[state=active]:border-black/[0.08] data-[state=active]:bg-white data-[state=active]:text-[#171a20] data-[state=active]:shadow-sm"
+                                data-feature-tab
+                                className="flex cursor-pointer items-center gap-2 rounded-xl border border-transparent px-4 py-3 text-sm font-semibold text-[#696d72] transition-all duration-200 hover:-translate-y-0.5 hover:text-[#171a20] data-[state=active]:border-black/[0.08] data-[state=active]:bg-white data-[state=active]:text-[#171a20] data-[state=active]:shadow-sm"
                             >
                                 {tab.icon} {tab.label}
                             </TabsTrigger>
                         ))}
                     </TabsList>
-                    <div className="mx-auto mt-8 max-w-screen-xl rounded-3xl border border-black/[0.06] bg-white p-6 shadow-sm lg:p-14">
+                    <div
+                        data-feature-panel
+                        className="mx-auto mt-8 max-w-screen-xl rounded-3xl border border-black/[0.06] bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md lg:p-14"
+                    >
                         {tabs.map((tab) => (
                             <TabsContent
                                 key={tab.value}
@@ -122,13 +122,7 @@ const Feature108 = ({
                                 className="grid place-items-center gap-10 lg:grid-cols-2 lg:gap-12"
                             >
                                 <div className="flex flex-col gap-5">
-                                    <Badge
-                                        variant="outline"
-                                        className="w-fit border-[#a9c82e]/50 bg-[#f6f5f0] text-[#455717]"
-                                    >
-                                        {tab.content.badge}
-                                    </Badge>
-                                    <h3 className="landing-display text-3xl leading-tight font-semibold tracking-[-0.025em] text-[#171a20] lg:text-5xl">
+                                    <h3 className="landing-display text-3xl leading-tight font-bold tracking-[-0.025em] text-[#171a20] lg:text-5xl">
                                         {tab.content.title}
                                     </h3>
                                     <p className="text-sm leading-relaxed text-[#696d72] lg:text-base">

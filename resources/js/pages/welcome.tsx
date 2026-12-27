@@ -1,4 +1,5 @@
-import { Head, Link, usePage } from "@inertiajs/react";
+﻿import { Head, Link, usePage } from "@inertiajs/react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
     Award,
     BellRing,
@@ -11,7 +12,7 @@ import {
     ShieldCheck,
     Users,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Swiper as SwiperInstance } from "swiper";
 import { A11y, EffectFade, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -22,6 +23,7 @@ import {
     faArrowLeft,
     faArrowRight,
     faAward,
+    faBars,
     faBriefcase,
     faChevronDown,
     faClipboardList,
@@ -29,9 +31,13 @@ import {
     faRightToBracket,
     faSchool,
     faUserPlus,
+    faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import GeometricBackground from "@/components/geometric-background";
+import { ScrollReveal } from "@/components/animations/ScrollReveal";
+import { TextReveal } from "@/components/animations/TextReveal";
+import NatureGradientBackground from "@/components/landing/nature-gradient-background";
+import { useGsapWelcome } from "@/hooks/useGsapWelcome";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -269,13 +275,28 @@ const pklJourneySteps: FeatureStep[] = [
 ];
 
 export default function Welcome() {
+    const pageRef = useRef<HTMLDivElement>(null);
     const heroSwiper = useRef<SwiperInstance | null>(null);
+    const [activeNav, setActiveNav] = useState<string>("layanan");
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { auth, school } = usePage().props as {
         auth?: { user?: { name: string } | null };
         school?: { name?: string; system_name?: string };
     };
 
     const schoolName = school?.name || "SMK Islam Terpadu Ar-Risalah Cariu";
+
+    useGsapWelcome(pageRef, setActiveNav);
+
+    useEffect(() => {
+        const onScroll = () => {
+            setIsScrolled(window.scrollY > 40);
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
 
     useEffect(() => {
         const reducedMotion = window.matchMedia(
@@ -294,202 +315,329 @@ export default function Welcome() {
     return (
         <>
             <Head title={`SIARISA · ${schoolName}`} />
-            <div className="landing-page min-h-screen bg-[#f5f7f0] text-[#171a20]">
-                <main id="home" className="flex flex-col pt-0">
+            <div
+                ref={pageRef}
+                className="landing-page min-h-screen overflow-x-clip bg-[#f5f7f0] text-[#171a20]"
+            >
+                {/* Fixed Morphing Navbar — smooth GPU-friendly float & shrink on scroll across desktop & mobile */}
+                <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-6 sm:pt-4">
+                    <header
+                        data-hero-nav
+                        className={`pointer-events-auto relative flex w-full items-center justify-between gap-2 rounded-full border will-change-[max-width,padding,background-color,box-shadow,transform] transition-[max-width,height,padding,background-color,border-color,box-shadow,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled
+                            ? "h-12 max-w-[920px] translate-y-0 border-white/15 bg-[#101715]/88 px-3 shadow-[0_16px_42px_rgba(0,0,0,0.28)] sm:h-[54px] sm:px-4"
+                            : "h-14 max-w-[1600px] translate-y-0.5 border-transparent bg-transparent px-1 shadow-none backdrop-blur-none sm:h-[64px] sm:px-3"
+                            }`}
+                    >
+                        <a
+                            href="#home"
+                            className="flex min-w-0 items-center gap-2 sm:gap-2.5"
+                        >
+                            <img
+                                src="/images/logo-ar-risalah.png"
+                                alt="Logo SMK IT Ar-Risalah Cariu"
+                                className={`shrink-0 object-contain transition-[width,height,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled
+                                    ? "size-7 scale-95 sm:size-8"
+                                    : "size-8 scale-100 sm:size-9"
+                                    }`}
+                            />
+                            <span className="min-w-0">
+                                <span
+                                    className={`block font-extrabold uppercase tracking-[0.14em] transition-[color,font-size,text-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled
+                                        ? "text-xs text-[#d2f442] sm:text-sm"
+                                        : "text-sm text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)] sm:text-[15px]"
+                                        }`}
+                                >
+                                    SIARISA
+                                </span>
+                                <span
+                                    className={`hidden max-w-[190px] truncate text-[10px] text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)] transition-[opacity,max-height,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:block ${isScrolled
+                                        ? "max-h-0 -translate-y-1 opacity-0"
+                                        : "max-h-4 translate-y-0 opacity-100"
+                                        }`}
+                                >
+                                    {schoolName}
+                                </span>
+                            </span>
+                        </a>
+
+                        {/* Desktop center nav links */}
+                        <nav
+                            aria-label="Navigasi utama"
+                            className={`hidden items-center gap-0.5 rounded-full p-1 text-white transition-all duration-500 lg:flex ${isScrolled
+                                ? "bg-transparent"
+                                : "border border-white/15 bg-[#101318]/85 shadow-xl shadow-black/20 backdrop-blur-xl"
+                                }`}
+                        >
+                            {[
+                                { id: "panduan-ppdb", label: "Panduan" },
+                                { id: "layanan", label: "Layanan" },
+                                { id: "layanan-pkl", label: "Alur PKL" },
+                            ].map((item) => {
+                                const isActive = activeNav === item.id;
+                                return (
+                                    <a
+                                        key={item.id}
+                                        href={`#${item.id}`}
+                                        onClick={() => setActiveNav(item.id)}
+                                        className={`rounded-full px-4 py-2 text-xs transition-all duration-200 ${isActive
+                                            ? "bg-[#d2f442] font-extrabold text-[#171a20]"
+                                            : "font-semibold text-white/80 hover:bg-white/10 hover:text-white"
+                                            }`}
+                                    >
+                                        {item.label}
+                                    </a>
+                                );
+                            })}
+                        </nav>
+
+                        {/* Right Actions */}
+                        <nav
+                            aria-label="Akses portal"
+                            className="flex shrink-0 items-center gap-1.5 sm:gap-2"
+                        >
+                            {auth?.user ? (
+                                <Link
+                                    href={dashboard()}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-[#d2f442] px-3 py-2 text-[11px] font-extrabold text-[#171a20] transition hover:bg-[#c6e533] sm:px-4 sm:py-2.5 sm:text-xs"
+                                >
+                                    <span>Dashboard</span>
+                                    <FontAwesomeIcon
+                                        icon={faArrowRight}
+                                        className="size-3"
+                                    />
+                                </Link>
+                            ) : (
+                                <>
+                                    <DropdownMenu modal={false}>
+                                        <DropdownMenuTrigger asChild>
+                                            <button
+                                                type="button"
+                                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8c42d] sm:px-4 sm:py-2.5 sm:text-xs ${isScrolled
+                                                    ? "border border-white/15 bg-white/10 text-white hover:bg-white/20"
+                                                    : "border border-white/60 bg-white/95 text-[#171a20] shadow-sm hover:bg-white"
+                                                    }`}
+                                            >
+                                                <FontAwesomeIcon
+                                                    icon={faRightToBracket}
+                                                    className="size-3"
+                                                />
+                                                <span>Masuk</span>
+                                                <FontAwesomeIcon
+                                                    icon={faChevronDown}
+                                                    className="size-2.5 opacity-60"
+                                                />
+                                            </button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent
+                                            align="end"
+                                            className="w-64 rounded-2xl border-0 p-1.5 shadow-xl"
+                                        >
+                                            <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                                Pilih Portal Login
+                                            </DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            <DropdownMenuItem
+                                                asChild
+                                                className="cursor-pointer rounded-xl p-2.5"
+                                            >
+                                                <Link
+                                                    href="/ppdb/login"
+                                                    className="flex items-start gap-3"
+                                                >
+                                                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#d2f442]/30 text-[#171a20]">
+                                                        <FontAwesomeIcon
+                                                            icon={faGraduationCap}
+                                                            className="size-3.5"
+                                                        />
+                                                    </span>
+                                                    <div>
+                                                        <span className="block text-xs font-extrabold text-foreground">
+                                                            Portal PPDB (Calon Siswa)
+                                                        </span>
+                                                        <span className="block text-[11px] text-muted-foreground">
+                                                            Formulir, berkas &amp; pengumuman
+                                                        </span>
+                                                    </div>
+                                                </Link>
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem
+                                                asChild
+                                                className="cursor-pointer rounded-xl p-2.5"
+                                            >
+                                                <Link
+                                                    href={login()}
+                                                    className="flex items-start gap-3"
+                                                >
+                                                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+                                                        <FontAwesomeIcon
+                                                            icon={faSchool}
+                                                            className="size-3.5"
+                                                        />
+                                                    </span>
+                                                    <div>
+                                                        <span className="block text-xs font-extrabold text-foreground">
+                                                            Portal PKL &amp; Sekolah
+                                                        </span>
+                                                        <span className="block text-[11px] text-muted-foreground">
+                                                            Siswa PKL, Guru, DUDI &amp; Admin
+                                                        </span>
+                                                    </div>
+                                                </Link>
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+
+                                    <Link
+                                        href={register()}
+                                        className="hidden items-center gap-1.5 rounded-full bg-[#d2f442] px-3.5 py-2 text-[11px] font-extrabold text-[#171a20] transition hover:bg-[#c6e533] sm:inline-flex sm:px-4 sm:py-2.5 sm:text-xs"
+                                    >
+                                        <FontAwesomeIcon
+                                            icon={faUserPlus}
+                                            className="size-3"
+                                        />
+                                        <span>Daftar</span>
+                                    </Link>
+                                </>
+                            )}
+
+                            {/* Mobile Hamburger Button */}
+                            <button
+                                type="button"
+                                aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+                                aria-expanded={mobileMenuOpen}
+                                onClick={() => setMobileMenuOpen((open) => !open)}
+                                className={`flex size-8 items-center justify-center rounded-full transition-[background-color,color,transform] duration-300 active:scale-95 lg:hidden ${isScrolled
+                                    ? "bg-white/10 text-white hover:bg-white/20"
+                                    : "bg-[#101318]/80 text-white hover:bg-[#101318]"
+                                    }`}
+                            >
+                                <motion.span
+                                    key={mobileMenuOpen ? "close" : "open"}
+                                    initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
+                                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                    className="flex items-center justify-center"
+                                >
+                                    <FontAwesomeIcon
+                                        icon={mobileMenuOpen ? faXmark : faBars}
+                                        className="size-3.5"
+                                    />
+                                </motion.span>
+                            </button>
+                        </nav>
+
+                        {/* Animated Mobile Floating Drawer */}
+                        <AnimatePresence>
+                            {mobileMenuOpen && (
+                                <motion.div
+                                    key="mobile-drawer"
+                                    initial={{ opacity: 0, y: -12, scale: 0.96 }}
+                                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                                    exit={{ opacity: 0, y: -10, scale: 0.97 }}
+                                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                    className="absolute inset-x-0 top-full mt-2 origin-top overflow-hidden rounded-3xl border border-white/15 bg-[#101715]/95 p-3 text-white shadow-2xl backdrop-blur-xl lg:hidden"
+                                >
+                                    <div className="flex flex-col gap-1">
+                                        {[
+                                            { id: "panduan-ppdb", label: "Panduan PPDB" },
+                                            { id: "layanan", label: "Layanan Terpadu" },
+                                            { id: "layanan-pkl", label: "Alur PKL" },
+                                            { id: "stakeholders", label: "Peran Pengguna" },
+                                        ].map((item, idx) => (
+                                            <motion.a
+                                                key={item.id}
+                                                href={`#${item.id}`}
+                                                initial={{ opacity: 0, x: -10 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                transition={{
+                                                    duration: 0.22,
+                                                    delay: 0.04 + idx * 0.035,
+                                                    ease: [0.22, 1, 0.36, 1],
+                                                }}
+                                                onClick={() => {
+                                                    setActiveNav(item.id);
+                                                    setMobileMenuOpen(false);
+                                                }}
+                                                className={`rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${activeNav === item.id
+                                                    ? "bg-[#d2f442] font-bold text-[#171a20]"
+                                                    : "text-white/85 hover:bg-white/10"
+                                                    }`}
+                                            >
+                                                {item.label}
+                                            </motion.a>
+                                        ))}
+                                    </div>
+                                    {!auth?.user && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 8 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.24, delay: 0.16 }}
+                                            className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3"
+                                        >
+                                            <Link
+                                                href="/ppdb/login"
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="rounded-xl bg-white/10 px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-white/20"
+                                            >
+                                                Login PPDB
+                                            </Link>
+                                            <Link
+                                                href={register()}
+                                                onClick={() => setMobileMenuOpen(false)}
+                                                className="rounded-xl bg-[#d2f442] px-3 py-2.5 text-center text-xs font-extrabold text-[#171a20] transition hover:bg-[#c6e533]"
+                                            >
+                                                Daftar PPDB
+                                            </Link>
+                                        </motion.div>
+                                    )}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </header>
+                </div>
+
+                <main
+                    id="home"
+                    className="flex flex-col pt-0"
+                >
                     <section
                         id="welcome-hero"
-                        className="relative isolate h-screen h-[100svh] w-full overflow-hidden bg-[#dce9ee]"
+                        className="relative isolate flex min-h-[82svh] w-full flex-col items-center justify-center overflow-hidden bg-[#dce9ee] pt-20 pb-28 sm:min-h-[92svh] sm:pb-36 lg:min-h-[100svh]"
                     >
-                        <header className="absolute inset-x-4 top-4 z-30 mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-2 sm:inset-x-7 sm:top-6 sm:h-[66px] sm:gap-4 lg:inset-x-10">
-                            <a
-                                href="#home"
-                                className="flex min-w-0 items-center gap-2.5 sm:gap-3"
-                            >
-                                <img
-                                    src="/images/logo-ar-risalah.png"
-                                    alt="Logo SMK IT Ar-Risalah Cariu"
-                                    className="size-32 object-contain sm:size-9"
-                                />
 
-                                <span className="hidden min-w-0 text-[#d1ff07] drop-shadow-[2px_4px_rgba(0,0,0,0.9)] sm:block">
-                                    <span className="block text-[16px] font-extrabold uppercase tracking-[0.16em]">
-                                        SIARISA
-                                    </span>
-                                    <span className="block max-w-[210px] truncate text-[10px] text-slate-200 drop-shadow-[0_6px_1px_rgba(0,0,0,0.1)]">
-                                        {schoolName}
-                                    </span>
-                                </span>
-                            </a>
-
-                            <nav
-                                aria-label="Navigasi utama"
-                                className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 rounded-full border border-white/15 bg-[#101318]/90 p-1 text-white shadow-xl shadow-black/20 backdrop-blur-xl lg:flex"
+                        <div data-hero-bg className="absolute inset-0 z-0">
+                            <Swiper
+                                modules={[A11y, EffectFade, Pagination]}
+                                effect="fade"
+                                fadeEffect={{ crossFade: true }}
+                                pagination={{ clickable: true }}
+                                loop
+                                speed={850}
+                                a11y={{ enabled: true }}
+                                onSwiper={(swiper) => {
+                                    heroSwiper.current = swiper;
+                                }}
+                                className="welcome-hero-swiper h-full w-full overflow-hidden"
                             >
-                                <a
-                                    href="#panduan-ppdb"
-                                    className="rounded-full px-4 py-2.5 text-[11px] font-semibold text-white/75 transition hover:bg-white/10 hover:text-white md:px-5 md:text-xs"
-                                >
-                                    Panduan
-                                </a>
-                                <a
-                                    href="#layanan"
-                                    className="rounded-full bg-[#d2f442] px-4 py-2.5 text-[11px] font-extrabold text-[#171a20] md:px-5 md:text-xs"
-                                >
-                                    Layanan
-                                </a>
-                                <a
-                                    href="#layanan-pkl"
-                                    className="rounded-full px-4 py-2.5 text-[11px] font-semibold text-white/75 transition hover:bg-white/10 hover:text-white md:px-5 md:text-xs"
-                                >
-                                    Alur PKL
-                                </a>
-                            </nav>
-
-                            <nav
-                                aria-label="Akses portal"
-                                className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2"
-                            >
-                                {auth?.user ? (
-                                    <Link
-                                        href={dashboard()}
-                                        className="inline-flex items-center gap-2 rounded-full bg-[#171a20] px-3.5 py-2.5 text-[11px] font-bold text-white transition hover:bg-black sm:px-5 sm:py-3 sm:text-xs"
+                                {welcomeSlides.map((slide, index) => (
+                                    <SwiperSlide
+                                        key={slide.src}
+                                        aria-label={slide.alt}
                                     >
-                                        <span>Dashboard</span>
-                                        <FontAwesomeIcon
-                                            icon={faArrowRight}
-                                            className="size-3 text-[#d2f442]"
+                                        <img
+                                            src={slide.src}
+                                            alt=""
+                                            aria-hidden="true"
+                                            className="absolute inset-0 size-full object-cover object-center"
+                                            loading={index === 0 ? "eager" : "lazy"}
+                                            fetchPriority={
+                                                index === 0 ? "high" : "auto"
+                                            }
                                         />
-                                    </Link>
-                                ) : (
-                                    <>
-                                        <DropdownMenu modal={false}>
-                                            <DropdownMenuTrigger asChild>
-                                                <button
-                                                    type="button"
-                                                    className="inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/95 px-3 py-2.5 text-[11px] font-bold text-[#171a20] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8c42d] sm:gap-2 sm:px-4 sm:py-3 sm:text-xs"
-                                                >
-                                                    <FontAwesomeIcon
-                                                        icon={faRightToBracket}
-                                                        className="size-3"
-                                                    />
-                                                    <span>Masuk</span>
-                                                    <FontAwesomeIcon
-                                                        icon={faChevronDown}
-                                                        className="size-2.5 opacity-60"
-                                                    />
-                                                </button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent
-                                                align="end"
-                                                className="w-64 rounded-2xl border-0 p-1.5 shadow-xl"
-                                            >
-                                                <DropdownMenuLabel className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                                                    Pilih Portal Login
-                                                </DropdownMenuLabel>
-                                                <DropdownMenuSeparator />
-                                                <DropdownMenuItem
-                                                    asChild
-                                                    className="rounded-xl p-2.5 cursor-pointer"
-                                                >
-                                                    <Link
-                                                        href="/ppdb/login"
-                                                        className="flex items-start gap-3"
-                                                    >
-                                                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#d2f442]/30 text-[#171a20]">
-                                                            <FontAwesomeIcon
-                                                                icon={
-                                                                    faGraduationCap
-                                                                }
-                                                                className="size-3.5"
-                                                            />
-                                                        </span>
-                                                        <div>
-                                                            <span className="block text-xs font-extrabold text-foreground">
-                                                                Portal PPDB
-                                                                (Calon Siswa)
-                                                            </span>
-                                                            <span className="block text-[11px] text-muted-foreground">
-                                                                Formulir, berkas
-                                                                &amp; pengumuman
-                                                            </span>
-                                                        </div>
-                                                    </Link>
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                    asChild
-                                                    className="rounded-xl p-2.5 cursor-pointer"
-                                                >
-                                                    <Link
-                                                        href={login()}
-                                                        className="flex items-start gap-3"
-                                                    >
-                                                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-                                                            <FontAwesomeIcon
-                                                                icon={faSchool}
-                                                                className="size-3.5"
-                                                            />
-                                                        </span>
-                                                        <div>
-                                                            <span className="block text-xs font-extrabold text-foreground">
-                                                                Portal PKL &amp;
-                                                                Sekolah
-                                                            </span>
-                                                            <span className="block text-[11px] text-muted-foreground">
-                                                                Siswa PKL, Guru,
-                                                                DUDI &amp; Admin
-                                                            </span>
-                                                        </div>
-                                                    </Link>
-                                                </DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-
-                                        <Link
-                                            href={register()}
-                                            className="inline-flex items-center gap-1.5 rounded-full bg-[#d2f442] px-3.5 py-2.5 text-[11px] font-extrabold text-[#171a20] transition hover:bg-[#c6e533] sm:gap-2 sm:px-5 sm:py-3 sm:text-xs"
-                                        >
-                                            <FontAwesomeIcon
-                                                icon={faUserPlus}
-                                                className="size-3"
-                                            />{" "}
-                                            <span>Daftar</span>
-                                        </Link>
-                                    </>
-                                )}
-                            </nav>
-                        </header>
-
-                        <Swiper
-                            modules={[A11y, EffectFade, Pagination]}
-                            effect="fade"
-                            fadeEffect={{ crossFade: true }}
-                            pagination={{ clickable: true }}
-                            loop
-                            speed={850}
-                            a11y={{ enabled: true }}
-                            onSwiper={(swiper) => {
-                                heroSwiper.current = swiper;
-                            }}
-                            className="welcome-hero-swiper absolute inset-0 z-0 overflow-hidden"
-                        >
-                            {welcomeSlides.map((slide, index) => (
-                                <SwiperSlide
-                                    key={slide.src}
-                                    aria-label={slide.alt}
-                                >
-                                    <img
-                                        src={slide.src}
-                                        alt=""
-                                        aria-hidden="true"
-                                        className="absolute inset-0 size-full object-cover object-center"
-                                        loading={index === 0 ? "eager" : "lazy"}
-                                        fetchPriority={
-                                            index === 0 ? "high" : "auto"
-                                        }
-                                    />
-                                </SwiperSlide>
-                            ))}
-                        </Swiper>
+                                    </SwiperSlide>
+                                ))}
+                            </Swiper>
+                        </div>
                         <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#10233c]/35 via-transparent to-[#10233c]/50"
@@ -506,39 +654,50 @@ export default function Welcome() {
                             />
                         </svg>
 
-                        <div className="pointer-events-none absolute mt-32 inset-x-[2.5vw] top-[10vh] z-10 h-[clamp(4.5rem,15vw,15rem)] overflow-hidden">
-                            <h1 className="landing-wordmark whitespace-nowrap text-center text-[clamp(4.5rem,24vw,25rem)] leading-[0.82] text-[#ffffff]/70 italic">
+                        <div
+                            data-hero-wordmark-wrap
+                            className="relative z-10 flex w-full flex-col items-center px-3 text-center"
+                        >
+                            <h1
+                                data-hero-wordmark
+                                className="landing-wordmark whitespace-nowrap text-center text-[clamp(4.4rem,23vw,23rem)] leading-[0.82] text-white/70 italic"
+                            >
                                 SIARISA
                             </h1>
-                        </div>
-
-                        <div className="absolute mt-32 left-1/2 top-[calc(10vh_+_clamp(4.5rem,15vw,15rem)_+_1.25rem)] z-20 flex w-[min(calc(100%-2rem),42rem)] -translate-x-1/2 flex-col items-center text-center">
-                            <p className="text-sm font-semibold tracking-wide text-white drop-shadow-[1px_3px_rgba(0,0,0,0.8)] sm:text-base">
+                            <p
+                                data-hero-subtitle
+                                className="mt-3 max-w-md text-sm font-semibold tracking-wide text-white drop-shadow-[1px_3px_rgba(0,0,0,0.8)] sm:mt-4 sm:text-base"
+                            >
                                 Belajar, bertumbuh, siap berkarya.
                             </p>
-                            <div className="mt-5 flex flex-wrap justify-center gap-3">
+                            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                                 <Link
+                                    data-hero-cta
                                     href={auth?.user ? dashboard() : register()}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#d2f442] px-5 text-sm font-extrabold text-[#172029] transition-colors hover:bg-[#c8e83d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#102331]"
+                                    className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-[#d2f442] px-5 text-sm font-extrabold text-[#172029] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#c8e83d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#102331]"
                                 >
                                     {auth?.user
                                         ? "Buka Dashboard"
                                         : "Daftar PPDB"}
                                     <FontAwesomeIcon
                                         icon={faArrowRight}
-                                        className="size-3"
+                                        className="size-3 transition-transform duration-200 group-hover:translate-x-1"
                                     />
                                 </Link>
                                 <a
+                                    data-hero-cta
                                     href="#layanan-pkl"
-                                    className="inline-flex min-h-11 items-center rounded-full border border-white/75 bg-[#102331]/25 px-5 text-sm font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                                    className="inline-flex min-h-11 items-center rounded-full border border-white/75 bg-[#102331]/35 px-5 text-sm font-bold text-white backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                                 >
                                     Lihat layanan PKL
                                 </a>
                             </div>
                         </div>
 
-                        <div className="absolute bottom-8 right-5 z-10 flex items-center gap-1.5 sm:bottom-10 sm:right-9 sm:gap-2 lg:right-10">
+                        <div
+                            data-hero-controls
+                            className="absolute right-4 bottom-16 z-20 flex items-center gap-1.5 sm:right-8 sm:bottom-24 sm:gap-2 lg:right-10"
+                        >
                             <button
                                 type="button"
                                 aria-label="Slide sebelumnya"
@@ -566,13 +725,16 @@ export default function Welcome() {
 
                     <section
                         aria-label="Ringkasan layanan SIARISA"
-                        className="relative z-20 mx-auto -mt-40 -mb-24 w-full max-w-5xl px-5 sm:-mt-44 sm:px-8 lg:-mt-48 lg:-mb-32"
+                        className="relative z-20 mx-auto -mt-12 w-full max-w-5xl px-4 sm:-mt-20 sm:px-8 lg:-mt-24"
                     >
-                        <div className="relative mb-32 overflow-hidden rounded-[2rem] border border-white/90 bg-white/95 px-6 py-7 text-[#171a20] shadow-[0_22px_60px_rgba(16,35,49,0.12)] backdrop-blur-md sm:px-9 sm:py-8 lg:px-12">
+                        <div
+                            data-summary-card
+                            className="relative overflow-hidden rounded-[1.75rem] border border-white/90 bg-white/95 px-5 py-6 text-[#171a20] shadow-[0_22px_60px_rgba(16,35,49,0.12)] backdrop-blur-md sm:rounded-[2rem] sm:px-9 sm:py-8 lg:px-12"
+                        >
                             <div className="relative grid gap-7 md:grid-cols-[1.1fr_1.9fr] md:items-center md:gap-10">
-                                <div>
+                                <div data-summary-item>
                                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#71851e]">
-                                        Satu portal · SIARISA
+                                        Satu portal SIARISA
                                     </p>
                                     <h2 className="mt-2 max-w-sm text-xl font-extrabold leading-tight tracking-[-0.04em] sm:text-2xl">
                                         Dari pendaftaran sekolah hingga
@@ -580,8 +742,8 @@ export default function Welcome() {
                                     </h2>
                                 </div>
                                 <div className="grid gap-5 sm:grid-cols-2 sm:gap-7">
-                                    <div className="flex items-start gap-3">
-                                        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-[#fff]">
+                                    <div data-summary-item className="group flex items-start gap-3">
+                                        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-[#fff] transition-transform duration-300 group-hover:scale-105">
                                             <FontAwesomeIcon
                                                 icon={faGraduationCap}
                                                 className="size-5"
@@ -598,8 +760,8 @@ export default function Welcome() {
                                             </p>
                                         </div>
                                     </div>
-                                    <div className="flex items-start gap-3 sm:border-l sm:border-[#17212b]/10 sm:pl-7">
-                                        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-slate-300 text-slate-900">
+                                    <div data-summary-item className="group flex items-start gap-3 sm:border-l sm:border-[#17212b]/10 sm:pl-7">
+                                        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-slate-300 text-slate-900 transition-transform duration-300 group-hover:scale-105">
                                             <FontAwesomeIcon
                                                 icon={faBriefcase}
                                                 className="size-5"
@@ -639,33 +801,41 @@ export default function Welcome() {
                     >
                         <div className="mx-auto w-full max-w-[1600px]">
                             <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
-                                <span className="landing-mono inline-flex items-center gap-2 text-xs tracking-[0.14em] text-[#5d7422]">
-                                    VIDEO PENDIDIKAN VOKASI
-                                </span>
-                                <h2
+                                <TextReveal
+                                    as="h2"
                                     id="video-siarisa-title"
-                                    className="landing-display mt-3 text-3xl leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-6xl"
+                                    text="Belajar hari ini, siap berkarya esok hari."
+                                    className="landing-display text-3xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-6xl"
+                                />
+                                <p
+                                    data-video-subtitle
+                                    className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-[#696d72] sm:text-base sm:leading-7"
                                 >
-                                    Belajar hari ini, siap berkarya esok hari.
-                                </h2>
-                                <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-[#696d72] sm:text-base sm:leading-7">
                                     Video contoh profil pendidikan SMK sambil
                                     menyiapkan video pengenalan khusus SIARISA.
                                 </p>
                             </div>
 
-                            <div className="relative aspect-video w-full overflow-hidden rounded-[1.5rem] bg-[#10233c] shadow-[0_24px_70px_rgba(16,35,49,0.16)] sm:rounded-[2rem]">
-                                <iframe
-                                    className="absolute inset-0 size-full"
-                                    src="https://www.youtube-nocookie.com/embed/nKDBL7Vau-s?rel=0"
-                                    title="Video profil Direktorat Pembinaan SMK — video contoh SIARISA"
-                                    loading="lazy"
-                                    referrerPolicy="strict-origin-when-cross-origin"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                    allowFullScreen
-                                />
-                            </div>
-                            <p className="mt-3 text-center text-xs text-[#727a81]">
+                            <ScrollReveal clipReveal>
+                                <div
+                                    data-video-frame
+                                    className="relative aspect-video w-full overflow-hidden rounded-[1.5rem] bg-[#10233c] shadow-[0_24px_70px_rgba(16,35,49,0.16)] transition-shadow duration-300 hover:shadow-[0_32px_85px_rgba(16,35,49,0.22)] sm:rounded-[2rem]"
+                                >
+                                    <iframe
+                                        className="absolute inset-0 size-full"
+                                        src="https://www.youtube-nocookie.com/embed/nKDBL7Vau-s?rel=0"
+                                        title="Video profil Direktorat Pembinaan SMK — video contoh SIARISA"
+                                        loading="lazy"
+                                        referrerPolicy="strict-origin-when-cross-origin"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowFullScreen
+                                    />
+                                </div>
+                            </ScrollReveal>
+                            <p
+                                data-video-caption
+                                className="mt-3 text-center text-xs text-[#727a81]"
+                            >
                                 Video sementara dari Direktorat Pembinaan SMK;
                                 dapat diganti dengan video SIARISA kapan saja.
                             </p>
@@ -675,32 +845,34 @@ export default function Welcome() {
                     <div className="flex w-full flex-col">
                         <section
                             id="panduan-ppdb"
-                            className="relative w-full overflow-hidden border-y border-black/[0.05] bg-white py-16 sm:py-20 lg:py-24"
+                            className="relative w-full overflow-hidden border-y border-emerald-900/[0.06] bg-[#f4f9ef] py-16 sm:py-20 lg:py-24"
                         >
-                            <GeometricBackground />
+                            <NatureGradientBackground />
                             <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
                                 <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:flex-row sm:items-end">
                                     <div>
-                                        <span className="landing-mono mb-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-[#5d7422]">
-                                            <span className="size-2 rounded-full bg-[#a9c82e]" />
-                                            PANDUAN PENDAFTARAN
-                                        </span>
-                                        <h2 className="landing-display max-w-2xl text-4xl leading-[0.98] tracking-[-0.035em] sm:text-6xl">
-                                            MULAI PPDB DENGAN MUDAH.
-                                        </h2>
-                                        <p className="mt-4 max-w-xl text-sm leading-6 text-[#696d72]">
+                                        <TextReveal
+                                            as="h2"
+                                            text="MULAI PPDB DENGAN MUDAH."
+                                            className="landing-display max-w-2xl text-4xl font-bold leading-[0.98] tracking-[-0.035em] sm:text-6xl"
+                                        />
+                                        <p
+                                            data-ppdb-lead
+                                            className="mt-4 max-w-xl text-sm leading-6 text-[#696d72]"
+                                        >
                                             Ikuti empat langkah berikut untuk
                                             mengirim pendaftaran calon siswa.
                                         </p>
                                     </div>
                                     <Link
+                                        data-ppdb-cta
                                         href={auth?.user ? apply() : register()}
-                                        className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#17212b] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#27394a] sm:self-auto"
+                                        className="group inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#17212b] px-5 py-3 text-sm font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#27394a] hover:shadow-md sm:self-auto"
                                     >
                                         Mulai Pendaftaran{" "}
                                         <FontAwesomeIcon
                                             icon={faArrowRight}
-                                            className="size-3 text-[#d2f442]"
+                                            className="size-3 text-[#d2f442] transition-transform duration-200 group-hover:translate-x-1"
                                         />
                                     </Link>
                                 </div>
@@ -718,8 +890,8 @@ export default function Welcome() {
                             />
                         </div>
 
-                        <div className="relative w-full overflow-hidden border-y border-black/[0.05] bg-white py-6 sm:py-10">
-                            <GeometricBackground />
+                        <div className="relative w-full overflow-hidden border-y border-emerald-900/[0.06] bg-[#f4f9ef] py-6 sm:py-10">
+                            <NatureGradientBackground variant="mirrored" />
                             <div className="relative z-10">
                                 <FeatureSteps
                                     id="layanan-pkl"
@@ -732,23 +904,20 @@ export default function Welcome() {
                         </div>
                     </div>
 
-                    <section className="relative overflow-hidden bg-[#f5f7f0]">
+                    <section id="stakeholders" className="relative overflow-hidden bg-[#f5f7f0]">
                         <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
                             {/* Header Row */}
                             <div className="mb-10 flex flex-col justify-between gap-6 lg:mb-12 lg:flex-row lg:items-end">
                                 <div>
-                                    <span className="landing-mono mb-4 inline-flex items-center gap-2 rounded-full border border-[#a9c82e]/40 bg-[#d2f442]/20 px-3.5 py-1 text-xs font-bold tracking-[0.14em] text-[#455717]">
-                                        <span className="size-1.5 rounded-full bg-[#6d8a1a]" />
-                                        SATU PORTAL, BANYAK PERAN
-                                    </span>
-                                    <h2 className="landing-display max-w-2xl text-4xl leading-[0.98] tracking-[-0.035em] text-[#171a20] sm:text-5xl lg:text-6xl">
-                                        SEMUA PIHAK TETAP{" "}
-                                        <span className="text-[#697b31]">
-                                            TERHUBUNG.
-                                        </span>
-                                    </h2>
+                                    <TextReveal
+                                        as="h2"
+                                        text="SEMUA PIHAK TETAP TERHUBUNG."
+                                        accentWord="TERHUBUNG."
+                                        accentClassName="text-[#389B57]"
+                                        className="landing-display max-w-2xl text-4xl font-bold leading-[0.98] tracking-[-0.035em] text-[#171a20] sm:text-5xl lg:text-6xl"
+                                    />
                                 </div>
-                                <div className="max-w-md space-y-4">
+                                <div data-stakeholders-copy className="max-w-md space-y-4">
                                     <p className="text-sm leading-7 text-[#696d72] sm:text-base">
                                         Setiap peran mendapatkan ruang kerja
                                         khusus yang saling terintegrasi,
@@ -757,12 +926,12 @@ export default function Welcome() {
                                     </p>
                                     <Link
                                         href={login()}
-                                        className="inline-flex items-center gap-2 rounded-full bg-[#171a20] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-black hover:shadow-md"
+                                        className="group inline-flex items-center gap-2 rounded-full bg-[#171a20] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-md"
                                     >
                                         Masuk ke Portal PKL{" "}
                                         <FontAwesomeIcon
                                             icon={faArrowRight}
-                                            className="size-3 text-[#d2f442]"
+                                            className="size-3 text-[#d2f442] transition-transform duration-200 group-hover:translate-x-1"
                                         />
                                     </Link>
                                 </div>
@@ -819,11 +988,11 @@ export default function Welcome() {
                                     return (
                                         <article
                                             key={role.title}
-                                            className={`group relative flex flex-col overflow-hidden rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1.5 ${
-                                                isFeatured
-                                                    ? "bg-[#14201a] text-white shadow-xl shadow-black/15 ring-1 ring-[#d2f442]/30"
-                                                    : "border border-black/[0.07] bg-white text-[#171a20] shadow-sm hover:border-[#a9c82e]/60 hover:shadow-xl hover:shadow-black/[0.06]"
-                                            }`}
+                                            data-role-card
+                                            className={`group relative flex flex-col overflow-hidden rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1.5 ${isFeatured
+                                                ? "bg-[#14201a] text-white shadow-xl shadow-black/15 ring-1 ring-[#d2f442]/30"
+                                                : "border border-black/[0.07] bg-white text-[#171a20] shadow-sm hover:border-[#a9c82e]/60 hover:shadow-xl hover:shadow-black/[0.06]"
+                                                }`}
                                         >
                                             {isFeatured && (
                                                 <div
@@ -834,40 +1003,36 @@ export default function Welcome() {
 
                                             <div className="relative z-10 flex items-center justify-between">
                                                 <span
-                                                    className={`flex size-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 ${
-                                                        isFeatured
-                                                            ? "bg-[#d2f442] text-[#171a20]"
-                                                            : "bg-[#f0f4e6] text-[#455717]"
-                                                    }`}
+                                                    className={`flex size-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 ${isFeatured
+                                                        ? "bg-[#d2f442] text-[#171a20]"
+                                                        : "bg-[#f0f4e6] text-[#455717]"
+                                                        }`}
                                                 >
                                                     <Icon className="size-6" />
                                                 </span>
                                                 <span
-                                                    className={`landing-mono rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.12em] uppercase ${
-                                                        isFeatured
-                                                            ? "bg-white/10 text-[#d2f442]"
-                                                            : "bg-[#f5f7f0] text-[#5d7422]"
-                                                    }`}
+                                                    className={`landing-mono text-[11px] font-bold tracking-[0.12em] uppercase ${isFeatured
+                                                        ? "text-[#d2f442]"
+                                                        : "text-[#5d7422]"
+                                                        }`}
                                                 >
-                                                    {role.number} · {role.badge}
+                                                    {role.badge}
                                                 </span>
                                             </div>
 
                                             <h3
-                                                className={`relative z-10 mt-6 text-2xl font-extrabold tracking-[-0.02em] ${
-                                                    isFeatured
-                                                        ? "text-white"
-                                                        : "text-[#171a20]"
-                                                }`}
+                                                className={`relative z-10 mt-6 text-2xl font-extrabold tracking-[-0.02em] ${isFeatured
+                                                    ? "text-white"
+                                                    : "text-[#171a20]"
+                                                    }`}
                                             >
                                                 {role.title}
                                             </h3>
                                             <p
-                                                className={`relative z-10 mt-2 text-sm leading-6 ${
-                                                    isFeatured
-                                                        ? "text-emerald-50/75"
-                                                        : "text-[#696d72]"
-                                                }`}
+                                                className={`relative z-10 mt-2 text-sm leading-6 ${isFeatured
+                                                    ? "text-emerald-50/75"
+                                                    : "text-[#696d72]"
+                                                    }`}
                                             >
                                                 {role.description}
                                             </p>
@@ -876,18 +1041,16 @@ export default function Welcome() {
                                                 {role.items.map((item) => (
                                                     <li
                                                         key={item}
-                                                        className={`flex items-start gap-2.5 ${
-                                                            isFeatured
-                                                                ? "text-emerald-50/90"
-                                                                : "text-[#3f444a]"
-                                                        }`}
+                                                        className={`flex items-start gap-2.5 ${isFeatured
+                                                            ? "text-emerald-50/90"
+                                                            : "text-[#3f444a]"
+                                                            }`}
                                                     >
                                                         <CheckCircle2
-                                                            className={`mt-0.5 size-4 shrink-0 ${
-                                                                isFeatured
-                                                                    ? "text-[#d2f442]"
-                                                                    : "text-[#6d8a1a]"
-                                                            }`}
+                                                            className={`mt-0.5 size-4 shrink-0 ${isFeatured
+                                                                ? "text-[#d2f442]"
+                                                                : "text-[#6d8a1a]"
+                                                                }`}
                                                         />
                                                         <span>{item}</span>
                                                     </li>
@@ -897,11 +1060,10 @@ export default function Welcome() {
                                             <div className="relative z-10 mt-auto pt-6">
                                                 <Link
                                                     href={login()}
-                                                    className={`inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] transition ${
-                                                        isFeatured
-                                                            ? "text-[#d2f442] hover:text-white"
-                                                            : "text-[#171a20] hover:text-[#5d7422]"
-                                                    }`}
+                                                    className={`inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] transition ${isFeatured
+                                                        ? "text-[#d2f442] hover:text-white"
+                                                        : "text-[#171a20] hover:text-[#5d7422]"
+                                                        }`}
                                                 >
                                                     <span>Masuk Portal</span>
                                                     <FontAwesomeIcon
@@ -916,7 +1078,7 @@ export default function Welcome() {
                             </div>
 
                             {/* Compact Integration Highlights Strip */}
-                            <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                            <div data-highlight-strip className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
                                 {[
                                     {
                                         icon: Database,
@@ -943,7 +1105,8 @@ export default function Welcome() {
                                     return (
                                         <div
                                             key={item.label}
-                                            className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white px-4 py-3.5 shadow-xs"
+                                            data-highlight-item
+                                            className="group flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white px-4 py-3.5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#389B57]/30 hover:shadow-md"
                                         >
                                             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#eff6d6] text-[#455717]">
                                                 <Icon className="size-4" />
@@ -1024,12 +1187,12 @@ export default function Welcome() {
                     crew={footerCrew}
                     preset="paper"
                     palette={{
-                        background: "#d2f442",
-                        ink: "#171a20",
-                        accent: "#a9c82e",
+                        background: "#fff",
+                        ink: "#a9c82e",
+                        accent: "#000",
                     }}
-                    fontFamily="Poppins, ui-sans-serif, sans-serif"
-                    serifFamily="Poppins, ui-sans-serif, sans-serif"
+                    fontFamily="Viga, ui-sans-serif, sans-serif"
+                    serifFamily="Viga, ui-sans-serif, sans-serif"
                     height="700px"
                 />
             </div>
