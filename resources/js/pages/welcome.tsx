@@ -725,72 +725,94 @@ export default function Welcome() {
 
                     <section
                         aria-label="Ringkasan layanan SIARISA"
-                        className="relative z-20 mx-auto -mt-12 w-full max-w-5xl px-4 sm:-mt-20 sm:px-8 lg:-mt-24"
+                        className="relative z-20 mx-auto -mt-12 w-full max-w-5xl px-4 sm:-mt-20 sm:px-6 lg:-mt-24 lg:px-0"
                     >
                         <div
                             data-summary-card
-                            className="relative overflow-hidden rounded-[1.75rem] border border-white/90 bg-white/95 px-5 py-6 text-[#171a20] shadow-[0_22px_60px_rgba(16,35,49,0.12)] backdrop-blur-md sm:rounded-[2rem] sm:px-9 sm:py-8 lg:px-12"
+                            className="relative overflow-hidden rounded-b-[1.75rem] bg-white/95 text-[#171a20] shadow-[0_22px_60px_rgba(16,35,49,0.14)] backdrop-blur-md sm:rounded-[2rem]"
                         >
-                            <div className="relative grid gap-7 md:grid-cols-[1.1fr_1.9fr] md:items-center md:gap-10">
-                                <div data-summary-item>
-                                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#71851e]">
+                            <div className="relative grid md:grid-cols-3 md:items-stretch">
+                                <div
+                                    data-summary-item
+                                    className="flex flex-col justify-center px-6 py-7 sm:px-8 sm:py-8"
+                                >
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5e7a1e]">
                                         Satu portal SIARISA
                                     </p>
-                                    <h2 className="mt-2 max-w-sm text-xl font-extrabold leading-tight tracking-[-0.04em] sm:text-2xl">
+                                    <h2 className="mt-2.5 max-w-[240px] text-xl font-extrabold leading-[1.18] tracking-[-0.03em] text-[#171a20] sm:text-[22px]">
                                         Dari pendaftaran sekolah hingga
                                         pengalaman PKL.
                                     </h2>
                                 </div>
-                                <div className="grid gap-5 sm:grid-cols-2 sm:gap-7">
-                                    <div data-summary-item className="group flex items-start gap-3">
-                                        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-[#fff] transition-transform duration-300 group-hover:scale-105">
-                                            <FontAwesomeIcon
-                                                icon={faGraduationCap}
-                                                className="size-5"
-                                            />
-                                        </span>
-                                        <div>
-                                            <h3 className="text-sm font-extrabold">
-                                                PPDB Online
-                                            </h3>
-                                            <p className="mt-1 text-xs leading-5 text-[#707780]">
-                                                Daftar, lengkapi berkas, dan
-                                                pantau seleksi dalam satu
-                                                portal.
-                                            </p>
-                                        </div>
+
+                                <a
+                                    href="#panduan-ppdb"
+                                    data-summary-item
+                                    className="group relative isolate flex min-h-[190px] flex-col justify-end overflow-hidden bg-slate-900 p-5 text-white sm:min-h-[210px] sm:p-6"
+                                >
+                                    <img
+                                        src="/images/ppdb-step-1.jpg"
+                                        alt="Ilustrasi PPDB Online SIARISA"
+                                        className="absolute inset-0 size-full object-cover object-center transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 group-hover:blur-[6px]"
+                                        loading="eager"
+                                    />
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute inset-0 bg-gradient-to-t from-[#0b1c18]/92 via-[#0b1c18]/45 to-[#0b1c18]/12 transition-colors duration-500 group-hover:from-[#0b1c18]/78 group-hover:via-[#0b1c18]/60 group-hover:to-[#0b1c18]/50"
+                                    />
+                                    {/* Default caption */}
+                                    <div className="relative z-10 transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-3 group-hover:opacity-0">
+                                        <h3 className="text-lg font-extrabold leading-tight tracking-[-0.02em] text-white">
+                                            PPDB Online
+                                        </h3>
+                                        <p className="mt-1.5 max-w-[260px] text-xs leading-[1.55] text-white/85">
+                                            Daftar, lengkapi berkas, dan pantau
+                                            seleksi dalam satu portal.
+                                        </p>
                                     </div>
-                                    <div data-summary-item className="group flex items-start gap-3 sm:border-l sm:border-[#17212b]/10 sm:pl-7">
-                                        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-slate-300 text-slate-900 transition-transform duration-300 group-hover:scale-105">
-                                            <FontAwesomeIcon
-                                                icon={faBriefcase}
-                                                className="size-5"
-                                            />
-                                        </span>
-                                        <div>
-                                            <h3 className="text-sm font-extrabold">
-                                                Manajemen PKL
-                                            </h3>
-                                            <p className="mt-1 text-xs leading-5 text-[#707780]">
-                                                Catat presensi dan jurnal,
-                                                dapatkan bimbingan, lalu pantau
-                                                hasil.
-                                            </p>
-                                        </div>
+                                    {/* Hover single-word reveal */}
+                                    <span
+                                        aria-hidden="true"
+                                        className="landing-display pointer-events-none absolute inset-0 z-20 flex scale-90 items-center justify-center text-4xl font-black tracking-[0.08em] text-[#d2f442] opacity-0 drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100 group-hover:opacity-100 sm:text-5xl"
+                                    >
+                                        PPDB
+                                    </span>
+                                </a>
+
+                                <a
+                                    href="#layanan-pkl"
+                                    data-summary-item
+                                    className="group relative isolate flex min-h-[190px] flex-col justify-end overflow-hidden bg-slate-900 p-5 text-white sm:min-h-[210px] sm:p-6"
+                                >
+                                    <img
+                                        src="/images/welcome-journey.jpg"
+                                        alt="Ilustrasi Manajemen PKL SIARISA"
+                                        className="absolute inset-0 size-full object-cover object-right transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110 group-hover:blur-[6px]"
+                                        loading="eager"
+                                    />
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute inset-0 bg-gradient-to-t from-[#0b1c18]/92 via-[#0b1c18]/45 to-[#0b1c18]/12 transition-colors duration-500 group-hover:from-[#0b1c18]/78 group-hover:via-[#0b1c18]/60 group-hover:to-[#0b1c18]/50"
+                                    />
+                                    {/* Default caption */}
+                                    <div className="relative z-10 transition-[opacity,transform] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-3 group-hover:opacity-0">
+                                        <h3 className="text-lg font-extrabold leading-tight tracking-[-0.02em] text-white">
+                                            Manajemen PKL
+                                        </h3>
+                                        <p className="mt-1.5 max-w-[260px] text-xs leading-[1.55] text-white/85">
+                                            Catat presensi dan jurnal, dapatkan
+                                            bimbingan, lalu pantau hasil.
+                                        </p>
                                     </div>
-                                </div>
+                                    {/* Hover single-word reveal */}
+                                    <span
+                                        aria-hidden="true"
+                                        className="landing-display pointer-events-none absolute inset-0 z-20 flex scale-90 items-center justify-center text-4xl font-black tracking-[0.08em] text-[#d2f442] opacity-0 drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100 group-hover:opacity-100 sm:text-5xl"
+                                    >
+                                        PKL
+                                    </span>
+                                </a>
                             </div>
-                            <svg
-                                aria-hidden="true"
-                                viewBox="0 0 600 35"
-                                preserveAspectRatio="none"
-                                className="pointer-events-none absolute inset-x-0 -bottom-px h-5 w-full text-[#d2f442]/45"
-                            >
-                                <path
-                                    fill="currentColor"
-                                    d="M0 35h600V25c-75-18-124 6-199-6S284-2 203 12 70 27 0 12z"
-                                />
-                            </svg>
                         </div>
                     </section>
 
@@ -845,7 +867,7 @@ export default function Welcome() {
                     <div className="flex w-full flex-col">
                         <section
                             id="panduan-ppdb"
-                            className="relative w-full overflow-hidden border-y border-emerald-900/[0.06] bg-[#f4f9ef] py-16 sm:py-20 lg:py-24"
+                            className="relative w-full overflow-hidden border-y border-slate-200/80 bg-white py-16 sm:py-20 lg:py-24"
                         >
                             <NatureGradientBackground />
                             <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
@@ -890,7 +912,7 @@ export default function Welcome() {
                             />
                         </div>
 
-                        <div className="relative w-full overflow-hidden border-y border-emerald-900/[0.06] bg-[#f4f9ef] py-6 sm:py-10">
+                        <div className="relative w-full overflow-hidden border-y border-slate-200/80 bg-white py-6 sm:py-10">
                             <NatureGradientBackground variant="mirrored" />
                             <div className="relative z-10">
                                 <FeatureSteps
@@ -1188,8 +1210,8 @@ export default function Welcome() {
                     preset="paper"
                     palette={{
                         background: "#fff",
-                        ink: "#a9c82e",
-                        accent: "#000",
+                        ink: "#000",
+                        accent: "#a9c82e",
                     }}
                     fontFamily="Viga, ui-sans-serif, sans-serif"
                     serifFamily="Viga, ui-sans-serif, sans-serif"
