@@ -32,11 +32,20 @@ test('public registration assigns applicant role automatically', function (): vo
         'password_confirmation' => 'Password123!',
     ]);
 
-    $response->assertRedirect('/dashboard');
+    $response->assertRedirect(route('verification.notice'));
 
     $user = User::where('email', 'calon@example.com')->first();
     expect($user)->not->toBeNull();
     expect($user->hasRole('applicant'))->toBeTrue();
+});
+
+test('unverified applicant cannot access ppdb portal', function (): void {
+    $user = User::factory()->unverified()->create();
+    $user->assignRole('applicant');
+
+    $this->actingAs($user)
+        ->get('/ppdb/apply')
+        ->assertRedirect(route('verification.notice'));
 });
 
 test('teacher and industry supervisor can access their assigned students pages', function (): void {

@@ -4,6 +4,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { SiarisaAlertProvider } from '@/components/siarisa-alert';
 import { GlobalRequestLoader } from '@/components/global-request-loader';
+import { LoadingScreen } from '@/components/LoadingScreen';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -32,6 +33,7 @@ void createInertiaApp({
         return (
             <TooltipProvider delayDuration={0}>
                 <SiarisaAlertProvider>
+                    <LoadingScreen />
                     {app}
                     <Toaster />
                     <GlobalRequestLoader />

@@ -200,14 +200,16 @@ Route::middleware(['auth'])->group(function () {
         Route::put('admin/documents/{document}/verify', [PpdbAdminController::class, 'verifyDocument'])->name('admin.verify-document');
 
         // Portal Calon Siswa (applicant role)
-        Route::get('apply', [PpdbApplicationController::class, 'show'])->name('apply');
-        Route::post('apply', [PpdbApplicationController::class, 'store'])->name('apply.store');
-        Route::post('apply/submit', [PpdbApplicationController::class, 'submit'])->name('apply.submit');
-        Route::post('apply/register', [PpdbRegistrationController::class, 'store'])->name('apply.register');
-        Route::get('apply/proof', [PpdbApplicationController::class, 'downloadProof'])->name('apply.proof');
-        Route::post('apply/documents', [PpdbDocumentController::class, 'store'])->name('documents.store');
-        Route::delete('apply/documents/{document}', [PpdbDocumentController::class, 'destroy'])->name('documents.destroy');
-        Route::get('apply/documents/{document}/download', [PpdbDocumentController::class, 'download'])->name('documents.download');
+        Route::middleware('verified')->group(function () {
+            Route::get('apply', [PpdbApplicationController::class, 'show'])->name('apply');
+            Route::post('apply', [PpdbApplicationController::class, 'store'])->name('apply.store');
+            Route::post('apply/submit', [PpdbApplicationController::class, 'submit'])->name('apply.submit');
+            Route::post('apply/register', [PpdbRegistrationController::class, 'store'])->name('apply.register');
+            Route::get('apply/proof', [PpdbApplicationController::class, 'downloadProof'])->name('apply.proof');
+            Route::post('apply/documents', [PpdbDocumentController::class, 'store'])->name('documents.store');
+            Route::delete('apply/documents/{document}', [PpdbDocumentController::class, 'destroy'])->name('documents.destroy');
+            Route::get('apply/documents/{document}/download', [PpdbDocumentController::class, 'download'])->name('documents.download');
+        });
 
         // Pengumuman Hasil Seleksi PPDB
         Route::get('results', [PpdbPublicController::class, 'results'])->name('results');
