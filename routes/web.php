@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\Master\AcademicYearController;
 use App\Http\Controllers\Master\ActivityLogController;
 use App\Http\Controllers\Master\IndustryController;
@@ -37,7 +38,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', WelcomeController::class)->name('home');
 
 Route::middleware('guest')->get('ppdb/login', function () {
     return Inertia::render('auth/ppdb-login', [

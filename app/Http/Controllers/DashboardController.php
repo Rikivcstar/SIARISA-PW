@@ -32,7 +32,21 @@ class DashboardController extends Controller
         $recentJournals = [];
         $myApplication = null;
         $myPpdbApplication = null;
-        $activePpdbWave = null;
+        $activePpdbWave = PpdbWave::query()
+            ->where('is_active', true)
+            ->first(['id', 'name', 'open_at', 'close_at', 'is_active']);
+        $pklPartners = Industry::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->limit(10)
+            ->get(['id', 'name', 'address', 'city'])
+            ->map(fn (Industry $industry): array => [
+                'id' => $industry->id,
+                'name' => $industry->name,
+                'address' => $industry->address,
+                'city' => $industry->city,
+            ])
+            ->all();
         $applicationTrend = ['labels' => [], 'values' => []];
         $applicationStatuses = ['labels' => ['Diajukan', 'Disetujui', 'Ditolak'], 'values' => [0, 0, 0]];
 
@@ -111,7 +125,6 @@ class DashboardController extends Controller
                     ->first();
             }
         } elseif ($user->hasRole('applicant')) {
-            $activePpdbWave = PpdbWave::where('is_active', true)->first(['id', 'name', 'open_at', 'close_at']);
             $myPpdbApplication = PpdbApplicant::with(['wave:id,name', 'majorChoice1:id,name,code'])
                 ->where('user_id', $user->id)
                 ->latest()
@@ -131,7 +144,14 @@ class DashboardController extends Controller
                 'wave_name' => $myPpdbApplication->wave?->name,
                 'major_name' => $myPpdbApplication->majorChoice1?->name,
             ] : null,
-            'activePpdbWave' => $activePpdbWave,
+            'activePpdbWave' => $activePpdbWave ? [
+                'id' => $activePpdbWave->id,
+                'name' => $activePpdbWave->name,
+                'open_at' => $activePpdbWave->open_at?->translatedFormat('d M Y') ?? '',
+                'close_at' => $activePpdbWave->close_at?->translatedFormat('d M Y') ?? '',
+                'is_open' => $activePpdbWave->isOpen(),
+            ] : null,
+            'pklPartners' => $pklPartners,
             'activeYear' => $activeYear ? [
                 'id' => $activeYear->id,
                 'name' => $activeYear->name,

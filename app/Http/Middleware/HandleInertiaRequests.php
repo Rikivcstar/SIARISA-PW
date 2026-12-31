@@ -59,6 +59,9 @@ class HandleInertiaRequests extends Middleware
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'avatar' => $user->profile_photo_path
+                        ? route('profile.photo', ['v' => substr(sha1($user->profile_photo_path), 0, 12)])
+                        : null,
                     'roles' => $user->getRoleNames(),
                 ] : null,
             ],

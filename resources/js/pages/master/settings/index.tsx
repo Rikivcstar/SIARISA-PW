@@ -9,11 +9,11 @@ import {
     faPalette,
     faRotateLeft,
     faSchool,
-    faUpload,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
+import { FilePondPicker } from '@/components/filepond-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -50,7 +50,6 @@ export default function MasterSettingsIndex({ settings, certBgUrl, hasCustomBg }
     const { deleteConfirm } = useSiarisaAlert();
     const [activeTab, setActiveTab] = useState<'certificate' | 'school' | 'attendance'>('certificate');
     const [previewImage, setPreviewImage] = useState<string>(certBgUrl);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const { data, setData, post, processing, errors } = useForm<
         SettingsData & { cert_bg: File | null }
@@ -59,11 +58,9 @@ export default function MasterSettingsIndex({ settings, certBgUrl, hasCustomBg }
         cert_bg: null,
     });
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+    const handleFileChange = (file: File | null) => {
         setData('cert_bg', file);
-        setPreviewImage(URL.createObjectURL(file));
+        setPreviewImage(file ? URL.createObjectURL(file) : certBgUrl);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -81,7 +78,6 @@ export default function MasterSettingsIndex({ settings, certBgUrl, hasCustomBg }
                 router.delete('/master/settings/certificate-bg', {
                     onSuccess: () => {
                         setData('cert_bg', null);
-                        if (fileInputRef.current) fileInputRef.current.value = '';
                         setPreviewImage('/images/certificate-bg.png');
                     },
                 });
@@ -412,23 +408,13 @@ export default function MasterSettingsIndex({ settings, certBgUrl, hasCustomBg }
 
                                     {/* Upload Input */}
                                     <div>
-                                        <input
-                                            ref={fileInputRef}
-                                            type="file"
-                                            accept=".png,.jpg,.jpeg"
-                                            onChange={handleFileChange}
-                                            className="hidden"
-                                            id="cert_bg_upload"
+                                        <FilePondPicker
+                                            acceptedFileTypes={['image/png', 'image/jpeg']}
+                                            expectedTypesLabel="Gunakan gambar PNG atau JPG."
+                                            maxFileSize="5MB"
+                                            onFileChange={handleFileChange}
+                                            labelIdle='Seret bingkai sertifikat ke sini atau <span class="filepond--label-action">pilih gambar</span>'
                                         />
-                                        <label
-                                            htmlFor="cert_bg_upload"
-                                            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-background hover:bg-muted px-4 py-3 text-xs font-bold text-foreground cursor-pointer transition-colors"
-                                        >
-                                            <FontAwesomeIcon icon={faUpload} className="size-3.5 text-[#D2F442]" />
-                                            <span>
-                                                {data.cert_bg ? data.cert_bg.name : 'Pilih File Bingkai Baru (PNG/JPG)'}
-                                            </span>
-                                        </label>
                                         {errors.cert_bg && (
                                             <p className="text-xs text-[#FF6B4A] mt-1">{errors.cert_bg}</p>
                                         )}

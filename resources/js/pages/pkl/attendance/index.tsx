@@ -22,6 +22,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React, { useEffect, useRef, useState } from 'react';
+import { FilePondPicker } from '@/components/filepond-picker';
 import {
     Dialog,
     DialogContent,
@@ -157,6 +158,7 @@ export default function PklAttendanceIndex({
     const [cameraError, setCameraError] = useState<string>('');
     const [photoFile, setPhotoFile] = useState<File | null>(null);
     const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+    const [photoPondKey, setPhotoPondKey] = useState(0);
     const [isSubmittingVerify, setIsSubmittingVerify] = useState(false);
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -169,6 +171,7 @@ export default function PklAttendanceIndex({
     };
 
     const startCameraAndGps = () => {
+        setPhotoPondKey((key) => key + 1);
         setPhotoFile(null);
         setPhotoPreview(null);
         setGpsStatus('loading');
@@ -224,6 +227,8 @@ export default function PklAttendanceIndex({
 
     const closeVerifyModal = () => {
         stopCamera();
+        setPhotoFile(null);
+        setPhotoPreview(null);
         setVerifyMode(null);
         setVerifyTargetId(null);
     };
@@ -950,24 +955,23 @@ export default function PklAttendanceIndex({
                                 </button>
                             )}
 
-                            <label className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background hover:bg-muted px-3 py-2.5 text-xs font-bold text-foreground cursor-pointer">
-                                <span>Kamera HP</span>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    capture="user"
-                                    className="hidden"
-                                    onChange={(e) => {
-                                        const f = e.target.files?.[0];
-                                        if (f) {
-                                            setPhotoFile(f);
-                                            setPhotoPreview(URL.createObjectURL(f));
-                                            stopCamera();
-                                        }
-                                    }}
-                                />
-                            </label>
                         </div>
+
+                        <FilePondPicker
+                            key={photoPondKey}
+                            acceptedFileTypes={['image/jpeg', 'image/png']}
+                            expectedTypesLabel="Gunakan foto JPG atau PNG."
+                            maxFileSize="3MB"
+                            captureMethod="camera"
+                            labelIdle='Ambil atau pilih foto selfie dari perangkat <span class="filepond--label-action">pilih foto</span>'
+                            onFileChange={(file) => {
+                                setPhotoFile(file);
+                                setPhotoPreview(
+                                    file ? URL.createObjectURL(file) : null,
+                                );
+                                if (file) stopCamera();
+                            }}
+                        />
                     </div>
 
                     <DialogFooter className="gap-2 sm:gap-0">

@@ -2,6 +2,46 @@
 
 @import 'tw-animate-css';
 
+.cursor-grid-section {
+    --cursor-grid-size: 56px;
+}
+
+.cursor-grid-base {
+    background-color: #101318;
+    background-image:
+        linear-gradient(to right, rgb(255 255 255 / 7%) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(255 255 255 / 7%) 1px, transparent 1px);
+    background-size: var(--cursor-grid-size) var(--cursor-grid-size);
+}
+
+.siarisa-filepond .filepond--panel-root {
+    background-color: color-mix(in srgb, var(--muted) 65%, transparent);
+    border: 1px dashed var(--border);
+    border-radius: 0.75rem;
+}
+
+.siarisa-filepond .filepond--drop-label {
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+}
+
+.siarisa-filepond .filepond--label-action {
+    color: var(--foreground);
+    text-decoration-color: #d1ff07;
+}
+
+.siarisa-filepond .filepond--item-panel {
+    background-color: #d1ff07;
+}
+
+.siarisa-filepond .filepond--file {
+    color: #171a20;
+}
+
+.siarisa-filepond .filepond--file-action-button {
+    cursor: pointer;
+}
+
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 

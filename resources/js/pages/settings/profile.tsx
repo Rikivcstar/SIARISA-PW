@@ -1,5 +1,6 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, Head, useForm, usePage } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
+import type { FormEvent } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
@@ -7,6 +8,8 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { FilePondPicker } from '@/components/filepond-picker';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
@@ -23,6 +26,16 @@ export default function Profile({
     status?: string;
 }) {
     const { auth } = usePage<PageProps>().props;
+    const photoForm = useForm<{ photo: File | null }>({ photo: null });
+
+    const submitPhoto = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        photoForm.post('/settings/profile/photo', {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => photoForm.reset(),
+        });
+    };
 
     return (
         <>
@@ -36,6 +49,46 @@ export default function Profile({
                     title="Profile"
                     description="Update your name and email address"
                 />
+
+                <section className="space-y-4 rounded-xl border border-border p-4">
+                    <div className="flex items-center gap-4">
+                        <Avatar className="size-16">
+                            <AvatarImage src={auth.user.avatar} alt={auth.user.name} />
+                            <AvatarFallback className="bg-[#D1FF07] font-bold text-[#181A20]">
+                                {auth.user.name
+                                    .split(/\s+/)
+                                    .slice(0, 2)
+                                    .map((part) => part[0])
+                                    .join('')
+                                    .toUpperCase()}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <h2 className="font-semibold text-foreground">Foto profil</h2>
+                            <p className="text-sm text-muted-foreground">
+                                JPG, PNG, atau WEBP. Ukuran maksimal 2 MB.
+                            </p>
+                        </div>
+                    </div>
+
+                    <form onSubmit={submitPhoto} className="space-y-3">
+                        <FilePondPicker
+                            acceptedFileTypes={['image/jpeg', 'image/png', 'image/webp']}
+                            expectedTypesLabel="Pilih gambar JPG, PNG, atau WEBP."
+                            maxFileSize="2MB"
+                            onFileChange={(file) => photoForm.setData('photo', file)}
+                            labelIdle='Seret foto profil ke sini atau <span class="filepond--label-action">pilih foto</span>'
+                        />
+                        <InputError message={photoForm.errors.photo} />
+                        <Button
+                            type="submit"
+                            disabled={photoForm.processing || !photoForm.data.photo}
+                            className="bg-[#D1FF07] font-semibold text-[#181A20] hover:bg-[#c4ef00]"
+                        >
+                            {photoForm.processing ? 'Menyimpan...' : 'Simpan foto profil'}
+                        </Button>
+                    </form>
+                </section>
 
                 <Form
                     {...ProfileController.update.form()}

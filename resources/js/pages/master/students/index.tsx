@@ -31,6 +31,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSiarisaAlert } from "@/components/siarisa-alert";
+import { FilePondPicker } from "@/components/filepond-picker";
 
 interface UserData {
     id: number;
@@ -982,16 +983,20 @@ export default function MasterStudents({
                         </div>
 
                         <div>
-                            <Label htmlFor="import_students_file" className="text-xs font-bold text-foreground">
+                            <Label className="text-xs font-bold text-foreground">
                                 Pilih File (.xlsx, .xls, .csv)
                             </Label>
-                            <Input
-                                id="import_students_file"
-                                type="file"
-                                accept=".xlsx,.xls,.csv"
-                                onChange={(e) => importForm.setData("file", e.target.files?.[0] ?? null)}
-                                className="mt-1.5 rounded-xl border-border bg-background text-xs font-semibold cursor-pointer"
-                                required
+                            <FilePondPicker
+                                acceptedFileTypes={[
+                                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                    "application/vnd.ms-excel",
+                                    "text/csv",
+                                    "application/csv",
+                                    "text/plain",
+                                ]}
+                                expectedTypesLabel="Gunakan file Excel atau CSV."
+                                maxFileSize="5MB"
+                                onFileChange={(file) => importForm.setData("file", file)}
                             />
                             {importForm.errors.file && (
                                 <p className="mt-1 text-xs font-bold text-[#FF6B4A]">{importForm.errors.file}</p>

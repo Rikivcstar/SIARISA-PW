@@ -56,7 +56,19 @@ interface DashboardProps {
     applicationTrend?: { labels: string[]; values: number[] };
     applicationStatuses?: { labels: string[]; values: number[] };
     myPpdbApplication?: MyPpdbApp | null;
-    activePpdbWave?: { id: number; name: string } | null;
+    activePpdbWave?: {
+        id: number;
+        name: string;
+        open_at: string;
+        close_at: string;
+        is_open: boolean;
+    } | null;
+    pklPartners: {
+        id: number;
+        name: string;
+        address: string;
+        city: string | null;
+    }[];
     activeYear?: { id: number; name: string } | null;
 }
 
@@ -67,6 +79,7 @@ export default function Dashboard({
     applicationStatuses = { labels: ['Diajukan', 'Disetujui', 'Ditolak'], values: [0, 0, 0] },
     myPpdbApplication = null,
     activePpdbWave = null,
+    pklPartners = [],
     activeYear,
 }: DashboardProps) {
     const trendCanvas = useRef<HTMLCanvasElement>(null);

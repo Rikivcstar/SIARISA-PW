@@ -242,7 +242,7 @@ export function useGsapWelcome(
 
             /* 8. ACTIVE NAV INDICATOR */
             if (onActiveNavChange) {
-                ['panduan-ppdb', 'layanan', 'layanan-pkl'].forEach((id) => {
+                ['panduan-ppdb', 'layanan', 'layanan-pkl', 'mitra-pkl', 'faq', 'kontak'].forEach((id) => {
                     const el = scope.querySelector(`#${id}`);
                     if (!el) return;
                     ScrollTrigger.create({

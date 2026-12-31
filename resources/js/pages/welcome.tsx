@@ -1,4 +1,4 @@
-﻿import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     Award,
@@ -9,6 +9,7 @@ import {
     Database,
     FileSpreadsheet,
     GraduationCap,
+    MapPin,
     ShieldCheck,
     Users,
 } from "lucide-react";
@@ -36,7 +37,8 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { TextReveal } from "@/components/animations/TextReveal";
-import NatureGradientBackground from "@/components/landing/nature-gradient-background";
+import CursorGrid from "@/components/landing/cursor-grid";
+import PartnerFlexCarousel from "@/components/landing/partner-flex-carousel";
 import { useGsapWelcome } from "@/hooks/useGsapWelcome";
 import {
     DropdownMenu,
@@ -139,6 +141,15 @@ const welcomeSlides = [
         description:
             "Dari proses belajar hingga pengalaman PKL, SIARISA membantu setiap langkahmu lebih terarah.",
     },
+];
+
+const welcomeNavLinks = [
+    { id: "panduan-ppdb", label: "PPDB" },
+    { id: "layanan", label: "Layanan" },
+    { id: "layanan-pkl", label: "Alur PKL" },
+    { id: "mitra-pkl", label: "Mitra" },
+    { id: "faq", label: "FAQ" },
+    { id: "kontak", label: "Kontak" },
 ];
 
 const ppdbGuideCards: LayoutGridCard[] = [
@@ -277,15 +288,92 @@ const pklJourneySteps: FeatureStep[] = [
 export default function Welcome() {
     const pageRef = useRef<HTMLDivElement>(null);
     const heroSwiper = useRef<SwiperInstance | null>(null);
-    const [activeNav, setActiveNav] = useState<string>("layanan");
+    const [activeNav, setActiveNav] = useState<string>("panduan-ppdb");
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const { auth, school } = usePage().props as {
-        auth?: { user?: { name: string } | null };
-        school?: { name?: string; system_name?: string };
-    };
+    const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+    const { auth, school, ppdbWave, pklPartners, majors, publicContact } =
+        usePage().props as {
+            auth?: { user?: { name: string } | null };
+            school?: { name?: string; system_name?: string };
+            ppdbWave?: {
+                id: number;
+                name: string;
+                open_at: string;
+                close_at: string;
+                status: "open" | "upcoming" | "closed";
+            } | null;
+            pklPartners?: {
+                id: number;
+                name: string;
+                city: string | null;
+                address: string | null;
+            }[];
+            majors?: { id: number; name: string; code: string }[];
+            publicContact?: {
+                address?: string | null;
+                phone?: string | null;
+                email?: string | null;
+            };
+        };
 
     const schoolName = school?.name || "SMK Islam Terpadu Ar-Risalah Cariu";
+    const isPpdbOpen = ppdbWave?.status === "open";
+    const primaryCtaHref = auth?.user
+        ? dashboard()
+        : isPpdbOpen
+          ? register()
+          : "#panduan-ppdb";
+    const primaryCtaLabel = auth?.user
+        ? "Buka Dashboard"
+        : isPpdbOpen
+          ? "Daftar PPDB"
+          : "Lihat Panduan PPDB";
+    const mapQuery = encodeURIComponent(
+        `${schoolName} ${publicContact?.address ?? ""}`.trim(),
+    );
+    const publicMapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+    const publicMapEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&z=15&output=embed`;
+    const ppdbStatusText = !ppdbWave
+        ? "Belum ada gelombang PPDB yang diumumkan. Pantau kembali informasi dari sekolah."
+        : ppdbWave.status === "open"
+          ? `${ppdbWave.name} sedang dibuka sampai ${ppdbWave.close_at}.`
+          : ppdbWave.status === "upcoming"
+            ? `${ppdbWave.name} dijadwalkan mulai ${ppdbWave.open_at}.`
+            : `${ppdbWave.name} telah ditutup. Informasi gelombang berikutnya mengikuti pengumuman sekolah.`;
+
+    const faqItems = [
+        {
+            category: "PPDB",
+            question: "Apa saja berkas yang perlu disiapkan untuk PPDB?",
+            answer: "Siapkan Kartu Keluarga, akta kelahiran, ijazah atau SKL, dan pas foto. Berkas diunggah dalam format PDF, JPG, atau PNG dengan ukuran maksimal 2 MB per berkas.",
+        },
+        {
+            category: "PPDB",
+            question: "Apakah pendaftaran PPDB sedang dibuka?",
+            answer: ppdbStatusText,
+        },
+        {
+            category: "PKL",
+            question: "Apakah siswa boleh mengajukan tempat PKL sendiri?",
+            answer: "Boleh. Siswa dapat mengajukan mitra yang diinginkan. Jika tidak mengajukan tempat, sekolah akan membantu proses penempatan sesuai ketersediaan mitra.",
+        },
+        {
+            category: "PKL",
+            question: "Bagaimana jadwal periode dan gelombang PKL?",
+            answer: "Dalam satu tahun ajaran terdapat satu periode PKL yang dapat dibagi menjadi beberapa gelombang. Setiap gelombang berlangsung minimal dua bulan; jadwal dan kuota ditetapkan sekolah bersama mitra.",
+        },
+        {
+            category: "PKL",
+            question: "Siapa yang menyetujui penempatan PKL?",
+            answer: "Pengajuan ditinjau oleh pihak sekolah dan diteruskan melalui tahapan persetujuan internal sampai keputusan akhir dari pejabat sekolah yang berwenang.",
+        },
+        {
+            category: "PKL",
+            question: "Apa yang dapat dipantau siswa selama PKL?",
+            answer: "Siswa dapat mengisi presensi dan jurnal kegiatan, mengikuti proses bimbingan, serta melihat perkembangan penilaian dan hasil PKL melalui portal sesuai akses akun.",
+        },
+    ];
 
     useGsapWelcome(pageRef, setActiveNav);
 
@@ -323,10 +411,11 @@ export default function Welcome() {
                 <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-6 sm:pt-4">
                     <header
                         data-hero-nav
-                        className={`pointer-events-auto relative flex w-full items-center justify-between gap-2 rounded-full border will-change-[max-width,padding,background-color,box-shadow,transform] transition-[max-width,height,padding,background-color,border-color,box-shadow,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled
-                            ? "h-12 max-w-[920px] translate-y-0 border-white/15 bg-[#101715]/88 px-3 shadow-[0_16px_42px_rgba(0,0,0,0.28)] sm:h-[54px] sm:px-4"
-                            : "h-14 max-w-[1600px] translate-y-0.5 border-transparent bg-transparent px-1 shadow-none backdrop-blur-none sm:h-[64px] sm:px-3"
-                            }`}
+                        className={`pointer-events-auto relative flex w-full items-center justify-between gap-2 rounded-full border will-change-[max-width,padding,background-color,box-shadow,transform] transition-[max-width,height,padding,background-color,border-color,box-shadow,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                            isScrolled
+                                ? "h-12 max-w-[920px] translate-y-0 border-white/15 bg-[#101715]/88 px-3 shadow-[0_16px_42px_rgba(0,0,0,0.28)] sm:h-[54px] sm:px-4"
+                                : "h-14 max-w-[1600px] translate-y-0.5 border-transparent bg-transparent px-1 shadow-none backdrop-blur-none sm:h-[64px] sm:px-3"
+                        }`}
                     >
                         <a
                             href="#home"
@@ -335,25 +424,28 @@ export default function Welcome() {
                             <img
                                 src="/images/logo-ar-risalah.png"
                                 alt="Logo SMK IT Ar-Risalah Cariu"
-                                className={`shrink-0 object-contain transition-[width,height,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled
-                                    ? "size-7 scale-95 sm:size-8"
-                                    : "size-8 scale-100 sm:size-9"
-                                    }`}
+                                className={`shrink-0 object-contain transition-[width,height,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                    isScrolled
+                                        ? "size-7 scale-95 sm:size-8"
+                                        : "size-8 scale-100 sm:size-9"
+                                }`}
                             />
                             <span className="min-w-0">
                                 <span
-                                    className={`block font-extrabold uppercase tracking-[0.14em] transition-[color,font-size,text-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled
-                                        ? "text-xs text-[#d2f442] sm:text-sm"
-                                        : "text-sm text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)] sm:text-[15px]"
-                                        }`}
+                                    className={`block font-extrabold uppercase tracking-[0.14em] transition-[color,font-size,text-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                        isScrolled
+                                            ? "text-xs text-[#d2f442] sm:text-sm"
+                                            : "text-sm text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.75)] sm:text-[15px]"
+                                    }`}
                                 >
                                     SIARISA
                                 </span>
                                 <span
-                                    className={`hidden max-w-[190px] truncate text-[10px] text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)] transition-[opacity,max-height,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:block ${isScrolled
-                                        ? "max-h-0 -translate-y-1 opacity-0"
-                                        : "max-h-4 translate-y-0 opacity-100"
-                                        }`}
+                                    className={`hidden max-w-[190px] truncate text-[10px] text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.75)] transition-[opacity,max-height,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] sm:block ${
+                                        isScrolled
+                                            ? "max-h-0 -translate-y-1 opacity-0"
+                                            : "max-h-4 translate-y-0 opacity-100"
+                                    }`}
                                 >
                                     {schoolName}
                                 </span>
@@ -363,26 +455,24 @@ export default function Welcome() {
                         {/* Desktop center nav links */}
                         <nav
                             aria-label="Navigasi utama"
-                            className={`hidden items-center gap-0.5 rounded-full p-1 text-white transition-all duration-500 lg:flex ${isScrolled
-                                ? "bg-transparent"
-                                : "border border-white/15 bg-[#101318]/85 shadow-xl shadow-black/20 backdrop-blur-xl"
-                                }`}
+                            className={`hidden items-center gap-0.5 rounded-full p-1 text-white transition-all duration-500 lg:flex ${
+                                isScrolled
+                                    ? "bg-transparent"
+                                    : "border border-white/15 bg-[#101318]/85 shadow-xl shadow-black/20 backdrop-blur-xl"
+                            }`}
                         >
-                            {[
-                                { id: "panduan-ppdb", label: "Panduan" },
-                                { id: "layanan", label: "Layanan" },
-                                { id: "layanan-pkl", label: "Alur PKL" },
-                            ].map((item) => {
+                            {welcomeNavLinks.map((item) => {
                                 const isActive = activeNav === item.id;
                                 return (
                                     <a
                                         key={item.id}
                                         href={`#${item.id}`}
                                         onClick={() => setActiveNav(item.id)}
-                                        className={`rounded-full px-4 py-2 text-xs transition-all duration-200 ${isActive
-                                            ? "bg-[#d2f442] font-extrabold text-[#171a20]"
-                                            : "font-semibold text-white/80 hover:bg-white/10 hover:text-white"
-                                            }`}
+                                        className={`rounded-full px-4 py-2 text-xs transition-all duration-200 ${
+                                            isActive
+                                                ? "bg-[#d2f442] font-extrabold text-[#171a20]"
+                                                : "font-semibold text-white/80 hover:bg-white/10 hover:text-white"
+                                        }`}
                                     >
                                         {item.label}
                                     </a>
@@ -412,10 +502,11 @@ export default function Welcome() {
                                         <DropdownMenuTrigger asChild>
                                             <button
                                                 type="button"
-                                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8c42d] sm:px-4 sm:py-2.5 sm:text-xs ${isScrolled
-                                                    ? "border border-white/15 bg-white/10 text-white hover:bg-white/20"
-                                                    : "border border-white/60 bg-white/95 text-[#171a20] shadow-sm hover:bg-white"
-                                                    }`}
+                                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8c42d] sm:px-4 sm:py-2.5 sm:text-xs ${
+                                                    isScrolled
+                                                        ? "border border-white/15 bg-white/10 text-white hover:bg-white/20"
+                                                        : "border border-white/60 bg-white/95 text-[#171a20] shadow-sm hover:bg-white"
+                                                }`}
                                             >
                                                 <FontAwesomeIcon
                                                     icon={faRightToBracket}
@@ -446,16 +537,20 @@ export default function Welcome() {
                                                 >
                                                     <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#d2f442]/30 text-[#171a20]">
                                                         <FontAwesomeIcon
-                                                            icon={faGraduationCap}
+                                                            icon={
+                                                                faGraduationCap
+                                                            }
                                                             className="size-3.5"
                                                         />
                                                     </span>
                                                     <div>
                                                         <span className="block text-xs font-extrabold text-foreground">
-                                                            Portal PPDB (Calon Siswa)
+                                                            Portal PPDB (Calon
+                                                            Siswa)
                                                         </span>
                                                         <span className="block text-[11px] text-muted-foreground">
-                                                            Formulir, berkas &amp; pengumuman
+                                                            Formulir, berkas
+                                                            &amp; pengumuman
                                                         </span>
                                                     </div>
                                                 </Link>
@@ -476,10 +571,12 @@ export default function Welcome() {
                                                     </span>
                                                     <div>
                                                         <span className="block text-xs font-extrabold text-foreground">
-                                                            Portal PKL &amp; Sekolah
+                                                            Portal PKL &amp;
+                                                            Sekolah
                                                         </span>
                                                         <span className="block text-[11px] text-muted-foreground">
-                                                            Siswa PKL, Guru, DUDI &amp; Admin
+                                                            Siswa PKL, Guru,
+                                                            DUDI &amp; Admin
                                                         </span>
                                                     </div>
                                                 </Link>
@@ -488,14 +585,22 @@ export default function Welcome() {
                                     </DropdownMenu>
 
                                     <Link
-                                        href={register()}
+                                        href={
+                                            isPpdbOpen
+                                                ? register()
+                                                : "#panduan-ppdb"
+                                        }
                                         className="hidden items-center gap-1.5 rounded-full bg-[#d2f442] px-3.5 py-2 text-[11px] font-extrabold text-[#171a20] transition hover:bg-[#c6e533] sm:inline-flex sm:px-4 sm:py-2.5 sm:text-xs"
                                     >
                                         <FontAwesomeIcon
                                             icon={faUserPlus}
                                             className="size-3"
                                         />
-                                        <span>Daftar</span>
+                                        <span>
+                                            {isPpdbOpen
+                                                ? "Daftar PPDB"
+                                                : "Info PPDB"}
+                                        </span>
                                     </Link>
                                 </>
                             )}
@@ -503,19 +608,35 @@ export default function Welcome() {
                             {/* Mobile Hamburger Button */}
                             <button
                                 type="button"
-                                aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
+                                aria-label={
+                                    mobileMenuOpen ? "Tutup menu" : "Buka menu"
+                                }
                                 aria-expanded={mobileMenuOpen}
-                                onClick={() => setMobileMenuOpen((open) => !open)}
-                                className={`flex size-8 items-center justify-center rounded-full transition-[background-color,color,transform] duration-300 active:scale-95 lg:hidden ${isScrolled
-                                    ? "bg-white/10 text-white hover:bg-white/20"
-                                    : "bg-[#101318]/80 text-white hover:bg-[#101318]"
-                                    }`}
+                                onClick={() =>
+                                    setMobileMenuOpen((open) => !open)
+                                }
+                                className={`flex size-8 items-center justify-center rounded-full transition-[background-color,color,transform] duration-300 active:scale-95 lg:hidden ${
+                                    isScrolled
+                                        ? "bg-white/10 text-white hover:bg-white/20"
+                                        : "bg-[#101318]/80 text-white hover:bg-[#101318]"
+                                }`}
                             >
                                 <motion.span
                                     key={mobileMenuOpen ? "close" : "open"}
-                                    initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
-                                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                    initial={{
+                                        rotate: -90,
+                                        opacity: 0,
+                                        scale: 0.7,
+                                    }}
+                                    animate={{
+                                        rotate: 0,
+                                        opacity: 1,
+                                        scale: 1,
+                                    }}
+                                    transition={{
+                                        duration: 0.22,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
                                     className="flex items-center justify-center"
                                 >
                                     <FontAwesomeIcon
@@ -531,19 +652,21 @@ export default function Welcome() {
                             {mobileMenuOpen && (
                                 <motion.div
                                     key="mobile-drawer"
-                                    initial={{ opacity: 0, y: -12, scale: 0.96 }}
+                                    initial={{
+                                        opacity: 0,
+                                        y: -12,
+                                        scale: 0.96,
+                                    }}
                                     animate={{ opacity: 1, y: 0, scale: 1 }}
                                     exit={{ opacity: 0, y: -10, scale: 0.97 }}
-                                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                    transition={{
+                                        duration: 0.28,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
                                     className="absolute inset-x-0 top-full mt-2 origin-top overflow-hidden rounded-3xl border border-white/15 bg-[#101715]/95 p-3 text-white shadow-2xl backdrop-blur-xl lg:hidden"
                                 >
                                     <div className="flex flex-col gap-1">
-                                        {[
-                                            { id: "panduan-ppdb", label: "Panduan PPDB" },
-                                            { id: "layanan", label: "Layanan Terpadu" },
-                                            { id: "layanan-pkl", label: "Alur PKL" },
-                                            { id: "stakeholders", label: "Peran Pengguna" },
-                                        ].map((item, idx) => (
+                                        {welcomeNavLinks.map((item, idx) => (
                                             <motion.a
                                                 key={item.id}
                                                 href={`#${item.id}`}
@@ -558,10 +681,11 @@ export default function Welcome() {
                                                     setActiveNav(item.id);
                                                     setMobileMenuOpen(false);
                                                 }}
-                                                className={`rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${activeNav === item.id
-                                                    ? "bg-[#d2f442] font-bold text-[#171a20]"
-                                                    : "text-white/85 hover:bg-white/10"
-                                                    }`}
+                                                className={`rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
+                                                    activeNav === item.id
+                                                        ? "bg-[#d2f442] font-bold text-[#171a20]"
+                                                        : "text-white/85 hover:bg-white/10"
+                                                }`}
                                             >
                                                 {item.label}
                                             </motion.a>
@@ -571,22 +695,35 @@ export default function Welcome() {
                                         <motion.div
                                             initial={{ opacity: 0, y: 8 }}
                                             animate={{ opacity: 1, y: 0 }}
-                                            transition={{ duration: 0.24, delay: 0.16 }}
+                                            transition={{
+                                                duration: 0.24,
+                                                delay: 0.16,
+                                            }}
                                             className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3"
                                         >
                                             <Link
                                                 href="/ppdb/login"
-                                                onClick={() => setMobileMenuOpen(false)}
+                                                onClick={() =>
+                                                    setMobileMenuOpen(false)
+                                                }
                                                 className="rounded-xl bg-white/10 px-3 py-2.5 text-center text-xs font-bold text-white transition hover:bg-white/20"
                                             >
                                                 Login PPDB
                                             </Link>
                                             <Link
-                                                href={register()}
-                                                onClick={() => setMobileMenuOpen(false)}
+                                                href={
+                                                    isPpdbOpen
+                                                        ? register()
+                                                        : "#panduan-ppdb"
+                                                }
+                                                onClick={() =>
+                                                    setMobileMenuOpen(false)
+                                                }
                                                 className="rounded-xl bg-[#d2f442] px-3 py-2.5 text-center text-xs font-extrabold text-[#171a20] transition hover:bg-[#c6e533]"
                                             >
-                                                Daftar PPDB
+                                                {isPpdbOpen
+                                                    ? "Daftar PPDB"
+                                                    : "Info PPDB"}
                                             </Link>
                                         </motion.div>
                                     )}
@@ -596,15 +733,11 @@ export default function Welcome() {
                     </header>
                 </div>
 
-                <main
-                    id="home"
-                    className="flex flex-col pt-0"
-                >
+                <main id="home" className="flex flex-col pt-0">
                     <section
                         id="welcome-hero"
                         className="relative isolate flex min-h-[82svh] w-full flex-col items-center justify-center overflow-hidden bg-[#dce9ee] pt-20 pb-28 sm:min-h-[92svh] sm:pb-36 lg:min-h-[100svh]"
                     >
-
                         <div data-hero-bg className="absolute inset-0 z-0">
                             <Swiper
                                 modules={[A11y, EffectFade, Pagination]}
@@ -629,7 +762,9 @@ export default function Welcome() {
                                             alt=""
                                             aria-hidden="true"
                                             className="absolute inset-0 size-full object-cover object-center"
-                                            loading={index === 0 ? "eager" : "lazy"}
+                                            loading={
+                                                index === 0 ? "eager" : "lazy"
+                                            }
                                             fetchPriority={
                                                 index === 0 ? "high" : "auto"
                                             }
@@ -673,12 +808,10 @@ export default function Welcome() {
                             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                                 <Link
                                     data-hero-cta
-                                    href={auth?.user ? dashboard() : register()}
+                                    href={primaryCtaHref}
                                     className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-[#d2f442] px-5 text-sm font-extrabold text-[#172029] shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#c8e83d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#102331]"
                                 >
-                                    {auth?.user
-                                        ? "Buka Dashboard"
-                                        : "Daftar PPDB"}
+                                    {primaryCtaLabel}
                                     <FontAwesomeIcon
                                         icon={faArrowRight}
                                         className="size-3 transition-transform duration-200 group-hover:translate-x-1"
@@ -865,22 +998,22 @@ export default function Welcome() {
                     </section>
 
                     <div className="flex w-full flex-col">
-                        <section
+                        <CursorGrid
+                            as="section"
                             id="panduan-ppdb"
-                            className="relative w-full overflow-hidden border-y border-slate-200/80 bg-white py-16 sm:py-20 lg:py-24"
+                            className="w-full border-y border-white/10 py-16 sm:py-20 lg:py-24"
                         >
-                            <NatureGradientBackground />
-                            <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
+                            <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
                                 <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:flex-row sm:items-end">
                                     <div>
                                         <TextReveal
                                             as="h2"
                                             text="MULAI PPDB DENGAN MUDAH."
-                                            className="landing-display max-w-2xl text-4xl font-bold leading-[0.98] tracking-[-0.035em] sm:text-6xl"
+                                            className="landing-display max-w-2xl text-4xl font-bold leading-[0.98] tracking-[-0.035em] text-white sm:text-6xl"
                                         />
                                         <p
                                             data-ppdb-lead
-                                            className="mt-4 max-w-xl text-sm leading-6 text-[#696d72]"
+                                            className="mt-4 max-w-xl text-sm leading-6 text-white/70"
                                         >
                                             Ikuti empat langkah berikut untuk
                                             mengirim pendaftaran calon siswa.
@@ -888,19 +1021,76 @@ export default function Welcome() {
                                     </div>
                                     <Link
                                         data-ppdb-cta
-                                        href={auth?.user ? apply() : register()}
-                                        className="group inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#17212b] px-5 py-3 text-sm font-extrabold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#27394a] hover:shadow-md sm:self-auto"
+                                        href={
+                                            auth?.user
+                                                ? apply()
+                                                : isPpdbOpen
+                                                  ? register()
+                                                  : "#panduan-ppdb"
+                                        }
+                                        className="group inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#d1ff07] px-5 py-3 text-sm font-extrabold text-[#101318] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#e0ff57] hover:shadow-md sm:self-auto"
                                     >
-                                        Mulai Pendaftaran{" "}
+                                        {auth?.user
+                                            ? "Buka Formulir"
+                                            : isPpdbOpen
+                                              ? "Mulai Pendaftaran"
+                                              : "Lihat Informasi PPDB"}{" "}
                                         <FontAwesomeIcon
                                             icon={faArrowRight}
-                                            className="size-3 text-[#d2f442] transition-transform duration-200 group-hover:translate-x-1"
+                                            className="size-3 text-[#101318] transition-transform duration-200 group-hover:translate-x-1"
                                         />
                                     </Link>
                                 </div>
+                                <div className="mb-7 grid gap-3 rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-sm sm:mb-8 sm:grid-cols-2 sm:gap-5 sm:p-5">
+                                    <div>
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#d1ff07]">
+                                            Informasi gelombang
+                                        </p>
+                                        {ppdbWave ? (
+                                            <>
+                                                <p className="mt-1 text-sm font-extrabold text-white">
+                                                    {ppdbWave.name} ·{" "}
+                                                    {ppdbWave.status === "open"
+                                                        ? "Pendaftaran dibuka"
+                                                        : ppdbWave.status ===
+                                                            "upcoming"
+                                                          ? "Segera dibuka"
+                                                          : "Pendaftaran ditutup"}
+                                                </p>
+                                                <p className="mt-1 text-xs text-white/65">
+                                                    {ppdbWave.open_at} –{" "}
+                                                    {ppdbWave.close_at}
+                                                </p>
+                                            </>
+                                        ) : (
+                                            <p className="mt-1 text-sm font-semibold text-white/75">
+                                                Jadwal gelombang belum
+                                                diumumkan.
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pl-5 sm:pt-0">
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#d1ff07]">
+                                            Berkas yang disiapkan
+                                        </p>
+                                        <p className="mt-1 text-xs leading-5 text-white/70">
+                                            Kartu Keluarga, akta kelahiran,
+                                            ijazah/SKL, dan pas foto. PDF, JPG,
+                                            atau PNG maksimal 2 MB per berkas.
+                                        </p>
+                                        {majors && majors.length > 0 && (
+                                            <p className="mt-2 text-xs font-semibold text-white">
+                                                Program keahlian:{" "}
+                                                {majors
+                                                    .map((major) => major.name)
+                                                    .join(" · ")}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
                                 <LayoutGrid cards={ppdbGuideCards} />
                             </div>
-                        </section>
+                        </CursorGrid>
 
                         <div className="w-full bg-[#f5f7f0]">
                             <Feature108
@@ -912,21 +1102,27 @@ export default function Welcome() {
                             />
                         </div>
 
-                        <div className="relative w-full overflow-hidden border-y border-slate-200/80 bg-white py-6 sm:py-10">
-                            <NatureGradientBackground variant="mirrored" />
-                            <div className="relative z-10">
+                        <CursorGrid
+                            as="div"
+                            className="w-full border-y border-white/10 py-6 sm:py-10"
+                        >
+                            <div>
                                 <FeatureSteps
                                     id="layanan-pkl"
                                     features={pklJourneySteps}
                                     title="Pengalaman PKL, Tercatat dari Hari Pertama."
                                     subtitle="SIARISA menyatukan pengajuan tempat praktik, kegiatan harian, pendampingan, hingga hasil PKL dalam alur yang mudah dipantau."
                                     autoPlayInterval={4000}
+                                    theme="dark"
                                 />
                             </div>
-                        </div>
+                        </CursorGrid>
                     </div>
 
-                    <section id="stakeholders" className="relative overflow-hidden bg-[#f5f7f0]">
+                    <section
+                        id="stakeholders"
+                        className="relative overflow-hidden bg-[#f5f7f0]"
+                    >
                         <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
                             {/* Header Row */}
                             <div className="mb-10 flex flex-col justify-between gap-6 lg:mb-12 lg:flex-row lg:items-end">
@@ -939,7 +1135,10 @@ export default function Welcome() {
                                         className="landing-display max-w-2xl text-4xl font-bold leading-[0.98] tracking-[-0.035em] text-[#171a20] sm:text-5xl lg:text-6xl"
                                     />
                                 </div>
-                                <div data-stakeholders-copy className="max-w-md space-y-4">
+                                <div
+                                    data-stakeholders-copy
+                                    className="max-w-md space-y-4"
+                                >
                                     <p className="text-sm leading-7 text-[#696d72] sm:text-base">
                                         Setiap peran mendapatkan ruang kerja
                                         khusus yang saling terintegrasi,
@@ -1011,10 +1210,11 @@ export default function Welcome() {
                                         <article
                                             key={role.title}
                                             data-role-card
-                                            className={`group relative flex flex-col overflow-hidden rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1.5 ${isFeatured
-                                                ? "bg-[#14201a] text-white shadow-xl shadow-black/15 ring-1 ring-[#d2f442]/30"
-                                                : "border border-black/[0.07] bg-white text-[#171a20] shadow-sm hover:border-[#a9c82e]/60 hover:shadow-xl hover:shadow-black/[0.06]"
-                                                }`}
+                                            className={`group relative flex flex-col overflow-hidden rounded-3xl p-7 transition-all duration-300 hover:-translate-y-1.5 ${
+                                                isFeatured
+                                                    ? "bg-[#14201a] text-white shadow-xl shadow-black/15 ring-1 ring-[#d2f442]/30"
+                                                    : "border border-black/[0.07] bg-white text-[#171a20] shadow-sm hover:border-[#a9c82e]/60 hover:shadow-xl hover:shadow-black/[0.06]"
+                                            }`}
                                         >
                                             {isFeatured && (
                                                 <div
@@ -1025,36 +1225,40 @@ export default function Welcome() {
 
                                             <div className="relative z-10 flex items-center justify-between">
                                                 <span
-                                                    className={`flex size-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 ${isFeatured
-                                                        ? "bg-[#d2f442] text-[#171a20]"
-                                                        : "bg-[#f0f4e6] text-[#455717]"
-                                                        }`}
+                                                    className={`flex size-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 ${
+                                                        isFeatured
+                                                            ? "bg-[#d2f442] text-[#171a20]"
+                                                            : "bg-[#f0f4e6] text-[#455717]"
+                                                    }`}
                                                 >
                                                     <Icon className="size-6" />
                                                 </span>
                                                 <span
-                                                    className={`landing-mono text-[11px] font-bold tracking-[0.12em] uppercase ${isFeatured
-                                                        ? "text-[#d2f442]"
-                                                        : "text-[#5d7422]"
-                                                        }`}
+                                                    className={`landing-mono text-[11px] font-bold tracking-[0.12em] uppercase ${
+                                                        isFeatured
+                                                            ? "text-[#d2f442]"
+                                                            : "text-[#5d7422]"
+                                                    }`}
                                                 >
                                                     {role.badge}
                                                 </span>
                                             </div>
 
                                             <h3
-                                                className={`relative z-10 mt-6 text-2xl font-extrabold tracking-[-0.02em] ${isFeatured
-                                                    ? "text-white"
-                                                    : "text-[#171a20]"
-                                                    }`}
+                                                className={`relative z-10 mt-6 text-2xl font-extrabold tracking-[-0.02em] ${
+                                                    isFeatured
+                                                        ? "text-white"
+                                                        : "text-[#171a20]"
+                                                }`}
                                             >
                                                 {role.title}
                                             </h3>
                                             <p
-                                                className={`relative z-10 mt-2 text-sm leading-6 ${isFeatured
-                                                    ? "text-emerald-50/75"
-                                                    : "text-[#696d72]"
-                                                    }`}
+                                                className={`relative z-10 mt-2 text-sm leading-6 ${
+                                                    isFeatured
+                                                        ? "text-emerald-50/75"
+                                                        : "text-[#696d72]"
+                                                }`}
                                             >
                                                 {role.description}
                                             </p>
@@ -1063,16 +1267,18 @@ export default function Welcome() {
                                                 {role.items.map((item) => (
                                                     <li
                                                         key={item}
-                                                        className={`flex items-start gap-2.5 ${isFeatured
-                                                            ? "text-emerald-50/90"
-                                                            : "text-[#3f444a]"
-                                                            }`}
+                                                        className={`flex items-start gap-2.5 ${
+                                                            isFeatured
+                                                                ? "text-emerald-50/90"
+                                                                : "text-[#3f444a]"
+                                                        }`}
                                                     >
                                                         <CheckCircle2
-                                                            className={`mt-0.5 size-4 shrink-0 ${isFeatured
-                                                                ? "text-[#d2f442]"
-                                                                : "text-[#6d8a1a]"
-                                                                }`}
+                                                            className={`mt-0.5 size-4 shrink-0 ${
+                                                                isFeatured
+                                                                    ? "text-[#d2f442]"
+                                                                    : "text-[#6d8a1a]"
+                                                            }`}
                                                         />
                                                         <span>{item}</span>
                                                     </li>
@@ -1082,10 +1288,11 @@ export default function Welcome() {
                                             <div className="relative z-10 mt-auto pt-6">
                                                 <Link
                                                     href={login()}
-                                                    className={`inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] transition ${isFeatured
-                                                        ? "text-[#d2f442] hover:text-white"
-                                                        : "text-[#171a20] hover:text-[#5d7422]"
-                                                        }`}
+                                                    className={`inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] transition ${
+                                                        isFeatured
+                                                            ? "text-[#d2f442] hover:text-white"
+                                                            : "text-[#171a20] hover:text-[#5d7422]"
+                                                    }`}
                                                 >
                                                     <span>Masuk Portal</span>
                                                     <FontAwesomeIcon
@@ -1100,7 +1307,10 @@ export default function Welcome() {
                             </div>
 
                             {/* Compact Integration Highlights Strip */}
-                            <div data-highlight-strip className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                            <div
+                                data-highlight-strip
+                                className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+                            >
                                 {[
                                     {
                                         icon: Database,
@@ -1147,6 +1357,228 @@ export default function Welcome() {
                             </div>
                         </div>
                     </section>
+
+                    <CursorGrid
+                        as="section"
+                        id="mitra-pkl"
+                        aria-labelledby="mitra-pkl-title"
+                        className="scroll-mt-32 border-y border-white/10 py-14 sm:py-18 lg:py-20"
+                    >
+                        <div className="mx-auto mb-5 w-full max-w-7xl px-5 text-center sm:mb-7 sm:px-8">
+                            <div className="mx-auto max-w-2xl">
+                                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#d1ff07]">
+                                    Mitra industri aktif
+                                </p>
+                                <h2
+                                    id="mitra-pkl-title"
+                                    className="landing-display mt-2 text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl"
+                                >
+                                    Belajar bersama mitra SIARISA
+                                </h2>
+                                <p className="mt-3 text-sm leading-6 text-white/60 sm:text-base">
+                                    Jelajahi tempat praktik yang tercatat aktif.
+                                    Ketersediaan dan kuota mengikuti gelombang
+                                    PKL.
+                                </p>
+                            </div>
+                        </div>
+
+                        <PartnerFlexCarousel partners={pklPartners ?? []} />
+                    </CursorGrid>
+
+                    <section
+                        id="faq"
+                        aria-labelledby="faq-title"
+                        className="border-y border-[#e5e9dd] bg-[#f5f7f0]"
+                    >
+                        <div className="mx-auto grid w-full max-w-7xl gap-9 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16 lg:py-24">
+                            <div className="h-fit lg:sticky lg:top-28">
+                                <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#61772b]">
+                                    <span className="h-1.5 w-6 rounded-full bg-[#c5eb2c]" />
+                                    Pusat informasi
+                                </p>
+                                <h2
+                                    id="faq-title"
+                                    className="landing-display mt-4 max-w-xl text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-[#171a20] sm:text-5xl"
+                                >
+                                    Pertanyaan yang sering diajukan
+                                </h2>
+                                <p className="mt-5 max-w-md text-sm leading-7 text-[#696d72] sm:text-base">
+                                    Jawaban ringkas seputar pendaftaran PPDB dan
+                                    kegiatan PKL di SIARISA.
+                                </p>
+                                <a
+                                    href="#kontak"
+                                    className="mt-7 inline-flex items-center gap-3 rounded-full border border-[#dce2d3] bg-white px-4 py-3 text-sm font-bold text-[#202722] transition-colors hover:border-[#b7d45c] hover:bg-[#fbfcf7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9cbb35]"
+                                >
+                                    Masih ada pertanyaan?
+                                    <span
+                                        aria-hidden="true"
+                                        className="text-[#648224]"
+                                    >
+                                        →
+                                    </span>
+                                </a>
+                            </div>
+
+                            <div
+                                className="space-y-3"
+                                aria-label="Daftar pertanyaan umum"
+                            >
+                                {faqItems.map((item, index) => {
+                                    const isOpen = openFaqIndex === index;
+                                    const questionId = `faq-question-${index}`;
+                                    const answerId = `faq-answer-${index}`;
+
+                                    return (
+                                        <motion.article
+                                            key={item.question}
+                                            layout
+                                            transition={{
+                                                layout: {
+                                                    duration: 0.28,
+                                                    ease: [0.22, 1, 0.36, 1],
+                                                },
+                                            }}
+                                            className={`overflow-hidden rounded-2xl border bg-white transition-colors duration-200 ${isOpen ? "border-[#c4dc72] shadow-[0_12px_32px_rgba(35,48,12,0.07)]" : "border-[#e1e6dc] hover:border-[#cbd7b0]"}`}
+                                        >
+                                            <button
+                                                id={questionId}
+                                                type="button"
+                                                aria-expanded={isOpen}
+                                                aria-controls={answerId}
+                                                onClick={() =>
+                                                    setOpenFaqIndex(
+                                                        isOpen ? null : index,
+                                                    )
+                                                }
+                                                className="flex w-full items-center gap-4 px-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#9cbb35] sm:px-5 sm:py-[18px]"
+                                            >
+                                                <span
+                                                    className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[11px] font-bold tabular-nums sm:flex ${isOpen ? "bg-[#d1ff07] text-[#26310e]" : "bg-[#f1f4e8] text-[#788b4a]"}`}
+                                                >
+                                                    {String(index + 1).padStart(
+                                                        2,
+                                                        "0",
+                                                    )}
+                                                </span>
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="mb-1 block text-[10px] font-bold tracking-[0.14em] text-[#81934d] uppercase">
+                                                        {item.category}
+                                                    </span>
+                                                    <span className="block text-sm font-bold leading-6 text-[#202722] sm:text-[15px]">
+                                                        {item.question}
+                                                    </span>
+                                                </span>
+                                                <motion.span
+                                                    aria-hidden="true"
+                                                    animate={{
+                                                        rotate: isOpen ? 45 : 0,
+                                                        backgroundColor: isOpen
+                                                            ? "#d1ff07"
+                                                            : "#f1f4e8",
+                                                    }}
+                                                    transition={{
+                                                        duration: 0.22,
+                                                        ease: "easeOut",
+                                                    }}
+                                                    className="flex size-9 shrink-0 items-center justify-center rounded-full text-lg font-medium text-[#526a20]"
+                                                >
+                                                    +
+                                                </motion.span>
+                                            </button>
+
+                                            <AnimatePresence initial={false}>
+                                                {isOpen && (
+                                                    <motion.div
+                                                        key="answer"
+                                                        id={answerId}
+                                                        role="region"
+                                                        aria-labelledby={
+                                                            questionId
+                                                        }
+                                                        initial={{
+                                                            height: 0,
+                                                            opacity: 0,
+                                                            y: -5,
+                                                        }}
+                                                        animate={{
+                                                            height: "auto",
+                                                            opacity: 1,
+                                                            y: 0,
+                                                        }}
+                                                        exit={{
+                                                            height: 0,
+                                                            opacity: 0,
+                                                            y: -5,
+                                                        }}
+                                                        transition={{
+                                                            duration: 0.26,
+                                                            ease: [
+                                                                0.22, 1, 0.36,
+                                                                1,
+                                                            ],
+                                                        }}
+                                                        className="overflow-hidden"
+                                                    >
+                                                        <p className="border-t border-[#edf0e8] px-4 pb-5 pt-4 text-sm leading-7 text-[#626960] sm:ml-[60px] sm:pl-0 sm:pr-6">
+                                                            {item.answer}
+                                                        </p>
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
+                                        </motion.article>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="kontak"
+                        aria-labelledby="kontak-title"
+                        className="border-t border-[#e5e9dd] bg-[#f5f7f0]"
+                    >
+                        <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 sm:py-18 lg:py-20">
+                            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                                <div>
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#61772b]">
+                                        Lokasi sekolah
+                                    </p>
+                                    <h2
+                                        id="kontak-title"
+                                        className="landing-display mt-2 text-3xl font-bold tracking-[-0.03em] text-[#171a20] sm:text-4xl"
+                                    >
+                                        SMK Islam Terpadu Ar-Risalah Cariu
+                                    </h2>
+                                    <p className="mt-2 text-sm leading-6 text-[#696d72]">
+                                        {publicContact?.address ||
+                                            "Cariu, Kabupaten Bogor, Jawa Barat"}
+                                    </p>
+                                </div>
+                                <a
+                                    href={publicMapUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-[#171a20] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#30352d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9cbb35]"
+                                >
+                                    <MapPin className="size-4 text-[#d1ff07]" />
+                                    Buka Google Maps
+                                </a>
+                            </div>
+
+                            <div className="mt-7 h-[360px] overflow-hidden rounded-3xl border border-[#dfe5d8] bg-[#e7ebe1] shadow-[0_18px_50px_rgba(26,35,22,0.1)] sm:h-[440px] lg:h-[520px]">
+                                <iframe
+                                    title="Peta Google Maps SMK Islam Terpadu Ar-Risalah Cariu"
+                                    src={publicMapEmbedUrl}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    allowFullScreen
+                                    className="size-full border-0"
+                                />
+                            </div>
+                        </div>
+                    </section>
                 </main>
                 <DoodleCrewFooter
                     wordmark="SIARISA"
@@ -1161,7 +1593,10 @@ export default function Welcome() {
                                     label: "Pendaftaran PPDB",
                                     href: "/ppdb/login",
                                 },
-                                { label: "Login sekolah & PKL", href: login() },
+                                {
+                                    label: "Login sekolah & PKL",
+                                    href: login.url(),
+                                },
                             ],
                         },
                         {
@@ -1176,6 +1611,8 @@ export default function Welcome() {
                                     label: "Alur layanan PKL",
                                     href: "#layanan-pkl",
                                 },
+                                { label: "Mitra PKL", href: "#mitra-pkl" },
+                                { label: "Pertanyaan umum", href: "#faq" },
                             ],
                         },
                         {
@@ -1186,6 +1623,7 @@ export default function Welcome() {
                                     label: "Tentang layanan",
                                     href: "#layanan-pkl",
                                 },
+                                { label: "Kontak sekolah", href: "#kontak" },
                             ],
                         },
                     ]}
@@ -1198,7 +1636,7 @@ export default function Welcome() {
                         },
                         {
                             label: "Masuk Portal PKL",
-                            href: login(),
+                            href: login.url(),
                             icon: "bolt",
                             variant: "solid",
                         },

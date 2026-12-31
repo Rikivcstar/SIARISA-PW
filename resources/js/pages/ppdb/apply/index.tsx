@@ -17,6 +17,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useSiarisaAlert } from '@/components/siarisa-alert';
+import { PpdbDocumentPond } from '@/components/ppdb-document-pond';
 
 interface Major {
     id: number;
@@ -187,7 +188,15 @@ export default function PpdbApplyIndex({
     const canEdit =
         !applicant ||
         ['registered', 'revision_needed'].includes(applicant.status);
-    const canSubmit = applicant && canEdit && applicant.documents.length >= 4;
+    const requiredDocumentTypes = DOC_TYPES.filter((type) => type.required).map(
+        (type) => type.value,
+    );
+    const canSubmit =
+        applicant &&
+        canEdit &&
+        requiredDocumentTypes.every((type) =>
+            applicant.documents.some((document) => document.type === type),
+        );
 
     const getDocForType = (type: string) =>
         applicant?.documents.find((d) => d.type === type);
@@ -195,7 +204,7 @@ export default function PpdbApplyIndex({
     return (
         <>
             <Head title="Formulir Pendaftaran PPDB" />
-            <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 bg-background p-4 md:p-8">
+            <div className="mx-auto flex min-h-screen w-full max-w-screen-2xl flex-col gap-5 bg-background px-3 py-4 sm:px-4 md:px-5 md:py-5">
                 {/* Header */}
                 <div>
                     <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
@@ -637,7 +646,7 @@ export default function PpdbApplyIndex({
 
                 {/* Documents Tab */}
                 {activeTab === 'documents' && (
-                    <div className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         {DOC_TYPES.map((docType) => {
                             const existing = getDocForType(docType.value);
                             const ds = existing
@@ -649,7 +658,7 @@ export default function PpdbApplyIndex({
                                     className="border-border bg-card"
                                 >
                                     <CardContent className="p-4">
-                                        <div className="flex items-center justify-between gap-4">
+                                        <div className="space-y-4">
                                             <div>
                                                 <p className="text-sm font-medium text-foreground">
                                                     {docType.label}
@@ -692,62 +701,32 @@ export default function PpdbApplyIndex({
                                                 )}
                                             </div>
                                             {canEdit && (
-                                                <div className="flex items-center gap-2">
+                                                <div className="border-t border-border pt-4">
                                                     {existing && (
                                                         <button
+                                                            type="button"
                                                             onClick={() =>
                                                                 deleteDoc(
                                                                     existing.id,
                                                                 )
                                                             }
-                                                            className="p-2 text-muted-foreground transition-colors hover:text-destructive"
+                                                            className="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-destructive"
                                                         >
                                                             <FontAwesomeIcon
                                                                 icon={faTrash}
-                                                                className="size-4"
+                                                                className="size-3"
                                                             />
+                                                            Hapus berkas saat ini
                                                         </button>
                                                     )}
-                                                    <label className="cursor-pointer">
-                                                        <span className="inline-flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted/70">
-                                                            <FontAwesomeIcon
-                                                                icon={
-                                                                    faFileUpload
-                                                                }
-                                                                className="size-3.5"
-                                                            />
-                                                            {existing
-                                                                ? 'Ganti'
-                                                                : 'Unggah'}
-                                                        </span>
-                                                        <input
-                                                            type="file"
-                                                            accept=".pdf,.jpg,.jpeg,.png"
-                                                            className="hidden"
-                                                            onChange={(e) => {
-                                                                const selectedFile =
-                                                                    e.target
-                                                                        .files?.[0];
-                                                                if (
-                                                                    selectedFile
-                                                                ) {
-                                                                    router.post(
-                                                                        '/ppdb/apply/documents',
-                                                                        {
-                                                                            type: docType.value,
-                                                                            file: selectedFile,
-                                                                        },
-                                                                        {
-                                                                            forceFormData: true,
-                                                                            preserveScroll: true,
-                                                                        },
-                                                                    );
-                                                                    e.target.value =
-                                                                        '';
-                                                                }
-                                                            }}
-                                                        />
-                                                    </label>
+                                                    <PpdbDocumentPond
+                                                        documentType={
+                                                            docType.value
+                                                        }
+                                                        documentLabel={
+                                                            docType.label
+                                                        }
+                                                    />
                                                 </div>
                                             )}
                                             {!canEdit &&
@@ -766,7 +745,7 @@ export default function PpdbApplyIndex({
 
                         {/* Submit Button */}
                         {canEdit && applicant && (
-                            <div className="pt-2">
+                            <div className="pt-2 lg:col-span-2">
                                 <Button
                                     onClick={submitApp}
                                     disabled={!canSubmit}

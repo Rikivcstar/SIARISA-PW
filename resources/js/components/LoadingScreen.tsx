@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from 'react';
  * ------------------------------------------------------- */
 const SPLASH_CONFIG = {
     text: 'SIARISA',
-    subtitle: 'SMK AR-RISALAH CARIU',
     colors: {
         background: '#0a0a0a', // Hitam bersih selaras navbar/sistem
         stroke: '#ffffff', // Warna garis goresan tulisan
@@ -30,7 +29,6 @@ export function LoadingScreen() {
     const strokeTextRef = useRef<SVGTextElement>(null);
     const fillTextRef = useRef<SVGTextElement>(null);
     const brushLineRef = useRef<HTMLDivElement>(null);
-    const subtitleRef = useRef<HTMLParagraphElement>(null);
     const barRef = useRef<HTMLDivElement>(null);
     const percentRef = useRef<HTMLSpanElement>(null);
 
@@ -76,7 +74,6 @@ export function LoadingScreen() {
             if (reducedMotion) {
                 gsap.set(strokeText, { strokeDashoffset: 0, autoAlpha: 1 });
                 gsap.set(fillText, { autoAlpha: 1 });
-                gsap.set(subtitleRef.current, { autoAlpha: 1, y: 0 });
                 gsap.set(brushLineRef.current, { scaleX: 1 });
                 gsap.set(barRef.current, { scaleX: 1 });
                 setPercent(100);
@@ -108,7 +105,6 @@ export function LoadingScreen() {
                 scaleX: 0,
                 transformOrigin: 'left center',
             });
-            gsap.set(subtitleRef.current, { autoAlpha: 0, y: 8 });
             gsap.set(barRef.current, { scaleX: 0, transformOrigin: 'left center' });
 
             const exitSplash = () => {
@@ -190,16 +186,6 @@ export function LoadingScreen() {
                     },
                     '-=0.4',
                 )
-                .to(
-                    subtitleRef.current,
-                    {
-                        autoAlpha: 1,
-                        y: 0,
-                        duration: 0.3,
-                        ease: 'power2.out',
-                    },
-                    '-=0.32',
-                )
                 // Progress bar & persentase berjalan selaras animasi menulis
                 .to(
                     progressState,
@@ -239,10 +225,10 @@ export function LoadingScreen() {
             style={{ backgroundColor: SPLASH_CONFIG.colors.background }}
         >
             {/* Handwriting / Brush-Stroke SVG Wordmark */}
-            <div className="flex w-full max-w-2xl flex-col items-center">
+            <div className="flex w-full max-w-5xl flex-col items-center">
                 <svg
-                    viewBox="0 0 820 180"
-                    className="h-auto w-full max-w-[300px] overflow-visible sm:max-w-[460px] md:max-w-[560px]"
+                    viewBox="0 0 820 190"
+                    className="h-auto w-full max-w-[340px] overflow-visible sm:max-w-[580px] md:max-w-[740px] lg:max-w-[840px]"
                     aria-hidden="true"
                 >
                     {/* Layer 1: Stroke outline yang digambar bertahap */}
@@ -254,14 +240,14 @@ export function LoadingScreen() {
                         dominantBaseline="middle"
                         fill="transparent"
                         stroke={SPLASH_CONFIG.colors.stroke}
-                        strokeWidth="2.6"
+                        strokeWidth="2.8"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         className="landing-wordmark italic"
                         style={{
-                            fontSize: '128px',
+                            fontSize: '148px',
                             fontWeight: 900,
-                            letterSpacing: '0.06em',
+                            letterSpacing: '0.05em',
                         }}
                     >
                         {SPLASH_CONFIG.text}
@@ -277,9 +263,9 @@ export function LoadingScreen() {
                         fill={SPLASH_CONFIG.colors.fill}
                         className="landing-wordmark italic"
                         style={{
-                            fontSize: '128px',
+                            fontSize: '148px',
                             fontWeight: 900,
-                            letterSpacing: '0.06em',
+                            letterSpacing: '0.05em',
                             opacity: 0,
                         }}
                     >
@@ -290,20 +276,12 @@ export function LoadingScreen() {
                 {/* Garis sapuan aksen lime SIARISA di bawah teks */}
                 <div
                     ref={brushLineRef}
-                    className="mt-1 h-[3px] w-28 rounded-full sm:w-40"
+                    className="mt-2 h-[3px] w-32 rounded-full sm:w-48"
                     style={{
                         backgroundColor: SPLASH_CONFIG.colors.accent,
                         transform: 'scaleX(0)',
                     }}
                 />
-
-                <p
-                    ref={subtitleRef}
-                    className="mt-4 text-[10px] font-semibold tracking-[0.28em] uppercase sm:text-xs"
-                    style={{ color: SPLASH_CONFIG.colors.muted }}
-                >
-                    {SPLASH_CONFIG.subtitle}
-                </p>
             </div>
 
             {/* Thin Progress Bar & 0–100% Counter */}

@@ -19,6 +19,7 @@ export interface FeatureStepsProps {
     subtitle?: string;
     autoPlayInterval?: number;
     imageHeight?: string;
+    theme?: 'light' | 'dark';
 }
 
 export function FeatureSteps({
@@ -29,9 +30,11 @@ export function FeatureSteps({
     subtitle,
     autoPlayInterval = 4000,
     imageHeight = 'h-[260px] md:h-[340px] lg:h-[420px]',
+    theme = 'light',
 }: FeatureStepsProps) {
     const [currentFeature, setCurrentFeature] = useState(0);
     const [progress, setProgress] = useState(0);
+    const isDark = theme === 'dark';
 
     useEffect(() => {
         if (features.length === 0) return;
@@ -60,10 +63,10 @@ export function FeatureSteps({
                     <TextReveal
                         as="h2"
                         text={title}
-                        className="landing-display text-3xl leading-[1.02] font-bold tracking-[-0.03em] text-[#171a20] md:text-4xl lg:text-5xl"
+                        className={cn('landing-display text-3xl leading-[1.02] font-bold tracking-[-0.03em] md:text-4xl lg:text-5xl', isDark ? 'text-white' : 'text-[#171a20]')}
                     />
                     {subtitle && (
-                        <p className="mt-3 text-sm leading-7 text-[#696d72] sm:text-base">
+                        <p className={cn('mt-3 text-sm leading-7 sm:text-base', isDark ? 'text-white/70' : 'text-[#696d72]')}>
                             {subtitle}
                         </p>
                     )}
@@ -74,7 +77,7 @@ export function FeatureSteps({
                         {/* Vertical connecting timeline line animated on scroll by GSAP */}
                         <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute top-5 bottom-5 left-[17px] w-[2px] rounded-full bg-[#174B43]/12 md:left-[19px]"
+                            className={cn('pointer-events-none absolute top-5 bottom-5 left-[17px] w-[2px] rounded-full md:left-[19px]', isDark ? 'bg-white/15' : 'bg-[#174B43]/12')}
                         >
                             <div
                                 data-pkl-line-fill
@@ -96,10 +99,16 @@ export function FeatureSteps({
                                         className={cn(
                                             'relative z-10 mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border-2 transition-transform duration-300 group-hover:scale-105 md:size-10',
                                             index === currentFeature
-                                                ? 'scale-110 border-[#174B43] bg-[#174B43] text-[#B5E853] shadow-md'
+                                                ? isDark
+                                                    ? 'scale-110 border-[#d1ff07] bg-[#d1ff07] text-[#101318] shadow-[0_0_24px_rgba(209,255,7,0.18)]'
+                                                    : 'scale-110 border-[#174B43] bg-[#174B43] text-[#B5E853] shadow-md'
                                                 : index < currentFeature
-                                                    ? 'border-[#389B57] bg-[#E8F8EC] text-[#174B43]'
-                                                    : 'border-black/15 bg-white text-[#696d72]',
+                                                    ? isDark
+                                                        ? 'border-[#d1ff07]/60 bg-[#101318] text-[#d1ff07]'
+                                                        : 'border-[#389B57] bg-[#E8F8EC] text-[#174B43]'
+                                                    : isDark
+                                                        ? 'border-white/25 bg-[#101318] text-white/60'
+                                                        : 'border-black/15 bg-white text-[#696d72]',
                                         )}
                                     >
                                         {index <= currentFeature ? (
@@ -109,14 +118,14 @@ export function FeatureSteps({
                                         )}
                                     </motion.div>
 
-                                    <div className="flex-1 rounded-2xl p-2 -mt-1.5 transition-colors duration-200 group-hover:bg-white/60">
-                                        <span className="landing-mono text-[11px] font-semibold tracking-[0.14em] text-[#389B57] uppercase">
+                                    <div className={cn('flex-1 rounded-2xl p-2 -mt-1.5 transition-colors duration-200', isDark ? 'group-hover:bg-white/[0.06]' : 'group-hover:bg-white/60')}>
+                                        <span className={cn('landing-mono text-[11px] font-semibold tracking-[0.14em] uppercase', isDark ? 'text-[#d1ff07]' : 'text-[#389B57]')}>
                                             {feature.step}
                                         </span>
-                                        <h3 className="mt-0.5 text-lg font-bold text-[#171a20] md:text-xl">
+                                        <h3 className={cn('mt-0.5 text-lg font-bold md:text-xl', isDark ? 'text-white' : 'text-[#171a20]')}>
                                             {feature.title || feature.step}
                                         </h3>
-                                        <p className="mt-1 text-sm leading-relaxed text-[#696d72]">
+                                        <p className={cn('mt-1 text-sm leading-relaxed', isDark ? 'text-white/70' : 'text-[#696d72]')}>
                                             {feature.content}
                                         </p>
                                     </div>
@@ -128,7 +137,8 @@ export function FeatureSteps({
                     <div
                         data-pkl-media
                         className={cn(
-                            'order-1 relative overflow-hidden rounded-3xl border border-black/[0.06] bg-white shadow-sm md:order-2',
+                            'order-1 relative overflow-hidden rounded-3xl shadow-sm md:order-2',
+                            isDark ? 'border border-white/15 bg-[#171a20]' : 'border border-black/[0.06] bg-white',
                             imageHeight,
                         )}
                     >

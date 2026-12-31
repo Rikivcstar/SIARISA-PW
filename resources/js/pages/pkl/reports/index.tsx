@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { formatDateIndo } from '@/lib/utils';
+import { FilePondPicker } from '@/components/filepond-picker';
 
 interface ReportItem {
     id: number;
@@ -491,23 +492,16 @@ export default function PklReportsIndex({ applications, activeYear }: Props) {
                         className="mt-2 space-y-4"
                     >
                         <div>
-                            <Label
-                                htmlFor="report-file"
-                                className="mb-1.5 block text-xs font-bold text-foreground"
-                            >
+                            <Label className="mb-1.5 block text-xs font-bold text-foreground">
                                 Berkas Laporan Akhir (PDF)
                             </Label>
-                            <input
-                                id="report-file"
-                                type="file"
-                                accept="application/pdf,.pdf"
-                                onChange={(e) =>
-                                    uploadForm.setData(
-                                        'file',
-                                        e.target.files?.[0] ?? null,
-                                    )
+                            <FilePondPicker
+                                acceptedFileTypes={['application/pdf']}
+                                expectedTypesLabel="Gunakan berkas PDF."
+                                maxFileSize="10MB"
+                                onFileChange={(file) =>
+                                    uploadForm.setData('file', file)
                                 }
-                                className="block w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold file:mr-3 file:rounded-lg file:border-0 file:bg-[#181A20] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#D2F442]"
                             />
                             {uploadForm.errors.file && (
                                 <p className="mt-1 text-xs font-bold text-rose-500">
