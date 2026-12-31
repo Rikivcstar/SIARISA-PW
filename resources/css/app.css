@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 @import 'tw-animate-css';
+@import './vektor-lab-gallery.css';
 
 .cursor-grid-section {
     --cursor-grid-size: 56px;
