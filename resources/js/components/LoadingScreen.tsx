@@ -15,8 +15,8 @@ const SPLASH_CONFIG = {
     },
     /** Total durasi timeline ≤ 2.5 detik */
     timing: {
-        drawDuration: 1.25, // Durasi goresan seperti sedang menulis
-        fillDuration: 0.45, // Durasi efek cat/isi warna huruf
+        drawDuration: 1.25,
+        fillDuration: 0.45,
         holdAfterReady: 0.16, // Jeda singkat di 100%
         exitDuration: 0.55, // Durasi layar bergeser ke atas
         reducedFadeDuration: 0.4, // Durasi fade untuk prefers-reduced-motion
@@ -26,17 +26,18 @@ const SPLASH_CONFIG = {
 export function LoadingScreen() {
     const [isDone, setIsDone] = useState(false);
     const overlayRef = useRef<HTMLDivElement>(null);
+    const outlinePathRef = useRef<SVGPathElement>(null);
     const strokeTextRef = useRef<SVGTextElement>(null);
     const fillTextRef = useRef<SVGTextElement>(null);
-    const brushLineRef = useRef<HTMLDivElement>(null);
     const barRef = useRef<HTMLDivElement>(null);
     const percentRef = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
         const overlay = overlayRef.current;
+        const outlinePath = outlinePathRef.current;
         const strokeText = strokeTextRef.current;
         const fillText = fillTextRef.current;
-        if (!overlay || !strokeText || !fillText) return;
+        if (!overlay || !outlinePath || !strokeText || !fillText) return;
 
         // 1. Kunci scroll selama loading
         const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -72,9 +73,9 @@ export function LoadingScreen() {
 
             // Mode aksesibilitas: prefers-reduced-motion
             if (reducedMotion) {
+                gsap.set(outlinePath, { strokeDashoffset: 0, autoAlpha: 1 });
                 gsap.set(strokeText, { strokeDashoffset: 0, autoAlpha: 1 });
                 gsap.set(fillText, { autoAlpha: 1 });
-                gsap.set(brushLineRef.current, { scaleX: 1 });
                 gsap.set(barRef.current, { scaleX: 1 });
                 setPercent(100);
 
@@ -91,20 +92,22 @@ export function LoadingScreen() {
                 return;
             }
 
-            const dashLength = 900;
+            const outlineDashLength = 1200;
+            const wordmarkDashLength = 600;
             const progressState = { value: 0 };
 
-            // State awal: tulisan belum tergores & belum terisi warna
+            // Bentuk kerangka terlebih dahulu, lalu gambar outline tulisan dan isi hurufnya.
+            gsap.set(outlinePath, {
+                strokeDasharray: outlineDashLength,
+                strokeDashoffset: outlineDashLength,
+                autoAlpha: 1,
+            });
             gsap.set(strokeText, {
-                strokeDasharray: dashLength,
-                strokeDashoffset: dashLength,
+                strokeDasharray: wordmarkDashLength,
+                strokeDashoffset: wordmarkDashLength,
                 autoAlpha: 1,
             });
             gsap.set(fillText, { autoAlpha: 0 });
-            gsap.set(brushLineRef.current, {
-                scaleX: 0,
-                transformOrigin: 'left center',
-            });
             gsap.set(barRef.current, { scaleX: 0, transformOrigin: 'left center' });
 
             const exitSplash = () => {
@@ -161,37 +164,28 @@ export function LoadingScreen() {
                 onComplete: finishWhenReady,
             });
 
-            // 1. Goresan outline huruf seperti sedang menulis
-            tl.to(strokeText, {
+            // Kerangka lencana terbentuk, kemudian SIARISA tergambar seperti animasi awal.
+            tl.to(outlinePath, {
                 strokeDashoffset: 0,
                 duration: SPLASH_CONFIG.timing.drawDuration,
                 ease: 'power2.inOut',
             })
-                // 2. Efek cat/isi warna putih mengisi tulisan + garis aksen lime
-                .to(
-                    fillText,
-                    {
-                        autoAlpha: 1,
-                        duration: SPLASH_CONFIG.timing.fillDuration,
-                        ease: 'power2.out',
-                    },
-                    '-=0.32',
-                )
-                .to(
-                    brushLineRef.current,
-                    {
-                        scaleX: 1,
-                        duration: 0.45,
-                        ease: 'power3.out',
-                    },
-                    '-=0.4',
-                )
-                // Progress bar & persentase berjalan selaras animasi menulis
+                .to(strokeText, {
+                    strokeDashoffset: 0,
+                    duration: 0.85,
+                    ease: 'power2.inOut',
+                })
+                .to(fillText, {
+                    autoAlpha: 1,
+                    duration: SPLASH_CONFIG.timing.fillDuration,
+                    ease: 'power3.out',
+                }, '-=0.28')
+                // Progress bar berjalan bersamaan dengan urutan animasi.
                 .to(
                     progressState,
                     {
                         value: 92,
-                        duration: 1.45,
+                        duration: 2.1,
                         ease: 'power2.inOut',
                         onUpdate: () => {
                             setPercent(progressState.value);
@@ -224,64 +218,53 @@ export function LoadingScreen() {
             className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden px-6 select-none"
             style={{ backgroundColor: SPLASH_CONFIG.colors.background }}
         >
-            {/* Handwriting / Brush-Stroke SVG Wordmark */}
-            <div className="flex w-full max-w-5xl flex-col items-center">
+            <div className="relative flex aspect-[25/26] w-full max-w-[min(68vw,360px)] items-center justify-center">
                 <svg
-                    viewBox="0 0 820 190"
-                    className="h-auto w-full max-w-[340px] overflow-visible sm:max-w-[580px] md:max-w-[740px] lg:max-w-[840px]"
-                    aria-hidden="true"
+                    viewBox="0 0 500 520"
+                    className="absolute inset-0 z-10 size-full overflow-visible drop-shadow-[0_0_14px_rgba(210,244,66,0.45)]"
+                    role="img"
+                    aria-label="Animasi logo SIARISA"
                 >
-                    {/* Layer 1: Stroke outline yang digambar bertahap */}
+                    <path
+                        ref={outlinePathRef}
+                        pathLength={1200}
+                        d="M250 8 C309 25 392 55 467 103 C481 112 489 126 489 145 L483 294 C480 361 448 411 398 449 C357 481 304 503 250 512 C196 503 143 481 102 449 C52 411 20 361 17 294 L11 145 C11 126 19 112 33 103 C108 55 191 25 250 8 Z"
+                        fill="none"
+                        stroke={SPLASH_CONFIG.colors.accent}
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
                     <text
                         ref={strokeTextRef}
-                        x="50%"
-                        y="56%"
+                        pathLength={600}
+                        x="250"
+                        y="270"
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fill="transparent"
                         stroke={SPLASH_CONFIG.colors.stroke}
-                        strokeWidth="2.8"
+                        strokeWidth="1.7"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="landing-wordmark italic"
-                        style={{
-                            fontSize: '148px',
-                            fontWeight: 900,
-                            letterSpacing: '0.05em',
-                        }}
+                        className="italic"
+                        style={{ fontSize: 59, fontWeight: 900, letterSpacing: '0.05em' }}
                     >
                         {SPLASH_CONFIG.text}
                     </text>
-
-                    {/* Layer 2: Isi warna solid yang masuk halus seperti efek cat */}
                     <text
                         ref={fillTextRef}
-                        x="50%"
-                        y="56%"
+                        x="250"
+                        y="270"
                         textAnchor="middle"
                         dominantBaseline="middle"
                         fill={SPLASH_CONFIG.colors.fill}
-                        className="landing-wordmark italic"
-                        style={{
-                            fontSize: '148px',
-                            fontWeight: 900,
-                            letterSpacing: '0.05em',
-                            opacity: 0,
-                        }}
+                        className="italic"
+                        style={{ fontSize: 59, fontWeight: 900, letterSpacing: '0.05em', opacity: 0 }}
                     >
                         {SPLASH_CONFIG.text}
                     </text>
                 </svg>
-
-                {/* Garis sapuan aksen lime SIARISA di bawah teks */}
-                <div
-                    ref={brushLineRef}
-                    className="mt-2 h-[3px] w-32 rounded-full sm:w-48"
-                    style={{
-                        backgroundColor: SPLASH_CONFIG.colors.accent,
-                        transform: 'scaleX(0)',
-                    }}
-                />
             </div>
 
             {/* Thin Progress Bar & 0–100% Counter */}
