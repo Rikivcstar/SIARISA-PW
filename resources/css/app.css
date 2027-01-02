@@ -124,57 +124,6 @@
     letter-spacing: -0.065em;
 }
 
-.welcome-hero-swiper,
-.welcome-hero-swiper .swiper-wrapper,
-.welcome-hero-swiper .swiper-slide {
-    height: 100%;
-}
-
-#welcome-hero > .welcome-hero-swiper {
-    position: absolute;
-    height: 100%;
-    z-index: 0;
-}
-
-.welcome-hero-swiper .swiper-slide {
-    overflow: hidden;
-}
-
-.welcome-hero-swiper .swiper-pagination {
-    bottom: 1rem;
-    left: auto;
-    right: 7rem;
-    width: auto;
-    display: flex;
-    align-items: center;
-    gap: 0.15rem;
-    padding: 0.35rem 0.45rem;
-    border: 1px solid rgb(255 255 255 / 20%);
-    border-radius: 9999px;
-    background: rgb(16 35 60 / 58%);
-    backdrop-filter: blur(10px);
-}
-
-.welcome-hero-swiper .swiper-pagination-bullet {
-    width: 0.45rem;
-    height: 0.45rem;
-    background: #fff;
-    opacity: 0.58;
-    transition: width 200ms ease, opacity 200ms ease, background-color 200ms ease;
-}
-
-.welcome-hero-swiper .swiper-pagination-bullet-active {
-    width: 1.35rem;
-    border-radius: 9999px;
-    background: #d2f442;
-    opacity: 1;
-}
-
-.welcome-hero-swiper .swiper-pagination-bullet:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 3px;
-}
-
 .welcome-floating-card {
     animation: welcome-card-float 5.5s ease-in-out infinite;
     transform: translateZ(0);

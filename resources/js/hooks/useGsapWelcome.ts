@@ -31,7 +31,7 @@ export function useGsapWelcome(
             const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
             if (reduced) {
                 gsap.set(
-                    '[data-hero-nav], [data-hero-wordmark], [data-hero-subtitle], [data-hero-cta], [data-hero-controls], [data-summary-card], [data-summary-item]',
+                    '[data-hero-nav], [data-hero-wordmark], [data-hero-subtitle], [data-hero-cta], [data-summary-card], [data-summary-item]',
                     { autoAlpha: 1, x: 0, y: 0, scale: 1 },
                 );
             } else {
@@ -72,12 +72,6 @@ export function useGsapWelcome(
                             clearProps: 'transform',
                         },
                         '-=0.4',
-                    )
-                    .fromTo(
-                        '[data-hero-controls]',
-                        { autoAlpha: 0, x: 14 },
-                        { autoAlpha: 1, x: 0, duration: 0.5, clearProps: 'transform' },
-                        '-=0.35',
                     )
                     .fromTo(
                         '[data-summary-card]',

@@ -14,14 +14,7 @@ import {
     Users,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { Swiper as SwiperInstance } from "swiper";
-import { A11y, EffectFade, Pagination } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/effect-fade";
-import "swiper/css/pagination";
 import {
-    faArrowLeft,
     faArrowRight,
     faAward,
     faBars,
@@ -37,6 +30,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { TextReveal } from "@/components/animations/TextReveal";
+import LiquidDrag, { type LiquidDragItem } from "@/components/LiquidDrag";
 import CursorGrid from "@/components/landing/cursor-grid";
 import PartnerFlexCarousel from "@/components/landing/partner-flex-carousel";
 import { useGsapWelcome } from "@/hooks/useGsapWelcome";
@@ -142,6 +136,15 @@ const welcomeSlides = [
             "Dari proses belajar hingga pengalaman PKL, SIARISA membantu setiap langkahmu lebih terarah.",
     },
 ];
+
+const welcomeLiquidItems: LiquidDragItem[] = welcomeSlides.map((slide, index) => ({
+    title: `${slide.headline} ${slide.highlight}`,
+    image: slide.src,
+    alt: slide.alt,
+    background: ["#b9e4f4", "#d7ebe6", "#c6d9ef"][index],
+    color: "#102331",
+    imageScale: 1,
+}));
 
 const welcomeNavLinks = [
     { id: "panduan-ppdb", label: "PPDB" },
@@ -287,7 +290,6 @@ const pklJourneySteps: FeatureStep[] = [
 
 export default function Welcome() {
     const pageRef = useRef<HTMLDivElement>(null);
-    const heroSwiper = useRef<SwiperInstance | null>(null);
     const [activeNav, setActiveNav] = useState<string>("panduan-ppdb");
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -384,20 +386,6 @@ export default function Welcome() {
         onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => window.removeEventListener("scroll", onScroll);
-    }, []);
-
-    useEffect(() => {
-        const reducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-
-        const timer = window.setInterval(() => {
-            if (heroSwiper.current && !heroSwiper.current.destroyed) {
-                heroSwiper.current.slideNext(reducedMotion ? 0 : 850);
-            }
-        }, 6000);
-
-        return () => window.clearInterval(timer);
     }, []);
 
     return (
@@ -739,39 +727,22 @@ export default function Welcome() {
                         className="relative isolate flex min-h-[82svh] w-full flex-col items-center justify-center overflow-hidden bg-[#dce9ee] pt-20 pb-28 sm:min-h-[92svh] sm:pb-36 lg:min-h-[100svh]"
                     >
                         <div data-hero-bg className="absolute inset-0 z-0">
-                            <Swiper
-                                modules={[A11y, EffectFade, Pagination]}
-                                effect="fade"
-                                fadeEffect={{ crossFade: true }}
-                                pagination={{ clickable: true }}
-                                loop
-                                speed={850}
-                                a11y={{ enabled: true }}
-                                onSwiper={(swiper) => {
-                                    heroSwiper.current = swiper;
-                                }}
-                                className="welcome-hero-swiper h-full w-full overflow-hidden"
-                            >
-                                {welcomeSlides.map((slide, index) => (
-                                    <SwiperSlide
-                                        key={slide.src}
-                                        aria-label={slide.alt}
-                                    >
-                                        <img
-                                            src={slide.src}
-                                            alt=""
-                                            aria-hidden="true"
-                                            className="absolute inset-0 size-full object-cover object-center"
-                                            loading={
-                                                index === 0 ? "eager" : "lazy"
-                                            }
-                                            fetchPriority={
-                                                index === 0 ? "high" : "auto"
-                                            }
-                                        />
-                                    </SwiperSlide>
-                                ))}
-                            </Swiper>
+                            <LiquidDrag
+                                items={welcomeLiquidItems}
+                                ariaLabel="Galeri hero SIARISA"
+                                className="h-full w-full"
+                                autoplay
+                                interval={6000}
+                                duration={0.85}
+                                dragSensitivity={1.05}
+                                distortion={0.8}
+                                dispersion={0.65}
+                                shine={0.75}
+                                titleSize={0.72}
+                                imageSize={2.5}
+                                fontFamily="Viga, sans-serif"
+                                fontWeight={700}
+                            />
                         </div>
                         <div
                             aria-hidden="true"
@@ -827,33 +798,6 @@ export default function Welcome() {
                             </div>
                         </div>
 
-                        <div
-                            data-hero-controls
-                            className="absolute right-4 bottom-16 z-20 flex items-center gap-1.5 sm:right-8 sm:bottom-24 sm:gap-2 lg:right-10"
-                        >
-                            <button
-                                type="button"
-                                aria-label="Slide sebelumnya"
-                                onClick={() => heroSwiper.current?.slidePrev()}
-                                className="flex size-9 items-center justify-center rounded-full border border-white/60 bg-white/90 text-[#171a20] shadow-md backdrop-blur transition hover:bg-[#d2f442] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8c42d] sm:size-11"
-                            >
-                                <FontAwesomeIcon
-                                    icon={faArrowLeft}
-                                    className="size-3.5"
-                                />
-                            </button>
-                            <button
-                                type="button"
-                                aria-label="Slide berikutnya"
-                                onClick={() => heroSwiper.current?.slideNext()}
-                                className="flex size-9 items-center justify-center rounded-full border border-white/60 bg-white/90 text-[#171a20] shadow-md backdrop-blur transition hover:bg-[#d2f442] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8c42d] sm:size-11"
-                            >
-                                <FontAwesomeIcon
-                                    icon={faArrowRight}
-                                    className="size-3.5"
-                                />
-                            </button>
-                        </div>
                     </section>
 
                     <section
@@ -1131,7 +1075,7 @@ export default function Welcome() {
                                         as="h2"
                                         text="SEMUA PIHAK TETAP TERHUBUNG."
                                         accentWord="TERHUBUNG."
-                                        accentClassName="text-[#389B57]"
+                                        accentClassName="text-[#000]"
                                         className="landing-display max-w-2xl text-4xl font-bold leading-[0.98] tracking-[-0.035em] text-[#171a20] sm:text-5xl lg:text-6xl"
                                     />
                                 </div>
@@ -1219,7 +1163,7 @@ export default function Welcome() {
                                             {isFeatured && (
                                                 <div
                                                     aria-hidden="true"
-                                                    className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-[#d2f442]/15 blur-3xl"
+                                                    className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full"
                                                 />
                                             )}
 
@@ -1340,7 +1284,7 @@ export default function Welcome() {
                                             data-highlight-item
                                             className="group flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-white px-4 py-3.5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#389B57]/30 hover:shadow-md"
                                         >
-                                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#eff6d6] text-[#455717]">
+                                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl text-[#455717]">
                                                 <Icon className="size-4" />
                                             </span>
                                             <div className="min-w-0">
